@@ -1,0 +1,7 @@
+import { useState } from 'react';
+import { api } from '../sync/api';
+export function ModerationPanel(){
+  const [reports,setReports]=useState<any[]>([]);const [error,setError]=useState('');
+  const load=async()=>{try{setReports(await api<any[]>('/api/moderation/reports'));setError('');}catch(e){setError(e instanceof Error?e.message:'Bildirimler yüklenemedi.');}};
+  return <details className="mt-4" onToggle={e=>{if(e.currentTarget.open)void load();}}><summary className="font-bold cursor-pointer">İçerik bildirimlerini incele</summary><div className="space-y-3 mt-3">{error&&<p role="alert">{error}</p>}{!reports.length&&<p>Bekleyen bildirim yok.</p>}{reports.map(report=><article key={report.id} className="bg-white/5 rounded-xl p-4 space-y-2"><p>{report.post.activity||report.post.memory?.title}</p>{report.post.memory?.recap?.notes&&<p className="text-sm">{report.post.memory.recap.notes}</p>}{report.post.description&&<p className="text-sm">{report.post.description}</p>}<p>Neden: {report.reason}</p><p className="text-xs opacity-60">Bildiren: {report.reporter}</p>{(['dismiss','remove'] as const).map(action=><button key={action} className="text-cyan mr-4" onClick={async()=>{try{await api(`/api/moderation/reports/${report.id}/resolve`,{action,postRevision:report.postRevision});await load();}catch(e){setError(e instanceof Error?e.message:'Karar kaydedilemedi.');}}}>{action==='dismiss'?'Bildirimi kapat':'İçeriği kaldır'}</button>)}</article>)}</div></details>;
+}

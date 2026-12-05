@@ -1,0 +1,58 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "start": "NODE_ENV=production tsx server.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "backup": "node --import tsx scripts/backup.ts",
+    "backup:verify": "node --import tsx scripts/verify-backup.ts",
+    "test:e2e": "npm run build && playwright test",
+    "production:check": "node --import tsx scripts/check-production.ts",
+    "privacy:ledger": "node --import tsx scripts/export-deletions.ts",
+    "backup:restore": "node --import tsx scripts/restore-backup.ts",
+    "backup:remote": "node --import tsx scripts/remote-backup.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "better-sqlite3": "^12.4.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "^3.5.0",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/express": "^4.17.21",
+    "@types/leaflet": "^1.9.22",
+    "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.23.15",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  },
+  "overrides": {
+    "express": {
+      "qs": "^6.16.1"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

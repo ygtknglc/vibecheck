@@ -1,0 +1,5 @@
+{
+  "name": "VibeCheck",
+  "description": "A social activity discovery app that helps you find what to do, where to go, and who to go with.",
+  "requestFramePermissions": ["geolocation"]
+}

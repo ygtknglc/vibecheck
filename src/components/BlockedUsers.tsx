@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import {api} from '../sync/api';
+type BlockedUser={id:number;name:string};
+export function BlockedUsers(){
+ const [users,setUsers]=useState<BlockedUser[]>([]);const [loading,setLoading]=useState(false);const [busy,setBusy]=useState<number|null>(null);const [error,setError]=useState('');const [loaded,setLoaded]=useState(false);
+ const load=async()=>{setLoading(true);setError('');try{setUsers(await api<BlockedUser[]>('/api/social/blocks'));setLoaded(true);}catch(e){setError(e instanceof Error?e.message:'Liste yüklenemedi.');}finally{setLoading(false);}};
+ const unblock=async(id:number)=>{setBusy(id);setError('');try{await api('/api/social/block',{userId:id,blocked:false});setUsers(prev=>prev.filter(user=>user.id!==id));window.dispatchEvent(new Event('app-refresh'));}catch(e){setError(e instanceof Error?e.message:'Engel kaldırılamadı.');}finally{setBusy(null);}};
+ return <details className="border-t border-white/10 pt-4" onToggle={e=>{if(e.currentTarget.open)void load();}}><summary className="cursor-pointer font-medium">Engellenen kullanıcılar</summary><div className="mt-3 space-y-3">{loading&&<p role="status" className="text-sm text-periwinkle/60">Liste yükleniyor…</p>}{error&&<div role="alert" className="text-sm text-amber-200">{error}<button onClick={()=>void load()} className="underline ml-3">Yeniden dene</button></div>}{loaded&&!loading&&!users.length&&<p className="text-sm text-periwinkle/60">Engellediğin kullanıcı yok.</p>}{users.map(user=><div key={user.id} className="flex items-center justify-between gap-3 py-2 text-sm"><span>{user.name}</span><button disabled={busy!==null} onClick={()=>void unblock(user.id)} className="text-accent">{busy===user.id?'Kaldırılıyor…':'Engeli kaldır'}</button></div>)}<p className="text-xs text-periwinkle/50">Engellediğin kullanıcıların ilanları akışında görünmez.</p></div></details>;
+}

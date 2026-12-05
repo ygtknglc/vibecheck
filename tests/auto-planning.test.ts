@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { testServer } from './helpers/server';
+
+test('automatic planning waits for consensus, breaks ties consistently and lets members change the plan', async () => {
+  const server = await testServer();
+  const r = server.request;
+  try {
+    const a = await r('/api/auth/register', {name:'A', email:'auto-a@example.test', password:'correct password 123'});
+    const b = await r('/api/auth/register', {name:'B', email:'auto-b@example.test', password:'correct password 456'});
+    const outsider = await r('/api/auth/register', {name:'C', email:'auto-c@example.test', password:'correct password 789'});
+    const group = (await r('/api/squads', {name:'Automatic'}, a.cookie)).body;
+    const url = `/api/squads/${group.id}/action`;
+    const act = (body:object, cookie=a.cookie) => r(url, body, cookie);
+    const invite = await r(`/api/squads/${group.id}/invite`, {}, a.cookie);
+    await r('/api/squads/join', {token:invite.body.token}, b.cookie);
+    const first = (await act({action:'idea', title:'First',location:{lat:41,lng:29}})).body.state.ideas[0];
+    const second = (await act({action:'idea', title:'Second'})).body.state.ideas[1];
+    await act({action:'phase',phase:'voting'});
+    await act({action:'vote',ideaId:first.id});
+    await act({action:'vote',ideaId:second.id}, b.cookie);
+    await act({action:'phase',phase:'time'});
+    const start=Date.now()+86400000, end=start+3600000;
+    assert.equal((await act({action:'availability',intervals:[{start,end}]})).body.state.locked,null);
+    assert.equal((await act({action:'availability',intervals:[{start:end+1,end:end+3600000}]},b.cookie)).body.state.locked,null);
+    const ready = await act({action:'availability',intervals:[{start:start+600000,end}]},b.cookie);
+    assert.equal(ready.body.state.locked.title,'First');
+    assert.equal(ready.body.state.locked.start,start+600000);
+    assert.deepEqual(ready.body.state.locked.location,{lat:41,lng:29});
+    assert.equal(ready.body.plans.length,1);
+    assert.equal(ready.body.state.messages.filter((m:any)=>m.text.startsWith('Plan kesinleşti:')).length,1);
+    assert.equal((await act({action:'reopen',planId:ready.body.state.planId},outsider.cookie)).status,404);
+    assert.equal((await act({action:'reopen',planId:'old-plan'},b.cookie)).status,409);
+    const opened=await act({action:'reopen',planId:ready.body.state.planId},b.cookie);
+    assert.equal(opened.body.state.locked,null);
+    const edited=await act({action:'lock',ideaId:second.id,start:start+1200000,end},b.cookie);
+    assert.equal(edited.status,200);
+    assert.equal(edited.body.state.locked.title,'Second');
+    assert.equal(edited.body.plans.length,1);
+    assert.equal(edited.body.state.locked.location,undefined);
+    await act({action:'reopen',planId:ready.body.state.planId},b.cookie);
+    const voting=await act({action:'phase',phase:'voting'},b.cookie);
+    assert.equal(voting.status,200);
+    assert.deepEqual(voting.body.state.availability,{});
+    await act({action:'vote',ideaId:first.id},b.cookie);
+    await act({action:'phase',phase:'time'});
+    assert.equal((await act({action:'availability',intervals:[{start,end}]})).body.state.locked,null);
+    assert.equal((await act({action:'availability',intervals:[{start,end}]},b.cookie)).body.state.locked.title,'First');
+  } finally { await server.close(); }
+});

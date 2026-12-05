@@ -1,0 +1,23 @@
+import type {ChatPlanning,PlaceOption} from '../src/lib/chatPlanning';
+export type GroupState = {
+  guided?:ChatPlanning;
+  placeOptions?:PlaceOption[];
+  quickPolls?: {id:string;title:string;authorId:number;responses:Record<string,'going'|'declined'>;plannedPlanId?:string}[];
+  declinedIdeas?:number[];
+  voteOutcome?:'all-declined';
+  phase?: 'ideas'|'voting'|'time';
+  autoFinalize?: boolean;
+  meetingLocation?: {lat:number;lng:number;name?:string;address?:string}|null;
+  previousLocked?: GroupState['locked'];
+  votingDeadline?: number;
+  planningMemberIds?: number[];
+  confirmations?: Record<string, 'going'|'declined'>;
+  authorWins?: Record<string, number>;
+  lastSelection?: {planId:string;authorId:number};
+  messageSeq?: number;
+  ideas: { id: string; title: string; authorId: number; votes: number[]; location?: {lat:number;lng:number;name?:string;address?:string} }[];
+  availability: Record<string, { start: number; end: number }[]>;
+  messages: { seq?:number; id: string; senderId: number; sender: string; text: string; timestamp: string }[];
+  planId?: string;
+  locked: { ideaId?:string; version?: string; id?: string; title: string; start: number; end: number; location?: {lat:number;lng:number;name?:string;address?:string} } | null;
+};
