@@ -3,14 +3,14 @@
 Yapacak bir şey bulmak, arkadaşlarla planlamak ve yeni insanlarla buluşmak için sosyal uygulama.
 React 19, Express 4, SQLite ve TypeScript kullanır. Node.js 24 ve npm önerilir.
 
-## Linkle plan (varsayılan ekran)
+## Sıkıldım akışı ve linkle plan
 
-Ne yapmak istediğini yaz, öneri al, 1–4 tanesini ve aday zamanları seç, linki WhatsApp'ta paylaş.
-Arkadaşların `/p/<token>` sayfasında hesap açmadan oy verir; planı sen kesinleştirirsin.
+Ana ekrandaki “Yapacak bir şey bulamadım” butonu kimlerle ve nasıl bir ortamda olduğunu sorar,
+dört öneri getirir. 1–4 öneri ve aday zaman seçip linki paylaşırsın; arkadaşların `/p/<token>`
+sayfasında hesap açmadan oy verir, planı “Planlarım” ekranında sen kesinleştirirsin.
 Yapay zekâ için `.env.local` içinde `GEMINI_API_KEY` gerekir (`GEMINI_MODEL` isteğe bağlı).
 Anahtar yoksa veya çağrı başarısızsa hazır katalog gösterilir. Link, uygulama internette
-yayımlanana kadar başka cihazlarda açılmaz. Eski arayüz `VITE_CLASSIC_UI=true` ile derlenir
-veya çalıştırılır; grup davet linkleri (`?join=`) onu kendiliğinden açar.
+yayımlanana kadar başka cihazlarda açılmaz.
 
 ## Yerel çalıştırma
 

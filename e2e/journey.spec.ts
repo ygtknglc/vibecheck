@@ -118,7 +118,7 @@ test('icon navigation stays accessible and the vibe dice saves a real outing',as
   await nav.getByRole('button',{name:'Akış',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Akış',exact:true})).toBeVisible();
   await nav.getByRole('button',{name:'Gruplar',exact:true}).click();
-  await page.getByRole('button',{name:'Yapacak bir şey bulamadım',exact:false}).click();await page.getByRole('button',{name:'Solo Kendime zaman',exact:true}).click();await page.getByRole('button',{name:'Outdoor Açık hava',exact:true}).click();await expect(page.locator('.idea-card')).not.toHaveCount(0);
+  await page.getByRole('button',{name:'Yapacak bir şey bulamadım',exact:false}).click();await page.getByRole('button',{name:/^Solo/}).click();await page.getByRole('button',{name:/^Sürpriz yap/}).click();await page.getByRole('button',{name:'Hazır fikir kataloğu',exact:true}).click();await page.getByRole('button',{name:'Solo Kendime zaman',exact:true}).click();await page.getByRole('button',{name:'Outdoor Açık hava',exact:true}).click();await expect(page.locator('.idea-card')).not.toHaveCount(0);
   const chosen=await page.locator('.idea-card h4').first().innerText();await page.getByRole('button',{name:'Tek başıma yap',exact:true}).first().click();await expect(page.locator('.plan-entry').filter({hasText:chosen})).toBeVisible();
 });
 

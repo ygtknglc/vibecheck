@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarFile, expiredTimes, isClassicUI, mapsUrl, voterKey } from '../src/lib/linkPlan';
+import { calendarFile, expiredTimes, mapsUrl, planSeed, voterKey } from '../src/lib/linkPlan';
 
 const idea = { title: 'A, B; C', why: 'x', duration: '2 saat', budget: '$' as const, area: 'Moda', mapsQuery: 'A&B Moda' };
 
@@ -24,12 +24,13 @@ test('calendar file uses UTC, two hours and escaped text', () => {
 test('maps link encodes the query', () => {
   assert.equal(mapsUrl(idea), 'https://www.google.com/maps/search/?api=1&query=A%26B%20Moda');
 });
-test('old interface opens only for the flag or a group invite link', () => {
-  assert.equal(isClassicUI('', undefined), false);
-  assert.equal(isClassicUI('?join=abc', undefined), true);
-  assert.equal(isClassicUI('', 'true'), true);
-});
 test('passed candidate times are found before sending', () => {
   assert.deepEqual(expiredTimes([500, 1000, 1500], 1000), [500, 1000]);
   assert.deepEqual(expiredTimes([1500], 1000), []);
+});
+test('the bored flow choices become an idea request', () => {
+  assert.deepEqual(planSeed('Lovers', 'Indoor'), { prompt: 'Sevgilimle ikimiz için kapalı bir yerde yapacak bir şey arıyoruz.', people: 2, environment: 'Indoor', lovers: true });
+  assert.deepEqual(planSeed('Solo', 'Any'), { prompt: 'Tek başıma yapacak bir şey arıyorum; ortam fark etmez, şaşırt beni.', people: 1, environment: undefined, lovers: false });
+  assert.equal(planSeed('Group', 'Outdoor').people, 4);
+  assert.equal(planSeed('Duo', 'Outdoor').people, 2);
 });

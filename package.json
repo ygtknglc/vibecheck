@@ -13,7 +13,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "backup": "node --import tsx scripts/backup.ts",
     "backup:verify": "node --import tsx scripts/verify-backup.ts",
-    "test:e2e": "VITE_CLASSIC_UI=true npm run build && playwright test --grep-invert @linkle && npm run build && playwright test --grep @linkle",
+    "test:e2e": "npm run build && { playwright test --grep-invert @linkle; old=$?; playwright test --grep @linkle && exit $old; }",
     "production:check": "node --import tsx scripts/check-production.ts",
     "privacy:ledger": "node --import tsx scripts/export-deletions.ts",
     "backup:restore": "node --import tsx scripts/restore-backup.ts",

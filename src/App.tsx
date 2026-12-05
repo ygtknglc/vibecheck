@@ -1,5 +1,8 @@
 import type {GroupDestination} from './lib/groupDestination';
 import {ProfileOverview} from './components/ProfileOverview';
+import { PlanCreator } from './components/linkle/PlanCreator';
+import { MyPlans } from './components/linkle/MyPlans';
+import { planSeed, type PlanSeed } from './lib/linkPlan';
 import {ActivityDiscovery} from './components/ActivityDiscovery';
 import {ConnectionsCenter} from './components/ConnectionsCenter';
 import {EventsCatalog} from './components/EventsCatalog';
@@ -38,9 +41,10 @@ function cn(...inputs: ClassValue[]) {
 }
 
 type Tab = "squads" | "feed" | "events" | "memories" | "profile";
-type Step = "discovery" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
+type Step = "ideas" | "myplans" | "discovery" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
 
 export default function App() {
+  const [ideaSeed,setIdeaSeed]=useState<PlanSeed&{id:number}>();
   const [callSeed,setCallSeed]=useState<string|null>(null);
   const [eventsMode,setEventsMode]=useState<"catalog"|"legacy">("catalog");
   const [requestedMemoryId,setRequestedMemoryId]=useState<string|null>(null);
@@ -214,8 +218,9 @@ export default function App() {
   };
 
   const handleStart = () => {
-    setGroupSize("Solo");
-    setStep("discovery");
+    setGroupSize("");
+    setEnvironment("");
+    setStep("group");
     setShortlist([]);
   };
 
@@ -228,28 +233,9 @@ export default function App() {
 
   const handleEnvironmentSelect = async (env: string) => {
     setEnvironment(env);
-    await new Promise(resolve => setTimeout(resolve, 400)); 
-    setStep("loading");
-    const normalTexts = ["Sana uygun bir etkinlik aranıyor…", "Fikirler hazırlanıyor…", "Seçenekler değerlendiriliyor…", "Yeni öneri aranıyor…"];
-    const loversTexts = ["Setting the mood...", "Finding a romantic spot...", "Sparking the magic...", "Love is in the air..."];
-    const texts = groupSize === "Lovers" ? loversTexts : normalTexts;
-    let i = 0;
-    const interval = setInterval(() => {
-      setLoadingText(texts[i % texts.length]);
-      i++;
-    }, 1500);
-
-    try {
-      const sug = await getVibeSuggestion(groupSize, env);
-      clearInterval(interval);
-      setSuggestion(sug);
-      setStep("decision");
-    } catch (e) {
-      clearInterval(interval);
-      console.error(e);
-      setToast(e instanceof Error ? e.message : "İşlem tamamlanamadı. Lütfen tekrar deneyin.");
-      setStep("start");
-    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+    setIdeaSeed({ id: Date.now(), ...planSeed(groupSize, env) });
+    setStep("ideas");
   };
 
   const handleAccept = async () => {
@@ -457,14 +443,20 @@ export default function App() {
               )}
 
               {step === "discovery" && <ActivityDiscovery onBack={()=>setStep("start")} onMemory={openMemory} onShare={title=>{setCallSeed(title);setActiveTab("feed");}} onOpenGroup={id=>{setSelectedSquadIdForChat(id);setStep("start");}}/>}
+              {step === "ideas" && <div className="space-y-5">
+                <div className="flex justify-between gap-3"><button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button><button className="text-sm text-accent" onClick={()=>setStep("myplans")}>Planlarım</button></div>
+                <PlanCreator seed={ideaSeed} openPlans={()=>setStep("myplans")} onCall={title=>{setCallSeed(title);setActiveTab("feed");}}/>
+                <button className="w-full text-sm opacity-70 py-2" onClick={()=>setStep("discovery")}>Hazır fikir kataloğu</button>
+              </div>}
+              {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Gruplara dön</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
               {step === "group" && (
                 <div className="space-y-8 py-8">
                   <h2 className="text-3xl font-bold text-center">Kimler geliyor?</h2>
                   <div className="grid grid-cols-1 gap-4">
                     {[
-                      { id: "Solo", label: "Tek başıma", sub: "Kendi zamanını değerlendir", icon: <Smile className="w-8 h-8" /> },
-                      { id: "Duo", label: "İki kişi", sub: "Bir arkadaşınla plan yap", icon: <Users className="w-8 h-8" /> },
-                      { id: "Lovers", label: "Birlikte", sub: "İkiniz için bir etkinlik", icon: <Heart className="w-8 h-8 text-pink-500 fill-pink-500" />, special: true },
+                      { id: "Solo", label: "Solo", sub: "Sadece ben", icon: <Smile className="w-8 h-8" /> },
+                      { id: "Duo", label: "Duo", sub: "Bir arkadaşla ikili plan", icon: <Users className="w-8 h-8" /> },
+                      { id: "Lovers", label: "Lovers", sub: "Özel bir date havası", icon: <Heart className="w-8 h-8 text-pink-500 fill-pink-500" />, special: true },
                       { id: "Group", label: "Grup", sub: "Dört veya daha fazla kişi", icon: <Users2 className="w-8 h-8" /> }
                     ].map((size) => (
                       <motion.button
@@ -480,6 +472,7 @@ export default function App() {
                           size.special && "bg-pink-500/5"
                         )}
                       >
+                        {size.special && [0, 1, 2, 3].map(i => <motion.span key={i} aria-hidden="true" className="absolute pointer-events-none text-pink-500/60" style={{ right: 24 + i * 38, bottom: -8, fontSize: 14 + (i % 3) * 8 }} animate={{ y: [0, -90], opacity: [0, 0.9, 0] }} transition={{ duration: 2.6, delay: i * 0.6, repeat: Infinity }}>♥</motion.span>)}
                         <div className="flex items-center gap-4 relative z-10">
                           <div className={cn(
                             "w-16 h-16 rounded-2xl bg-navy-900 flex items-center justify-center border border-white/5",
@@ -506,8 +499,9 @@ export default function App() {
                     onClick={() => setStep("start")} 
                     className="w-full text-periwinkle/40 text-xs font-bold uppercase tracking-widest hover:text-periwinkle transition-colors text-center pt-2"
                   >
-                    ← Grup Buluşma Planına Dön
+                    ← Gruplara dön
                   </button>
+                  <button onClick={() => setStep("myplans")} className="w-full text-accent py-2">Planlarım</button>
                 </div>
               )}
 
@@ -518,7 +512,7 @@ export default function App() {
                     {[
                       { id: "Indoor", label: "İç mekân", sub: "Kapalı bir yerde vakit geçir", icon: <Home className="w-8 h-8" /> },
                       { id: "Outdoor", label: "Açık hava", sub: "Dışarıda bir şeyler yap", icon: <Globe className="w-8 h-8" /> },
-                      { id: "Any", label: "Fark etmez", sub: "Her iki seçenek de uygun", icon: <Sparkles className="w-8 h-8" /> }
+                      { id: "Any", label: "Sürpriz yap", sub: "Her şeye varım!", icon: <Sparkles className="w-8 h-8" /> }
                     ].map((env) => (
                       <motion.button
                         key={env.id}

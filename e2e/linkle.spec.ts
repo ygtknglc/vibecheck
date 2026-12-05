@@ -8,9 +8,16 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByLabel('Şifre', { exact: true }).fill('e2e-only-password-2026');
   await page.getByRole('button', { name: 'Hesap oluştur', exact: true }).click();
 
-  await page.getByLabel('Ne yapmak istiyorsunuz?', { exact: true }).fill('4 kişiyiz, sakin bir şey');
-  await page.getByRole('button', { name: 'Öneri getir', exact: true }).click();
+  const nav = page.getByRole('navigation', { name: 'Ana gezinme' });
+  for (const name of ['Gruplar', 'Akış', 'Etkinlikler', 'Anılar', 'Profil']) await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Yapacak bir şey bulamadım' }).click();
+  await expect(page.getByRole('heading', { name: 'Kimler geliyor?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Lovers/ }).click();
+  await expect(page.getByRole('heading', { name: 'Nasıl bir ortam istersin?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Sürpriz yap/ }).click();
+  await expect(nav).toBeVisible();
   await expect(page.getByText('Yapay zekâ kapalı', { exact: false })).toBeVisible();
+  await expect(page.getByLabel('Ne yapmak istiyorsunuz?', { exact: true })).toHaveValue(/Sevgilimle ikimiz/);
   const first = page.getByTestId('idea-card').first();
   const title = (await first.getByRole('heading').textContent())!;
   await first.getByRole('button', { name: 'Seç', exact: true }).click();
@@ -32,7 +39,7 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await friend.getByRole('button', { name: 'Gönder', exact: true }).click();
   await expect(friend.getByText('Cevabın kaydedildi.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Planlarım', exact: true }).click();
+  await page.getByRole('button', { name: 'Cevapları gör', exact: true }).click();
   await expect(page.getByText('Ece').first()).toBeVisible();
   await page.getByRole('button', { name: 'Kesinleştir', exact: true }).click();
   await expect(page.getByText('Kesinleşti', { exact: false }).first()).toBeVisible();
@@ -43,7 +50,6 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(friend.getByRole('button', { name: 'Takvime ekle' })).toBeVisible();
   await context.close();
 
-  await page.getByRole('button', { name: 'Ayarlar', exact: true }).click();
-  await page.getByRole('button', { name: 'Çıkış yap', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Giriş yap', exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Akış', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Çağrı Aç', exact: true })).toBeVisible();
 });

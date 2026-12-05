@@ -35,7 +35,8 @@ const geminiGenerator: Generator = async request => {
 
 export function catalogIdeas(request: IdeaRequest, random: () => number = () => randomInt(1_000_000) / 1_000_000): Idea[] {
   const all = activityIdeas.map(i => ({ ...i, ...ideaDetails[i.id] }));
-  const fits = all.filter(i => !request.people || (request.people >= i.minPeople && request.people <= i.maxPeople));
+  const fits = all.filter(i => (!request.people || (request.people >= i.minPeople && request.people <= i.maxPeople))
+    && (!request.environment || i.environment === 'Any' || i.environment === request.environment) && (!request.lovers || i.lovers));
   const priced = fits.filter(i => !request.budget || priceTier(i.budget) === request.budget);
   const pool = [priced, fits, all].find(list => list.length >= 4)!.map(i => ({ i, order: random() })).sort((a, b) => a.order - b.order);
   return pool.slice(0, 4).map(({ i }) => ({
@@ -66,13 +67,14 @@ export function takeDailyQuota(db: Database.Database, userId: number, now: numbe
 }
 
 function parseRequest(body: any): IdeaRequest | undefined {
-  const { prompt, area, people, budget, day, note } = body || {};
+  const { prompt, area, people, budget, day, note, environment, lovers } = body || {};
   const text = (value: unknown, max: number) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
   if (!text(prompt, 500) || !text(area, 80)
     || (people !== undefined && !(Number.isInteger(people) && people >= 1 && people <= 30))
     || (budget !== undefined && !['$', '$$', '$$$'].includes(budget))
+    || (environment !== undefined && !['Indoor', 'Outdoor'].includes(environment)) || (lovers !== undefined && typeof lovers !== 'boolean')
     || (day !== undefined && !text(day, 40)) || (note !== undefined && !text(note, 200))) return;
-  return { prompt: prompt.trim(), area: area.trim(), people, budget, day, note };
+  return { prompt: prompt.trim(), area: area.trim(), people, budget, day, note, environment, lovers };
 }
 
 export function installPlanIdeas(app: Express, db: Database.Database) {

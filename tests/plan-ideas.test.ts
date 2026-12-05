@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import { testServer } from './helpers/server';
-import { buildInstruction, suggestIdeas, takeDailyQuota } from '../server/planIdeas';
+import { buildInstruction, catalogIdeas, suggestIdeas, takeDailyQuota } from '../server/planIdeas';
+import { activityIdeas, ideaDetails } from '../server/activityIdeas';
 import { isIdea } from '../src/lib/linkPlan';
 
 const request = { prompt: 'sakin bir şey', area: 'Kadıköy', people: 4 };
@@ -21,6 +22,12 @@ test('broken AI output falls back to the catalog', async () => {
 test('catalog still returns four for a big group with a budget', async () => {
   const r = await suggestIdeas({ ...request, people: 30, budget: '$$$' });
   assert.equal(r.ideas.length, 4);
+});
+test('catalog respects the chosen environment and the couple option', () => {
+  for (let run = 0; run < 20; run++) {
+    for (const idea of catalogIdeas({ ...request, people: 1, environment: 'Outdoor' })) assert.ok(activityIdeas.some(i => i.title === idea.title && i.environment !== 'Indoor'), idea.title);
+    for (const idea of catalogIdeas({ ...request, people: 2, lovers: true })) assert.ok(activityIdeas.some(i => i.title === idea.title && ideaDetails[i.id].lovers), idea.title);
+  }
 });
 test('instruction forbids invented venues and carries the request', () => {
   const text = buildInstruction(request);
