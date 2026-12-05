@@ -1,3 +1,4 @@
+import {previewText} from '../lib/eventMessage';
 import {useEffect,useState} from 'react';
 import {UserPlus,Users,X} from 'lucide-react';
 import {api} from '../sync/api';
@@ -6,7 +7,7 @@ export type Friend={id:number;name:string;username:string};
 /** One-to-one chats plus friends who have not written yet, for the home list. */
 export function useFriendChats(){
  const [chats,setChats]=useState<FriendChat[]>([]);const [friends,setFriends]=useState<Friend[]>([]);const [error,setError]=useState('');
- useEffect(()=>{let mounted=true;const load=async()=>{try{const [friends,conversations]=await Promise.all([api<any[]>('/api/friends'),api<any[]>('/api/messages')]);if(!mounted)return;const talked:FriendChat[]=conversations.map(c=>({id:c.peerId,name:c.name,preview:c.status==='incoming'?'Mesaj isteği':c.text,unread:c.unread,at:c.created_at}));const quiet:FriendChat[]=friends.filter(f=>f.relation==='friends'&&!talked.some(c=>c.id===f.id)).map(f=>({id:f.id,name:f.name,preview:'Mesaj yaz',unread:0,at:0}));setChats([...talked,...quiet]);setFriends(friends.filter(f=>f.relation==='friends'));setError('');}catch(e){if(mounted)setError(e instanceof Error?e.message:'Sohbetler yüklenemedi.');}};void load();const refresh=()=>void load();window.addEventListener('app-refresh',refresh);window.addEventListener('mutation-committed',refresh);const timer=setInterval(()=>{if(!document.hidden)void load();},30000);return()=>{mounted=false;clearInterval(timer);window.removeEventListener('app-refresh',refresh);window.removeEventListener('mutation-committed',refresh);};},[]);
+ useEffect(()=>{let mounted=true;const load=async()=>{try{const [friends,conversations]=await Promise.all([api<any[]>('/api/friends'),api<any[]>('/api/messages')]);if(!mounted)return;const talked:FriendChat[]=conversations.map(c=>({id:c.peerId,name:c.name,preview:c.status==='incoming'?'Mesaj isteği':previewText(c.text),unread:c.unread,at:c.created_at}));const quiet:FriendChat[]=friends.filter(f=>f.relation==='friends'&&!talked.some(c=>c.id===f.id)).map(f=>({id:f.id,name:f.name,preview:'Mesaj yaz',unread:0,at:0}));setChats([...talked,...quiet]);setFriends(friends.filter(f=>f.relation==='friends'));setError('');}catch(e){if(mounted)setError(e instanceof Error?e.message:'Sohbetler yüklenemedi.');}};void load();const refresh=()=>void load();window.addEventListener('app-refresh',refresh);window.addEventListener('mutation-committed',refresh);const timer=setInterval(()=>{if(!document.hidden)void load();},30000);return()=>{mounted=false;clearInterval(timer);window.removeEventListener('app-refresh',refresh);window.removeEventListener('mutation-committed',refresh);};},[]);
  return {chats,friends,error};
 }
 /** Threads open in the existing contacts dialog. */

@@ -496,7 +496,6 @@ main { padding-bottom:85px; }
 .event-tags{display:flex;flex-wrap:wrap;gap:6px}.event-tags>span{font-size:11px;padding:4px 10px;border-radius:8px;background:#ffffff0a;color:#c6bbd4}
 .event-host{display:flex;align-items:center;gap:10px;text-align:left;font-size:12px;min-width:0}.event-host .feed-avatar{width:32px;height:32px;font-size:13px;border-radius:10px}.event-host small{display:block;opacity:.55}
 .shared-event{display:grid;gap:10px;margin-top:8px;min-width:220px}.shared-event-top{display:flex;gap:12px;align-items:center}.shared-event strong{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.shared-event small{display:block;font-size:12px;opacity:.65;overflow-wrap:anywhere}
-.shared-event>a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border-radius:11px;background:#ffffff0d;font-size:12px;font-weight:700}
 .call-kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .call-kinds button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 2px 11px;border-radius:14px;background:#ffffff06;color:#a79bb8;font-size:11px;font-weight:600}
 .call-kinds button[aria-pressed=true]{background:#e8fa7914;color:#e8fa79}
@@ -522,3 +521,6 @@ main { padding-bottom:85px; }
 .location-search{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:46px;border-radius:14px;background:#ffffff0a}.location-search svg{flex:none;opacity:.55}.location-search input{flex:1;min-width:0;background:transparent;border:0;font-size:14px}
 .location-results{display:grid;gap:2px}.location-results button{width:100%;text-align:left;padding:11px 12px;border-radius:11px;font-size:14px}.location-results button:hover{background:#ffffff0a}
 .location-chips{display:flex;flex-wrap:wrap;gap:7px}.location-chips button{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:11px;background:#ffffff08;font-size:13px;font-weight:600}.location-chips button[aria-pressed=true]{background:#e8fa79;color:#231f16}
+
+.share-when{display:grid;grid-template-columns:1fr 1fr;gap:8px}.share-when label{display:grid;gap:5px;font-size:12px;opacity:.85}.share-when input{width:100%;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;background:#ffffff0a;color-scheme:dark;font-size:14px}
+.shared-event-map{display:flex;align-items:center;gap:6px;justify-content:center;min-height:38px;border-radius:11px;background:#ffffff0d;font-size:12px;font-weight:700}.shared-event .decision-map{height:180px;margin-top:8px;width:min(260px,62vw)}

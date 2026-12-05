@@ -8,7 +8,7 @@ import {GroupAvatar} from './GroupAvatar';
 import {createPortal} from 'react-dom';
 import {Dices,Plus,Search,X} from 'lucide-react';
 import {FriendRow,NewChat,useFriendChats} from './FriendChats';
-import {parseEventMessage} from '../lib/eventMessage';
+import {previewText} from '../lib/eventMessage';
 import { GroupChat } from './GroupChat';
 import { PlaceLink, type MapPoint } from './MapPicker';
 import { api } from "../sync/api";
@@ -151,7 +151,7 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
       const wanted=(name:string)=>name.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'));
       const rows=[...groups.filter(g=>wanted(g.name)).map(g=>({at:g.lastActivity||0,node:<button key={g.id} onClick={() => { setSelected(g.id); }} className="group-row" title={g.description || g.name}>
       <GroupAvatar group={g}/>
-      <div className="flex-1 min-w-0"><div className="font-medium text-[15px] leading-5 truncate">{g.name}</div><p className="text-xs text-periwinkle/55 mt-1 truncate">{g.lastMessage ? `${g.lastMessage.sender}: ${parseEventMessage(g.lastMessage.text)?`Etkinlik · ${parseEventMessage(g.lastMessage.text)!.title}`:g.lastMessage.text}` : `${g.members.length} kişi · ${g.description||'Henüz mesaj yok'}`}</p></div><div className="shrink-0 text-right"><p className="text-[11px] text-periwinkle/40">{g.lastActivity?activityText(g.lastActivity):''}</p>{!!g.unread&&<span aria-label={`${g.unread} okunmamış mesaj`} className="unread-count">{g.unread}</span>}</div>
+      <div className="flex-1 min-w-0"><div className="font-medium text-[15px] leading-5 truncate">{g.name}</div><p className="text-xs text-periwinkle/55 mt-1 truncate">{g.lastMessage ? `${g.lastMessage.sender}: ${previewText(g.lastMessage.text)}` : `${g.members.length} kişi · ${g.description||'Henüz mesaj yok'}`}</p></div><div className="shrink-0 text-right"><p className="text-[11px] text-periwinkle/40">{g.lastActivity?activityText(g.lastActivity):''}</p>{!!g.unread&&<span aria-label={`${g.unread} okunmamış mesaj`} className="unread-count">{g.unread}</span>}</div>
     </button>})),...friends.chats.filter(c=>wanted(c.name)).map(c=>({at:c.at,node:<FriendRow key={`friend-${c.id}`} chat={c} time={c.at?activityText(c.at):''}/>}))].sort((a,b)=>b.at-a.at);
       if(!rows.length&&(groups.length||friends.chats.length))return <p className="py-5 text-sm text-periwinkle/60">Bu adla bir sohbet bulunamadı.</p>;
       return rows.map(row=>row.node);

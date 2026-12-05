@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { requestJSON } from '../../lib/http';
 import { MapPicker, type MapPoint } from '../MapPicker';
 import { PlacesMap } from './PlacesMap';
+import { SharePlan } from './SharePlan';
 import type { Idea } from '../../lib/linkPlan';
 
 type Venue = { name: string; address: string; lat: number; lon: number };
@@ -26,7 +27,8 @@ export function Shortlist({ ideas, onDecide, onRemove }: { ideas: Idea[]; onDeci
 }
 
 /** The decided activity, with places where it can be done. */
-export function Decided({ idea, city }: { idea: Idea; city: string }) {
+export function Decided({ idea, city, onHome }: { idea: Idea; city: string; onHome: () => void }) {
+  const [sharing, setSharing] = useState(false);
   // undefined: still asking. null: the map could not be asked.
   const [places, setPlaces] = useState<Venue[] | null | undefined>(idea.ideaId ? undefined : null);
   const [note, setNote] = useState('');
@@ -60,5 +62,7 @@ export function Decided({ idea, city }: { idea: Idea; city: string }) {
         </button>)}
       </div>
     </>}
+    {places !== undefined && <button type="button" className="glow-button w-full" onClick={() => setSharing(true)}>Devam et</button>}
+    {sharing && <SharePlan idea={idea} place={places?.[selected] || (point ? { name: point.name || idea.area, address: point.address || '', lat: point.lat, lon: point.lng } : undefined)} close={() => setSharing(false)} home={onHome} />}
   </div>;
 }

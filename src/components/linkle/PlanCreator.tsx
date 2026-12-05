@@ -8,9 +8,10 @@ import { type Idea, type IdeaResult, type PlanSeed } from '../../lib/linkPlan';
 
 const empty = { prompt: '', people: '', area: '', budget: '', environment: '', team: '', seed: '', note: '', seen: '[]', ideas: '[]', passed: '[]', planning: '', chosen: '[]', decided: '' };
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const key = (idea: Idea) => idea.ideaId || idea.title;
 const list = <T,>(value: string): T[] => { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } };
 
-export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { id: number }; onRestart: () => void; onBack: () => void }) {
+export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSeed & { id: number }; onRestart: () => void; onBack: () => void; onHome: () => void }) {
   // Everything typed or fetched lives in the draft, so errors and reloads lose nothing.
   const draft = useFormDraft('link-plan', empty);
   const form = draft.value;
@@ -39,7 +40,11 @@ export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { i
       people: form.people ? Number(form.people) : undefined, budget: form.budget || undefined,
       environment: form.environment || undefined, seen,
     }), 45000);
-    set({ ideas: JSON.stringify(result.ideas), passed: '[]', planning: '', chosen: '[]', decided: '', note: result.note || '', seen: JSON.stringify(seen) });
+    // Earlier cards stay behind the new ones, and likes carry over; "Kartlara dön" brings them all back.
+    const fresh = result.ideas, now = latest.current;
+    const earlier = list<Idea>(now.ideas).filter(old => !fresh.some(idea => key(idea) === key(old)));
+    const liked = list<Idea>(now.chosen).map(key);
+    set({ ideas: JSON.stringify([...fresh, ...earlier].slice(0, 40)), passed: JSON.stringify(earlier.map(key).filter(k => !liked.includes(k))), planning: '', decided: '', note: result.note || '', seen: JSON.stringify(seen) });
   });
   // A new choice in the bored flow starts a fresh draft and fetches ideas right away.
   useEffect(() => {
@@ -47,7 +52,6 @@ export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { i
     const next = { ...empty, seed: String(seed.id), prompt: seed.prompt, people: String(seed.people), environment: seed.environment || '', team: seed.team, budget: seed.budget || '' };
     replace(next); void suggest(next);
   }, [seed?.id]);
-  const key = (idea: Idea) => idea.ideaId || idea.title;
   const passed = list<string>(form.passed);
   const current = ideas.find(i => !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i)));
   const reviewing = !!form.planning || !current;
@@ -55,7 +59,7 @@ export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { i
   const learn = (idea: Idea, kind: 'chosen' | 'final') => { if (idea.ideaId) void requestJSON('/api/ideas/choose', post({ ideaId: idea.ideaId, area: idea.area.slice(0, 80), kind })).catch(() => {}); };
   const like = (idea: Idea) => {
     const next = [...list<Idea>(latest.current.chosen), idea];
-    set({ chosen: JSON.stringify(next), planning: next.length >= 4 ? '1' : '' });
+    set({ chosen: JSON.stringify(next), planning: next.length % 4 === 0 ? '1' : '' });
     learn(idea, 'chosen');
   };
   const pass = (idea: Idea) => set({ passed: JSON.stringify([...list<string>(latest.current.passed), key(idea)]) });
@@ -83,7 +87,7 @@ export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { i
       {form.note && <p role="status" className="text-sm opacity-70">{form.note}</p>}
       <IdeaDeck key={key(current)} idea={current} next={upcoming} onLike={() => like(current)} onPass={() => pass(current)} />
     </>}
-    {decided && <Decided key={key(decided)} idea={decided} city={preferences.city.trim().slice(0, 100)} />}
+    {decided && <Decided key={key(decided)} idea={decided} city={preferences.city.trim().slice(0, 100)} onHome={onHome} />}
     {!decided && ideas.length > 0 && reviewing && <>
       {chosen.length === 0 ? <p role="status" className="text-center py-6">Bu turda hiçbiri olmadı mı? Yeni kartlara bak.</p> : <Shortlist ideas={chosen} onDecide={decide} onRemove={remove} />}
     </>}

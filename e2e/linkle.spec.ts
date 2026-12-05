@@ -126,6 +126,40 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByRole('heading', { name: unwanted, exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
+  // New cards do not throw the earlier ones away.
+  await page.getByRole('button', { name: 'Yeni kartlar', exact: true }).click();
+  await page.getByRole('button', { name: 'Beğendiklerimle devam (1)' }).click();
+  await page.getByRole('button', { name: `${unwanted} seç`, exact: true }).click();
+
+  // Once a place is picked the plan can be published, sent, or left alone.
+  const group = await page.context().request.post('/api/squads', { data: { name: 'Paylaşım Ekibi', description: '' }, headers: { Origin: new URL(page.url()).origin, 'Idempotency-Key': 'linkle-share-group' } });
+  expect(group.ok()).toBe(true);
+  await page.getByRole('button', { name: 'Devam et', exact: true }).click();
+  const share = page.getByRole('dialog', { name: 'Planı paylaş' });
+  await share.getByRole('button', { name: 'Etkinliklere ekle', exact: true }).click();
+  await expect(share.getByRole('status')).toHaveText('Etkinliklere eklendi.');
+  await share.getByRole('button', { name: 'Akışta paylaş', exact: true }).click();
+  await expect(share.getByRole('status')).toHaveText('Akışta arkadaşlarınla paylaşıldı.');
+  await share.getByRole('button', { name: 'Gruba gönder', exact: true }).click();
+  await share.locator('.share-target').first().click();
+  await expect(share.getByRole('status')).toContainText('sohbetine gönderildi.');
+  await share.getByRole('button', { name: 'Ana ekrana dön', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Yapacak bir şey bulamadım' })).toBeVisible();
+
+  // A feed post sent into a chat looks like an event, with the map inside the app.
+  await nav.getByRole('button', { name: 'Akış', exact: true }).click();
+  const shared = page.getByTestId('feed-post').filter({ hasText: unwanted }).first();
+  await shared.getByRole('button', { name: 'Gruba gönder', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gruba gönder' }).locator('.share-target').first().click();
+  await nav.getByRole('button', { name: 'Ana sayfa', exact: true }).click();
+  await page.getByText(`Akış · ${unwanted}`).click();
+  await expect(page.getByTestId('shared-event')).toHaveCount(2);
+  await expect(page.getByText('Akıştan bir çağrı')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Haritada gör', exact: true }).last().click();
+  await expect(page.getByTestId('decision-map')).toBeVisible();
+  await expect(page.locator('a[href*="google."]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Gruplara dön', exact: true }).click();
+
   // Plans shared by link keep working for friends without an account.
   const idea = { title: second, why: 'Deneme', duration: '1 saat', budget: '$', area: 'İstanbul', mapsQuery: 'deneme' };
   const made = await (await page.context().request.post('/api/link-plans', { data: { prompt: 'Plan', activities: [idea], times: [Date.now() + 86400000] }, headers: { Origin: new URL(page.url()).origin } })).json();
