@@ -43,7 +43,12 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   const title = (await heading.textContent())!;
   await page.getByRole('button', { name: 'Beğen', exact: true }).click();
   await expect(page.getByLabel('Aday zaman', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Beğendiklerimle devam (1)', exact: true }).click();
+  await page.setViewportSize({ width: 361, height: 721 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const next = page.getByRole('button', { name: 'Beğendiklerimle devam (1)', exact: true });
+  await expect.poll(async () => { const button = (await next.boundingBox())!, bar = (await nav.boundingBox())!; return button.y + button.height - bar.y; }).toBeLessThanOrEqual(0);
+  await next.click();
+  await page.setViewportSize(size);
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   const tomorrow = new Date(Date.now() + 86400000);
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(tomorrow);

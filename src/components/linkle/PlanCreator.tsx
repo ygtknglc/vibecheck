@@ -93,7 +93,10 @@ export function PlanCreator({ seed, onRestart, openPlans }: { seed?: PlanSeed & 
   </section>;
 
   return <section className="space-y-3">
-    <h2 className="text-lg font-bold">Sana göre öneriler</h2>
+    <div className="flex justify-between items-center gap-3 min-h-11">
+      <h2 className="text-lg font-bold">Sana göre öneriler</h2>
+      {chosen.length > 0 && !reviewing && <button type="button" aria-label={`Beğendiklerimle devam (${chosen.length})`} className="rounded-full bg-accent text-navy-900 font-bold text-sm px-4 py-2 shrink-0" onClick={() => set({ planning: '1' })}>♥ {chosen.length} · Devam</button>}
+    </div>
     {place === undefined
       ? <p className="flex justify-between items-center gap-3 text-sm"><span className="opacity-70">Konum: {area}</span><button type="button" className="text-accent" onClick={() => setPlace(area)}>Konumu değiştir</button></p>
       : <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); changeArea(); }}><label className="flex-1 min-w-0 text-sm">Semt veya şehir<input autoFocus className={field} maxLength={80} value={place} onChange={e => setPlace(e.target.value)} /></label><button className="text-accent py-3" disabled={busy}>Uygula</button></form>}
@@ -103,7 +106,6 @@ export function PlanCreator({ seed, onRestart, openPlans }: { seed?: PlanSeed & 
     {ideas.length > 0 && !reviewing && current && <>
       {form.note && <p role="status" className="text-sm opacity-70">{form.note}</p>}
       <IdeaDeck key={key(current)} idea={current} busy={busy} onLike={() => like(current)} onPass={() => pass(current)} onHide={() => void hide(current)} />
-      {chosen.length > 0 && <button type="button" className="glow-button w-full" onClick={() => set({ planning: '1' })}>Beğendiklerimle devam ({chosen.length})</button>}
     </>}
     {ideas.length > 0 && reviewing && <>
       {chosen.length === 0 ? <p role="status" className="text-center py-6">Bu turda hiçbiri olmadı mı? Yeni kartlara bak.</p> : <div className="space-y-3">
