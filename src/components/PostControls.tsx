@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MoreHorizontal } from 'lucide-react';
 import { api } from '../sync/api';
 import { useFormDraft } from '../sync/SyncProvider';
 import type { SocialFeedPost } from '../types';
@@ -8,7 +9,7 @@ export function PostControls({post,refresh}:{post:SocialFeedPost;refresh():void}
   const ad=post.adData||{activity:post.memoryData?.title||'',tag:post.memoryData?.category||'',location:post.memoryData?.venue||'',timeframe:post.memoryData?.date||'',lookingFor:''};const edit=useFormDraft(`edit-post-${post.id}`,{activity:ad.activity,tag:ad.tag,location:ad.location,timeframe:ad.timeframe,lookingFor:ad.lookingFor,expires:dateInput(post.expiresAt||Date.now()+86400000),audience:post.audience||"public",revision:String(post.revision||0)});
   const act=async(url:string,body:object,key?:string)=>{setBusy(true);setError('');setMessage('');try{await api(url,body,key);refresh();setMessage('İşlem kaydedildi.');return true;}catch(e){setError(e instanceof Error?e.message:'İşlem tamamlanamadı.');return false;}finally{setBusy(false);}};
 
-  return <details className="border-t border-white/10 pt-3 mt-3 text-sm"><summary className="cursor-pointer text-cyan">Paylaşım seçenekleri</summary><div className="space-y-4 mt-3">
+  return <details className="card-more text-sm"><summary aria-label="Paylaşım seçenekleri" title="Paylaşım seçenekleri" className="card-icon"><MoreHorizontal size={19}/></summary><div className="card-menu space-y-4">
     {error&&<p role="alert" className="text-amber-200">{error}</p>}{message&&<p role="status">{message}</p>}
     <p className="text-xs opacity-60">Paylaşım bitişi: {post.expiresAt?new Date(post.expiresAt).toLocaleString('tr-TR'):'Belirtilmedi'}</p>
     {post.owned?<>

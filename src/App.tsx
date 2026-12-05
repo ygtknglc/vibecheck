@@ -3,7 +3,6 @@ import {ProfileOverview} from './components/ProfileOverview';
 import { PlanCreator } from './components/linkle/PlanCreator';
 import { MyPlans } from './components/linkle/MyPlans';
 import { planSeed, type PlanSeed } from './lib/linkPlan';
-import {ActivityDiscovery} from './components/ActivityDiscovery';
 import {ConnectionsCenter} from './components/ConnectionsCenter';
 import {EventsCatalog} from './components/EventsCatalog';
 import { MapPicker, PlaceLink } from './components/MapPicker';
@@ -41,7 +40,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 type Tab = "squads" | "feed" | "events" | "memories" | "profile";
-type Step = "budget" | "ideas" | "myplans" | "discovery" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
+type Step = "budget" | "ideas" | "myplans" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
 
 export default function App() {
   const [ideaSeed,setIdeaSeed]=useState<PlanSeed&{id:number}>();
@@ -446,11 +445,9 @@ export default function App() {
                 </div>
               )}
 
-              {step === "discovery" && <ActivityDiscovery onBack={()=>setStep("start")} onMemory={openMemory} onShare={title=>{setCallSeed(title);setActiveTab("feed");}} onOpenGroup={id=>{setSelectedSquadIdForChat(id);setStep("start");}}/>}
               {step === "ideas" && <div className="space-y-5">
                 <button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button>
                 <PlanCreator seed={ideaSeed} onRestart={handleStart}/>
-                <button className="w-full text-sm opacity-70 py-2" onClick={()=>setStep("discovery")}>Hazır fikir kataloğu</button>
               </div>}
               {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Ana sayfa</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
               {step === "group" && (

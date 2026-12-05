@@ -6,10 +6,7 @@ import { useFormDraft } from "../sync/SyncProvider";
 import { useStoredState } from "../hooks/useStoredState";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Camera, Calendar, MapPin, Sparkles, Heart, Share2, 
-  Plus, X, Trophy, Laugh, Star, Users, Check, Film
-} from "lucide-react";
+import { Camera, Calendar, MapPin, Sparkles, Share2, Plus, X, Trophy, Laugh, Star, Users, Check, Film } from 'lucide-react';
 import { MemoryItem } from "../types";
 
 export const MemoriesView: React.FC<{requestedMemoryId?:string|null;onRequestHandled?:()=>void}> = ({requestedMemoryId,onRequestHandled}) => {
@@ -74,36 +71,32 @@ export const MemoriesView: React.FC<{requestedMemoryId?:string|null;onRequestHan
         )}
       </AnimatePresence>
 
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-white">Anılar</h2>
+          <h2 className="social-heading">Anılar</h2>
           <p className="text-xs text-periwinkle/60">Geçmiş buluşmaların ve fotoğrafların</p>
         </div>
-
-
+        <button aria-label={showAlbumForm?'Formu kapat':'Albüm oluştur'} aria-expanded={showAlbumForm} className="glow-button event-add shrink-0" onClick={()=>setAlbumOpen(!showAlbumForm)}>{showAlbumForm?<X size={20}/>:<Plus size={22}/>}</button>
       </div>
 
-      <div className="memories-invite"><div className="memory-doodles" aria-hidden="true"><span><Camera size={30}/></span><span><Heart size={25}/></span><i>✦</i></div><div><p className="memory-handwriting">İyi ki çekmişiz!</p><p className="text-sm opacity-70 mb-4">Bulanık da olsa, kahkahası kalsın. O günden bir kare ekle.</p><button className="glow-button text-sm" aria-expanded={showAlbumForm} onClick={()=>setAlbumOpen(!showAlbumForm)}>{showAlbumForm?'Formu kapat':'Albüm oluştur'}</button></div></div>
-      {showAlbumForm && <form className="organic-card p-5 space-y-3" onSubmit={e => {
+      {showAlbumForm && <form className="album-form" onSubmit={e => {
         e.preventDefault(); const form = e.currentTarget; const data = new FormData(form);
         const memory: MemoryItem = { id: crypto.randomUUID(), squadId: '', squadName: String(data.get('squad')), title: String(data.get('title')), venue: String(data.get('venue')), date: String(data.get('date')), coverImage: '', photos: [], attendees: [], category: 'Buluşma', recap: { mvp: '', funniestMoment: '', vibeScore: '', notes: String(data.get('notes') || '') } };
         setMemories(prev => [memory, ...prev]); albumDraft.reset(); setAlbumOpen(false);
       }}>
-        <h3 className="font-bold">Yeni anı albümü</h3>
-        <input name="title" value={albumDraft.value.title} onChange={e => albumDraft.update({ ...albumDraft.value, title: e.target.value })} aria-label="Anı başlığı" placeholder="Anı başlığı" maxLength={100} required className="w-full rounded-xl p-3 bg-white/10" />
-        <input name="squad" value={albumDraft.value.squad} onChange={e => albumDraft.update({ ...albumDraft.value, squad: e.target.value })} aria-label="Grup adı" placeholder="Grup adı" maxLength={80} required className="w-full rounded-xl p-3 bg-white/10" />
-        <input name="venue" value={albumDraft.value.venue} onChange={e => albumDraft.update({ ...albumDraft.value, venue: e.target.value })} aria-label="Buluşma yeri" placeholder="Buluşma yeri" maxLength={150} required className="w-full rounded-xl p-3 bg-white/10" />
-        <input name="date" value={albumDraft.value.date} onChange={e => albumDraft.update({ ...albumDraft.value, date: e.target.value })} aria-label="Buluşma tarihi" type="date" required className="w-full rounded-xl p-3 bg-white/10" />
-        <textarea name="notes" value={albumDraft.value.notes} onChange={e => albumDraft.update({ ...albumDraft.value, notes: e.target.value })} aria-label="Anı notu" placeholder="Nasıl geçti?" maxLength={1000} className="w-full rounded-xl p-3 bg-white/10" />
-        <button className="text-cyan">Albümü oluştur</button>
+        <input name="title" value={albumDraft.value.title} onChange={e => albumDraft.update({ ...albumDraft.value, title: e.target.value })} aria-label="Anı başlığı" placeholder="Bu anıya bir ad ver" maxLength={100} required className="album-title" />
+        <label><Users size={18} aria-hidden="true"/><input name="squad" value={albumDraft.value.squad} onChange={e => albumDraft.update({ ...albumDraft.value, squad: e.target.value })} aria-label="Grup adı" placeholder="Kimlerleydin?" maxLength={80} required /></label>
+        <label><MapPin size={18} aria-hidden="true"/><input name="venue" value={albumDraft.value.venue} onChange={e => albumDraft.update({ ...albumDraft.value, venue: e.target.value })} aria-label="Buluşma yeri" placeholder="Neredeydiniz?" maxLength={150} required /></label>
+        <label><Calendar size={18} aria-hidden="true"/><input name="date" value={albumDraft.value.date} onChange={e => albumDraft.update({ ...albumDraft.value, date: e.target.value })} aria-label="Buluşma tarihi" type="date" required /></label>
+        <textarea name="notes" value={albumDraft.value.notes} onChange={e => albumDraft.update({ ...albumDraft.value, notes: e.target.value })} aria-label="Anı notu" placeholder="Nasıl geçti? (istersen)" maxLength={1000} rows={3} />
+        <button className="card-primary w-full">Albümü oluştur</button>
       </form>}
-      {!memories.length && <p>Henüz anı albümün yok. Albüm oluşturup kendi fotoğraflarını ekleyebilirsin.</p>}
+      {!memories.length && !showAlbumForm && <button type="button" aria-label="İlk albümünü oluştur" className="memory-empty" onClick={()=>setAlbumOpen(true)}><span className="memory-empty-frames" aria-hidden="true"><i/><i/><i><Camera size={28} strokeWidth={1.5}/></i></span><strong>İlk albümünü oluştur</strong><small>Bir buluşmanın fotoğraflarını bir arada tut.</small></button>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-        {memories.map(mem=><button key={mem.id} className="memory-tile text-left space-y-3" onClick={()=>{setSelectedMemory(mem);setActivePhotoIdx(0);}}>
-          <div className="aspect-[4/3] bg-white/5 rounded-lg overflow-hidden">{mem.coverImage?<img src={mem.coverImage} alt={mem.title} className="w-full h-full object-cover"/>:<div className="memory-photo-empty"><Camera size={30}/><span>Bu günün ilk karesi senden olsun</span></div>}</div>
-          <div className="flex justify-between text-xs text-periwinkle/55 gap-3"><span>{mem.squadName}</span><span>{mem.date}</span></div><h3 className="font-semibold text-lg">{mem.title}</h3><p className="text-sm text-periwinkle/60">{[mem.venue.startsWith('https://www.google.com/maps/')?'Haritada seçilen buluşma yeri':mem.venue,`${mem.photos.length} fotoğraf`].filter(Boolean).join(' · ')}</p>
+        {memories.map(mem=><button key={mem.id} className="memory-tile" onClick={()=>{setSelectedMemory(mem);setActivePhotoIdx(0);}}>
+          {mem.coverImage?<img src={mem.coverImage} alt={mem.title}/>:<span className="memory-photo-empty"><Camera size={30} strokeWidth={1.5}/><span>İlk fotoğrafı ekle</span></span>}
+          <span className="memory-caption"><h3>{mem.title}</h3><span>{mem.squadName}, {mem.date}</span><span>{[mem.venue.startsWith('https://www.google.com/maps/')?'Haritada seçilen buluşma yeri':mem.venue,`${mem.photos.length} fotoğraf`].filter(Boolean).join(' · ')}</span></span>
         </button>)}
       </div>
 

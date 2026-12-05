@@ -54,7 +54,7 @@ export function IdeaDeck({ idea, next, busy, onLike, onPass, onHide }: Props) {
             <p className="text-sm opacity-80">{idea.area} · {idea.duration} · {idea.budget}</p>
             <p className="text-sm">{idea.why}</p>
             {idea.reason && <p data-testid="idea-reason" className="text-sm text-accent">{idea.reason}</p>}
-            {idea.places && <p className="text-xs opacity-80">{idea.places.join(', ')} · <a className="underline" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(idea.mapsQuery)}`} target="_blank" rel="noreferrer">OpenStreetMap verisi</a></p>}
+            {idea.places && <p className="text-xs opacity-80">{idea.places.join(', ')} · © OpenStreetMap</p>}
           </div>
         </div>
       </motion.article>

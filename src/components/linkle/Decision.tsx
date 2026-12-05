@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
 import { requestJSON } from '../../lib/http';
+import { MapPicker, type MapPoint } from '../MapPicker';
+import { PlacesMap } from './PlacesMap';
 import type { Idea } from '../../lib/linkPlan';
 
 type Venue = { name: string; address: string; lat: number; lon: number };
-const maps = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 /** The final round: the liked cards side by side, one tap decides. */
 export function Shortlist({ ideas, onDecide, onRemove }: { ideas: Idea[]; onDecide: (idea: Idea) => void; onRemove: (idea: Idea) => void }) {
@@ -28,6 +29,8 @@ export function Shortlist({ ideas, onDecide, onRemove }: { ideas: Idea[]; onDeci
 export function Decided({ idea, city, onBack }: { idea: Idea; city: string; onBack: () => void }) {
   // undefined: still asking. null: the map could not tell. []: needs no particular place.
   const [places, setPlaces] = useState<Venue[] | null | undefined>(idea.ideaId ? undefined : null);
+  const [selected, setSelected] = useState(0);
+  const [point, setPoint] = useState<MapPoint | null>(null);
   useEffect(() => {
     if (!idea.ideaId) return;
     let mounted = true;
@@ -44,15 +47,16 @@ export function Decided({ idea, city, onBack }: { idea: Idea; city: string; onBa
     </motion.div>
     <h4 className="font-bold text-lg">Nerede yapabilirsin?</h4>
     {places === undefined && <p role="status" className="text-sm opacity-70">Yerler aranıyor…</p>}
-    {places === null && <p className="text-sm opacity-70">Şu an mekân listesi alınamadı. Haritada arayabilirsin.</p>}
+    {places === null && <><p className="text-sm opacity-70">Hazır mekân listesi alınamadı. Haritada arayıp seçebilirsin.</p><MapPicker value={point} onChange={setPoint} /></>}
     {places && !places.length && <p className="text-sm opacity-70">Bunun için özel bir mekân gerekmiyor: evde ya da istediğin yerde yapabilirsin.</p>}
     {!!places?.length && <>
-      {places.map(place => <a key={`${place.name}-${place.lat}`} className="organic-card p-3 flex gap-3 items-center" href={maps(`${place.name} ${place.address} ${idea.area}`)} target="_blank" rel="noreferrer">
-        <MapPin size={20} className="text-accent shrink-0" /><span className="min-w-0"><span className="block font-bold">{place.name}</span><span className="block text-xs opacity-60">{place.address || idea.area}</span></span>
-      </a>)}
-      <p className="text-xs opacity-50">Mekân bilgisi: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p>
+      <PlacesMap places={places} selected={selected} onSelect={setSelected} />
+      <div className="space-y-2">
+        {places.map((place, i) => <button type="button" key={`${place.name}-${place.lat}`} aria-pressed={i === selected} onClick={() => setSelected(i)} className="venue-row">
+          <MapPin size={19} className="shrink-0" aria-hidden="true" /><span className="min-w-0"><span className="block font-bold">{place.name}</span><span className="block text-xs opacity-60">{place.address || idea.area}</span></span>
+        </button>)}
+      </div>
     </>}
-    <a className="glow-button block text-center" href={maps(idea.mapsQuery)} target="_blank" rel="noreferrer">Haritada ara</a>
     <button type="button" className="w-full text-accent py-1" onClick={onBack}>Kararı değiştir</button>
   </div>;
 }

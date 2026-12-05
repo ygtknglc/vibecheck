@@ -8,11 +8,7 @@ import { useFormDraft } from "../sync/SyncProvider";
 import { api } from "../sync/api";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Sparkles, Heart, MessageCircle, Share2, Plus, Clock, MapPin, 
-  Send, Users, Coffee, Flame, Check, X, Camera, Trophy, Laugh,
-  Filter, Calendar, ChevronRight
-} from "lucide-react";
+import { Sparkles, Heart, MessageCircle, Share2, Plus, Clock, MapPin, Send, Users, Coffee, Flame, Check, X, Camera, Trophy, Laugh, Filter, Calendar, ChevronRight, Lock, Globe } from 'lucide-react';
 import { SocialFeedPost, SpontaneousVibeAd, MemoryItem } from "../types";
 
 interface SocialFeedViewProps {
@@ -114,100 +110,51 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
             const isUserInterested = ad.interestedUsers.includes("Sen");
 
             return (
-              <motion.div
+              <motion.article
                 key={post.id}
+                data-testid="feed-post"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="py-6 border-b border-white/10 space-y-4"
+                className="post-card"
               >
-                {/* Author & Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="feed-avatar" aria-hidden="true">{ad.author.slice(0,1).toLocaleUpperCase('tr-TR')}</span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-white text-sm">{ad.author} · @{post.username}</span>
-
-                      </div>
-                      <span className="text-[10px] text-periwinkle/40">{post.timestamp}</span>
-                    </div>
-                  </div>
-
-
-                </div>
-
-                {/* Activity Text */}
-                <p className="text-base text-periwinkle leading-relaxed">
-                  {ad.activity}
-                </p>
-
-                {/* Location & Time info */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-periwinkle/70">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-accent" />
-                    <span>{ad.location}</span>
-                  </div>
-                  <span>•</span>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-cyan" />
-                    <span>{ad.timeframe}</span>
-                  </div>
-                  <span>•</span>
-                  <div className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-purple-400" />
-                    <span>{ad.lookingFor}</span>
+                <div className="flex items-center gap-3">
+                  <span className="feed-avatar" aria-hidden="true">{ad.author.slice(0,1).toLocaleUpperCase('tr-TR')}</span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-white text-sm truncate">{ad.author} · @{post.username}</p>
+                    <p className="text-[11px] text-periwinkle/45 flex items-center gap-1">{post.audience==='friends'?<Lock size={11} aria-hidden="true"/>:<Globe size={11} aria-hidden="true"/>}<span>{post.audience==='friends'?'Arkadaşlara özel':'Herkese açık'}, {post.timestamp}</span></p>
                   </div>
                 </div>
 
-                {/* Attendees / Interested Avatars */}
+                <p className="post-text">{ad.activity}</p>
+
+                <ul className="post-facts">
+                  <li><MapPin size={15} aria-hidden="true"/>{ad.point?<PlaceLink point={ad.point}/>:<span>{ad.location}</span>}</li>
+                  <li><Clock size={15} aria-hidden="true"/><span>{ad.timeframe}</span></li>
+                  <li><Users size={15} aria-hidden="true"/><span>{ad.lookingFor}</span></li>
+                </ul>
+
                 {ad.interestedUsers.length > 0 && (
-                  <div className="flex items-center gap-2 pt-2 border-t border-white/5 text-xs text-periwinkle/60">
-                    <span>Katılmak isteyenler:</span>
-                    <span className="text-[11px] font-bold text-cyan">
-                      {ad.interestedUsers.join(", ")}
-                    </span>
-                  </div>
+                  <p className="text-xs text-periwinkle/60">Katılmak isteyenler: <strong>{ad.interestedUsers.join(", ")}</strong></p>
                 )}
 
-                <p className="text-xs opacity-50">{post.audience==='friends'?'Arkadaşlara özel':'Herkese açık'}</p>
-                <PostSharing post={post}/>
-                {ad.point&&<PlaceLink point={ad.point}/>}
                 <CallParticipation post={post} refresh={refresh}/>
-                <PostControls post={post} refresh={refresh} />
-                {/* Actions: "Ben de Gelirim! / Mesaj At" & Like */}
-                <div className="flex items-center justify-between pt-2">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => handleLike(post.id)}
-                      className={`flex items-center gap-1 text-xs font-bold transition-colors ${
-                        post.likedByYou ? "text-pink-500" : "text-periwinkle/60 hover:text-white"
-                      }`}
-                    >
-                      <Heart className={`w-4 h-4 ${post.likedByYou ? "fill-pink-500" : ""}`} />
-                      <span>{post.likes}</span>
-                    </button>
 
-                  </div>
-
-                  <motion.button
-                    whileHover={{ opacity: .85 }}
-                    whileTap={{ opacity: .7 }}
-                    onClick={() => handleInterested(ad)}
-                    className={`py-2 px-3 rounded-md text-sm font-medium flex items-center gap-2 transition-colors ${
-                      isUserInterested
-                        ? "bg-white/5 text-periwinkle border border-white/15"
-                        : "bg-accent text-navy-900"
-                    }`}
-                  >
-                    {isUserInterested ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Send className="w-3.5 h-3.5" />}
+                <div className="card-actions">
+                  <button onClick={() => handleInterested(ad)} className={`card-primary quiet${isUserInterested ? " is-on" : ""}`}>
+                    {isUserInterested && <Check size={16} aria-hidden="true"/>}
                     <span>{isUserInterested ? "İlgileniyorsun" : "İlgileniyorum"}</span>
-                  </motion.button>
+                  </button>
+                  <button aria-label={`Beğen, ${post.likes} beğeni`} aria-pressed={post.likedByYou} onClick={() => handleLike(post.id)} className={`card-icon with-count${post.likedByYou ? " text-pink-400" : ""}`}>
+                    <Heart size={18} className={post.likedByYou ? "fill-pink-400" : ""} />{post.likes > 0 && <span>{post.likes}</span>}
+                  </button>
+                  <PostSharing post={post}/>
+                  <PostControls post={post} refresh={refresh} />
                 </div>
-              </motion.div>
+              </motion.article>
             );
           }
 
-          if(post.type==='memory'&&post.memoryData){const mem=post.memoryData;return <article key={post.id} className="py-6 border-b border-white/10 space-y-4"><div className="flex justify-between gap-3 text-xs text-periwinkle/55"><span>{mem.squadName} · {mem.date}</span><span>Anı</span></div><h3 className="text-xl font-semibold">{mem.title}</h3>{mem.coverImage&&<img src={mem.coverImage} alt={mem.title} className="w-full aspect-video object-cover rounded-lg"/>}{mem.venue&&<p className="text-sm text-periwinkle/60">{mem.venue.startsWith('https://www.google.com/maps/')?<a href={mem.venue} target="_blank" rel="noreferrer" className="text-accent underline">Buluşma yeri ↗</a>:mem.venue}</p>}{mem.recap.notes&&<p className="text-sm whitespace-pre-wrap break-words">{mem.recap.notes}</p>}{mem.photos.length>1&&<div className="flex gap-2 overflow-x-auto">{mem.photos.slice(1).map((url,i)=><img key={i} src={url} alt={`${mem.title}, fotoğraf ${i+2}`} className="h-28 w-36 object-cover rounded-md shrink-0"/>)}</div>}<div className="flex items-center justify-between text-sm"><button aria-label="Anıyı beğen" aria-pressed={post.likedByYou} className={post.likedByYou?'text-accent':'text-periwinkle/60'} onClick={()=>handleLike(post.id)}>{post.likedByYou?'Beğendin':'Beğen'} · {post.likes}</button></div><PostSharing post={post}/><PostControls post={post} refresh={refresh}/></article>;}
+          if(post.type==='memory'&&post.memoryData){const mem=post.memoryData;return <article key={post.id} data-testid="feed-post" className="post-card"><div className="flex justify-between gap-3 text-xs text-periwinkle/55"><span>{mem.squadName} · {mem.date}</span><span>Anı</span></div><h3 className="text-xl font-semibold">{mem.title}</h3>{mem.coverImage&&<img src={mem.coverImage} alt={mem.title} className="w-full aspect-video object-cover rounded-lg"/>}{mem.venue&&<p className="text-sm text-periwinkle/60">{mem.venue.startsWith('https://www.google.com/maps/')?<a href={mem.venue} target="_blank" rel="noreferrer" className="text-accent underline">Buluşma yeri ↗</a>:mem.venue}</p>}{mem.recap.notes&&<p className="text-sm whitespace-pre-wrap break-words">{mem.recap.notes}</p>}{mem.photos.length>1&&<div className="flex gap-2 overflow-x-auto">{mem.photos.slice(1).map((url,i)=><img key={i} src={url} alt={`${mem.title}, fotoğraf ${i+2}`} className="h-28 w-36 object-cover rounded-md shrink-0"/>)}</div>}<div className="flex items-center justify-between text-sm"><button aria-label="Anıyı beğen" aria-pressed={post.likedByYou} className={post.likedByYou?'text-accent':'text-periwinkle/60'} onClick={()=>handleLike(post.id)}>{post.likedByYou?'Beğendin':'Beğen'} · {post.likes}</button></div><div className="card-actions"><PostSharing post={post}/><PostControls post={post} refresh={refresh}/></div></article>;}
 
           return null;
         })}

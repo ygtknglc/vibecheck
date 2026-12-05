@@ -95,8 +95,11 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByText('Arkadaşlarına sor', { exact: false })).toHaveCount(0);
   await page.getByRole('button', { name: `${second} seç`, exact: true }).click();
   await expect(page.getByRole('heading', { name: second, exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Deneme Mekânı/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Haritada ara', exact: true })).toBeVisible();
+  // Places are shown on a map inside the app; nothing sends the person to Google.
+  await expect(page.getByRole('button', { name: /Deneme Mekânı/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('decision-map').locator('.leaflet-interactive')).not.toHaveCount(0);
+  await expect(page.locator('a[href*="google."]')).toHaveCount(0);
+  await expect(page.getByText('Hazır fikir kataloğu')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   // Plans shared by link keep working for friends without an account.
@@ -136,5 +139,38 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByRole('button', { name: 'Ayarları kapat', exact: true }).click();
 
   await nav.getByRole('button', { name: 'Akış', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Çağrı Aç', exact: true })).toBeVisible();
+  const square = async (locator: ReturnType<typeof page.getByRole>) => { const box = (await locator.boundingBox())!; expect(Math.abs(box.width - box.height)).toBeLessThan(1); };
+
+  // The kind of call is picked from a visible row, without emoji or a hidden section.
+  await page.getByRole('button', { name: 'Çağrı Aç', exact: true }).click();
+  const composer = page.getByRole('dialog', { name: 'Yeni buluşma çağrısı' });
+  await expect(composer.getByRole('button', { name: 'Yemek & Pizza', exact: true })).toBeVisible();
+  await expect(composer.getByText('Bir ruh hali ekle')).toHaveCount(0);
+  expect(await composer.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
+  await composer.getByRole('button', { name: 'Pencereyi kapat', exact: true }).click();
+
+  const origin = { Origin: new URL(page.url()).origin };
+  expect((await page.context().request.post('/api/social', { data: { activity: 'Sahilde yürüyüş', tag: 'Spor & Outdoor', location: 'Moda', timeframe: 'Yarın', lookingFor: '2 kişi' }, headers: origin })).ok()).toBeTruthy();
+  expect((await page.context().request.post('/api/community-events', { data: { title: 'Kart denemesi', description: 'Deneme', startAt: Date.now() + 30 * 86400000, location: 'Moda', price: 'Ücretsiz', category: 'Konser', point: null }, headers: origin })).ok()).toBeTruthy();
+  await page.reload();
+  await nav.getByRole('button', { name: 'Akış', exact: true }).click();
+  const post = page.getByTestId('feed-post').filter({ hasText: 'Sahilde yürüyüş' });
+  for (const name of ['Kişiye gönder', 'Gruba gönder']) await square(post.getByRole('button', { name, exact: true }));
+
+  await nav.getByRole('button', { name: 'Etkinlikler', exact: true }).click();
+  const event = page.locator('article').filter({ hasText: 'Kart denemesi' });
+  await expect(event.getByTestId('event-date')).toBeVisible();
+  await square(event.getByRole('button', { name: 'Gruba gönder', exact: true }));
+  expect((await event.getByRole('button', { name: 'Katılacağım', exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
+
+  await nav.getByRole('button', { name: 'Anılar', exact: true }).click();
+  await expect(page.getByText('İyi ki çekmişiz', { exact: false })).toHaveCount(0);
+  await page.getByRole('button', { name: 'İlk albümünü oluştur', exact: true }).click();
+  await page.getByLabel('Anı başlığı', { exact: true }).fill('Moda akşamı');
+  await page.getByLabel('Grup adı', { exact: true }).fill('Biz');
+  await page.getByLabel('Buluşma yeri', { exact: true }).fill('Moda');
+  await page.getByLabel('Buluşma tarihi', { exact: true }).fill('2026-10-20');
+  expect((await page.getByRole('button', { name: 'Albümü oluştur', exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByRole('button', { name: 'Albümü oluştur', exact: true }).click();
+  await expect(page.locator('.memory-tile').filter({ hasText: 'Moda akşamı' })).toBeVisible();
 });

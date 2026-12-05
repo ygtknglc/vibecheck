@@ -7,7 +7,7 @@ React 19, Express 4, SQLite ve TypeScript kullanır. Node.js 24 ve npm önerilir
 
 Ana sayfadaki “Yapacak bir şey bulamadım” butonu kimlerle, nasıl bir ortamda ve hangi bütçeyle
 olduğunu sorar, fotoğraflı kartlar getirir. Sağa kaydırmak beğenir, sola kaydırmak geçer.
-Beğendiklerin arasından son kararı verirsin; uygulama bunu yapabileceğin yerleri listeler.
+Beğendiklerin arasından son kararı verirsin; uygulama bunu yapabileceğin yerleri kendi haritasında gösterir.
 Konum, Ayarlar’daki “Konumun (semt veya şehir)” alanından alınır.
 
 Arkadaş oylamalı link planlarının sayfaları (`/p/<token>`) ve “Planlarım” ekranı eski linkler için
