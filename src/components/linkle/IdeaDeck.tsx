@@ -14,7 +14,7 @@ export function IdeaDeck({ idea, busy, onLike, onPass, onHide }: Props) {
     <motion.article data-testid="idea-card" className="organic-card overflow-hidden cursor-grab active:cursor-grabbing select-none"
       style={{ x, rotate }} drag="x" dragSnapToOrigin initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
       onDragEnd={(_, info) => { if (info.offset.x > 100) onLike(); else if (info.offset.x < -100) onPass(); }}>
-      <div className="relative w-full bg-white/10" style={{ height: 'clamp(240px, calc(100dvh - 395px), 480px)' }}>
+      <div className="relative w-full bg-white/10" style={{ height: 'clamp(230px, calc(100dvh - 412px), 480px)' }}>
         {idea.photo && <img src={idea.photo} alt={idea.title} draggable={false} className="absolute inset-0 w-full h-full object-cover" />}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.55) 45%, transparent 75%)' }} />
         <motion.span aria-hidden="true" style={{ opacity: yes }} className="absolute top-4 left-4 rounded-xl border-4 border-green-400 text-green-400 px-3 py-1 text-xl font-extrabold -rotate-12">BU OLUR</motion.span>
