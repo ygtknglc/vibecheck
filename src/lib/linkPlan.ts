@@ -21,3 +21,28 @@ export function isIdea(value: unknown): value is Idea {
 }
 /** Keeps only the known fields, so extra input never reaches storage. */
 export const cleanIdea = ({ title, why, duration, budget, area, mapsQuery }: Idea): Idea => ({ title, why, duration, budget, area, mapsQuery });
+
+const memoryKeys = new Map<string, string>();
+const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+/** One secret per link and browser, so a friend can change the same answer later. */
+export function voterKey(token: string, storage: Pick<Storage, 'getItem' | 'setItem'>): string {
+  const name = `linkle-voter:${token}`;
+  try { const saved = storage.getItem(name); if (saved) return saved; } catch {}
+  const key = memoryKeys.get(name) || randomHex();
+  memoryKeys.set(name, key);
+  try { storage.setItem(name, key); } catch {}
+  return key;
+}
+
+export function calendarFile(idea: Idea, at: number): string {
+  const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const text = (value: string) => value.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VibeCheck//Linkle Plan//TR', 'BEGIN:VEVENT',
+    `UID:${at}-${encodeURIComponent(idea.title)}@vibecheck`, `DTSTAMP:${stamp(at)}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(at + 7200000)}`,
+    `SUMMARY:${text(idea.title)}`, `DESCRIPTION:${text(idea.why)}`, `LOCATION:${text(idea.area)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+
+export const mapsUrl = (idea: Idea) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(idea.mapsQuery)}`;
+export const shareText = (url: string) => `Bir plan önerim var, uyanları seç: ${url}`;
+export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+export const formatTime = (at: number) => new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(at);
