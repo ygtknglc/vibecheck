@@ -5,7 +5,7 @@ import { activityById } from './engine/catalog';
 import { loadEmbedder } from './engine/embedder';
 import { recommend, type EngineRequest } from './engine/rank';
 import { placesNear } from './engine/places';
-import { venuesNear } from './engine/venues';
+import { recommendVenues } from './engine/venues';
 import { createSemantic } from './engine/semantic';
 import { communitySignals, hiddenIdeas, hideIdea, initSignals, ownSignals, recordSignal, setSharing, sharing, totalSignals } from './engine/signals';
 import type { IdeaResult } from '../src/lib/linkPlan';
@@ -45,9 +45,7 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     const { ideaId, area, city } = req.query;
     const activity = typeof ideaId === 'string' ? activityById.get(ideaId) : undefined;
     if (!activity || typeof area !== 'string' || !area.trim() || area.length > 80 || (city !== undefined && (typeof city !== 'string' || city.length > 100))) { res.status(400).json({ error: 'Öneri bulunamadı.' }); return; }
-    if (!activity.place) { res.json({ places: [] }); return; }
-    const found = process.env.PLACES_DISABLED === '1' ? undefined : await venuesNear(db, activity.place, area, { city: typeof city === 'string' ? city : undefined });
-    res.json({ places: found?.length ? found : null });
+    res.json(process.env.PLACES_DISABLED === '1' ? { places: null } : await recommendVenues(db, activity, area, { city: typeof city === 'string' ? city : undefined }));
   }));
 
   app.post('/api/ideas/choose', (req, res) => {

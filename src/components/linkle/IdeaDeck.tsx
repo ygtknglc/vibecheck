@@ -3,11 +3,11 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import type { Idea } from '../../lib/linkPlan';
 
-type Props = { idea: Idea; next?: Idea; busy: boolean; onLike: () => void; onPass: () => void; onHide: () => void };
-const photoHeight = { height: 'clamp(250px, calc(100dvh - 390px), 520px)' };
+type Props = { idea: Idea; next?: Idea; onLike: () => void; onPass: () => void };
+const photoHeight = { height: 'clamp(250px, calc(100dvh - 370px), 520px)' };
 
 /** A swipeable photo card: right to like, left to skip. Buttons and arrow keys do the same. */
-export function IdeaDeck({ idea, next, busy, onLike, onPass, onHide }: Props) {
+export function IdeaDeck({ idea, next, onLike, onPass }: Props) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-250, 250], [-16, 16]);
   const yes = useTransform(x, [20, 110], [0, 1]);
@@ -63,6 +63,5 @@ export function IdeaDeck({ idea, next, busy, onLike, onPass, onHide }: Props) {
       <motion.button type="button" aria-label="Geç" whileTap={{ scale: 0.85 }} onClick={() => fling(false)} className="w-16 h-16 rounded-full bg-white/10 border border-white/10 grid place-items-center text-red-300"><X size={30} /></motion.button>
       <motion.button type="button" aria-label="Beğen" whileTap={{ scale: 0.85 }} onClick={() => fling(true)} className="w-16 h-16 rounded-full bg-accent grid place-items-center text-navy-900"><Heart size={30} fill="currentColor" /></motion.button>
     </div>
-    {idea.ideaId && <button type="button" className="block mx-auto py-1 text-sm opacity-50" disabled={busy} onClick={onHide}>Bunu gösterme</button>}
   </div>;
 }

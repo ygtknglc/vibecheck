@@ -10,7 +10,7 @@ const empty = { prompt: '', people: '', area: '', budget: '', environment: '', t
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const list = <T,>(value: string): T[] => { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } };
 
-export function PlanCreator({ seed, onRestart }: { seed?: PlanSeed & { id: number }; onRestart: () => void }) {
+export function PlanCreator({ seed, onRestart, onBack }: { seed?: PlanSeed & { id: number }; onRestart: () => void; onBack: () => void }) {
   // Everything typed or fetched lives in the draft, so errors and reloads lose nothing.
   const draft = useFormDraft('link-plan', empty);
   const form = draft.value;
@@ -41,11 +41,6 @@ export function PlanCreator({ seed, onRestart }: { seed?: PlanSeed & { id: numbe
     }), 45000);
     set({ ideas: JSON.stringify(result.ideas), passed: '[]', planning: '', chosen: '[]', decided: '', note: result.note || '', seen: JSON.stringify(seen) });
   });
-  const hide = (idea: Idea) => run(async () => {
-    await requestJSON('/api/ideas/hide', post({ ideaId: idea.ideaId }));
-    const without = (value: string) => JSON.stringify(list<Idea>(value).filter(i => i.ideaId !== idea.ideaId));
-    set({ ideas: without(latest.current.ideas), chosen: without(latest.current.chosen) });
-  });
   // A new choice in the bored flow starts a fresh draft and fetches ideas right away.
   useEffect(() => {
     if (!seed || latest.current.seed === String(seed.id)) return;
@@ -68,7 +63,15 @@ export function PlanCreator({ seed, onRestart }: { seed?: PlanSeed & { id: numbe
   const decide = (idea: Idea) => { set({ decided: key(idea), planning: '1' }); learn(idea, 'final'); };
   const upcoming = ideas.find(i => current && key(i) !== key(current) && !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i)));
 
+  // Back on the cards every choice is open again, over the same set.
+  const reopen = () => set({ chosen: '[]', passed: '[]', planning: '', decided: '' });
+  const finished = !!decided || (reviewing && ideas.length > 0);
+
   return <section className="space-y-3">
+    <div className="flex justify-between items-center gap-3 min-h-10">
+      <button type="button" className="text-sm opacity-60 py-2" onClick={finished ? reopen : onBack}>{finished ? '← Kartlara dön' : '← Seçimi değiştir'}</button>
+      {form.prompt && finished && <button type="button" className="rounded-full bg-white/10 text-sm font-bold px-4 py-2 disabled:opacity-50" disabled={busy} onClick={() => void suggest()}>{busy ? 'Bekleyin…' : 'Yeni kartlar'}</button>}
+    </div>
     {!decided && !(reviewing && ideas.length > 0) && <div className="flex justify-between items-center gap-3 min-h-11">
       <h2 className="text-lg font-bold">Sana göre öneriler</h2>
       {chosen.length > 0 && !reviewing && <button type="button" aria-label={`Beğendiklerimle devam (${chosen.length})`} className="rounded-full bg-accent text-navy-900 font-bold text-sm px-4 py-2 shrink-0" onClick={() => set({ planning: '1' })}>♥ {chosen.length} · Devam</button>}
@@ -78,13 +81,11 @@ export function PlanCreator({ seed, onRestart }: { seed?: PlanSeed & { id: numbe
     {!form.prompt && <button type="button" className="glow-button w-full" onClick={onRestart}>Seçim yap</button>}
     {ideas.length > 0 && !reviewing && current && <>
       {form.note && <p role="status" className="text-sm opacity-70">{form.note}</p>}
-      <IdeaDeck key={key(current)} idea={current} next={upcoming} busy={busy} onLike={() => like(current)} onPass={() => pass(current)} onHide={() => void hide(current)} />
+      <IdeaDeck key={key(current)} idea={current} next={upcoming} onLike={() => like(current)} onPass={() => pass(current)} />
     </>}
-    {decided && <Decided key={key(decided)} idea={decided} city={preferences.city.trim().slice(0, 100)} onBack={() => set({ decided: '' })} />}
+    {decided && <Decided key={key(decided)} idea={decided} city={preferences.city.trim().slice(0, 100)} />}
     {!decided && ideas.length > 0 && reviewing && <>
       {chosen.length === 0 ? <p role="status" className="text-center py-6">Bu turda hiçbiri olmadı mı? Yeni kartlara bak.</p> : <Shortlist ideas={chosen} onDecide={decide} onRemove={remove} />}
-      {current && chosen.length < 4 && <button type="button" className="w-full text-accent py-1" onClick={() => set({ planning: '' })}>Kartlara dön</button>}
     </>}
-    {form.prompt && reviewing && <button type="button" className="w-full text-accent py-2 disabled:opacity-50" disabled={busy} onClick={() => void suggest()}>{busy ? 'Bekleyin…' : 'Yeni kartlar'}</button>}
   </section>;
 }

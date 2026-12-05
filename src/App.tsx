@@ -446,8 +446,7 @@ export default function App() {
               )}
 
               {step === "ideas" && <div className="space-y-5">
-                <button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button>
-                <PlanCreator seed={ideaSeed} onRestart={handleStart}/>
+                <PlanCreator seed={ideaSeed} onRestart={handleStart} onBack={()=>setStep("group")}/>
               </div>}
               {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Ana sayfa</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
               {step === "group" && (

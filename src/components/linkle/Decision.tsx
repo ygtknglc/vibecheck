@@ -26,19 +26,22 @@ export function Shortlist({ ideas, onDecide, onRemove }: { ideas: Idea[]; onDeci
 }
 
 /** The decided activity, with places where it can be done. */
-export function Decided({ idea, city, onBack }: { idea: Idea; city: string; onBack: () => void }) {
-  // undefined: still asking. null: the map could not tell. []: needs no particular place.
+export function Decided({ idea, city }: { idea: Idea; city: string }) {
+  // undefined: still asking. null: the map could not be asked.
   const [places, setPlaces] = useState<Venue[] | null | undefined>(idea.ideaId ? undefined : null);
+  const [note, setNote] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState(0);
   const [point, setPoint] = useState<MapPoint | null>(null);
   useEffect(() => {
     if (!idea.ideaId) return;
     let mounted = true;
+    setPlaces(undefined);
     const query = new URLSearchParams({ ideaId: idea.ideaId, area: idea.area, ...(city ? { city } : {}) });
-    requestJSON<{ places: Venue[] | null }>(`/api/ai/idea-places?${query}`, {}, 15000)
-      .then(result => { if (mounted) setPlaces(result.places); }).catch(() => { if (mounted) setPlaces(null); });
+    requestJSON<{ places: Venue[] | null; note?: string }>(`/api/ai/idea-places?${query}`, {}, 30000)
+      .then(result => { if (mounted) { setPlaces(result.places); setNote(result.note || ''); setSelected(0); } }).catch(() => { if (mounted) setPlaces(null); });
     return () => { mounted = false; };
-  }, [idea.ideaId, idea.area]);
+  }, [idea.ideaId, idea.area, attempt]);
   return <div className="space-y-4">
     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative h-56 overflow-hidden organic-card bg-navy-800">
       {idea.photo && <img src={idea.photo} alt={idea.title} className="absolute inset-0 w-full h-full object-cover" />}
@@ -47,8 +50,8 @@ export function Decided({ idea, city, onBack }: { idea: Idea; city: string; onBa
     </motion.div>
     <h4 className="font-bold text-lg">Nerede yapabilirsin?</h4>
     {places === undefined && <p role="status" className="text-sm opacity-70">Yerler aranıyor…</p>}
-    {places === null && <><p className="text-sm opacity-70">Hazır mekân listesi alınamadı. Haritada arayıp seçebilirsin.</p><MapPicker value={point} onChange={setPoint} /></>}
-    {places && !places.length && <p className="text-sm opacity-70">Bunun için özel bir mekân gerekmiyor: evde ya da istediğin yerde yapabilirsin.</p>}
+    {places === null && <><p className="text-sm opacity-70">Öneri servisine şu an ulaşılamadı.</p>{idea.ideaId && <button type="button" className="card-primary w-full" onClick={() => setAttempt(attempt + 1)}>Tekrar dene</button>}<MapPicker value={point} onChange={setPoint} /></>}
+    {places && note && <p className="text-sm opacity-70">{note}</p>}
     {!!places?.length && <>
       <PlacesMap places={places} selected={selected} onSelect={setSelected} />
       <div className="space-y-2">
@@ -57,6 +60,5 @@ export function Decided({ idea, city, onBack }: { idea: Idea; city: string; onBa
         </button>)}
       </div>
     </>}
-    <button type="button" className="w-full text-accent py-1" onClick={onBack}>Kararı değiştir</button>
   </div>;
 }

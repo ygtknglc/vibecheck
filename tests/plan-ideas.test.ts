@@ -40,7 +40,7 @@ test('engine route suggests, hides, learns from plans and cleans up with the acc
     assert.equal(rows().filter((r: any) => r.activity === second.ideaId && r.kind === 'final').length, 1);
     const venues = await s.request(`/api/ai/idea-places?ideaId=bowling&area=${encodeURIComponent('İzmir')}`, undefined, cookie);
     assert.deepEqual(venues.body, { places: null });
-    assert.deepEqual((await s.request('/api/ai/idea-places?ideaId=home-spa&area=x', undefined, cookie)).body, { places: [] });
+    assert.deepEqual((await s.request('/api/ai/idea-places?ideaId=home-spa&area=x', undefined, cookie)).body, { places: null });
 
     assert.deepEqual((await s.request('/api/ideas/preferences', undefined, cookie)).body, { share: true });
     assert.deepEqual((await s.request('/api/ideas/preferences', { share: false }, cookie)).body, { share: false });

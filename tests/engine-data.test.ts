@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import { placeKeys, placesNear } from '../server/engine/places';
-import { venuesNear } from '../server/engine/venues';
+import { recommendVenues, venuesNear } from '../server/engine/venues';
+import { activityById } from '../server/engine/catalog';
 import { communitySignals, exportSignals, hideIdea, hiddenIdeas, initSignals, recordSignal, setSharing, totalSignals, ownSignals } from '../server/engine/signals';
 
 const geo = { features: [{ geometry: { coordinates: [29.03, 40.99] } }] };
@@ -67,13 +68,35 @@ test('signals count once a day, stay anonymous in totals and respect the sharing
 });
 test('venues for a decision are named, matched to the kind and cached', async () => {
   const db = new Database(':memory:'); const calls: string[] = []; const now = Date.UTC(2026, 11, 6);
-  const answer = [{ name: 'Kadıköy Sineması', type: 'cinema', lat: '40.99', lon: '29.02', address: { road: 'Bahariye', suburb: 'Moda' } }, { name: '', type: 'cinema', lat: '1', lon: '2' }, { name: 'Sinema Sokağı', type: 'residential', lat: '1', lon: '2' }];
+  const answer = [{ name: 'Kadıköy Sineması', type: 'cinema', lat: '40.99', lon: '29.02', address: { road: 'Bahariye', suburb: 'Moda' } }, { name: '', type: 'cinema', lat: '1', lon: '2' }, { name: 'Sinema Sokağı', category: 'highway', type: 'residential', lat: '1', lon: '2' }];
   const request = (async (url: any) => { calls.push(decodeURIComponent(String(url))); return new Response(JSON.stringify(answer)); }) as typeof fetch;
   const found = await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: request, now, gap: 0 });
   assert.deepEqual(found, [{ name: 'Kadıköy Sineması', address: 'Bahariye, Moda', lat: 40.99, lon: 29.02 }]);
-  assert.match(calls[0], /nominatim/); assert.match(calls[0], /cinema/); assert.match(calls[0], /Kadıköy, İstanbul/i);
+  assert.match(calls[0], /nominatim/); assert.match(calls[0], /sinema/); assert.match(calls[0], /Kadıköy, İstanbul/i);
   await venuesNear(db, 'cinema', 'kadıköy', { city: 'İstanbul', fetch: request, now: now + 86400000, gap: 0 });
   assert.equal(calls.length, 1);
   const down = (async () => new Response('busy', { status: 429 })) as any;
+  // An old answer is better than none while the service is busy.
+  assert.equal((await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: down, now: now + 30 * 86400000, gap: 0 }))!.length, 1);
   assert.equal(await venuesNear(db, 'museum', 'Kadıköy', { fetch: down, gap: 0 }), undefined);
+});
+test('every decision gets places to go to, even without an exact match', async () => {
+  const db = new Database(':memory:');
+  const request = (async (url: any) => {
+    const asked = decodeURIComponent(String(url));
+    if (/bilardo|billiards/.test(asked)) return new Response('[]');
+    if (/kafe|cafe/.test(asked)) return new Response(JSON.stringify([{ name: 'Deneme Kafe', category: 'amenity', type: 'cafe', lat: '41', lon: '29' }]));
+    return new Response('[]');
+  }) as typeof fetch;
+  const billiards = await recommendVenues(db, activityById.get('billiards')!, 'İstanbul', { fetch: request, gap: 0 });
+  assert.equal(billiards.places![0].name, 'Deneme Kafe');
+  assert.match(billiards.note!, /bulunamadı/);
+  const home = await recommendVenues(db, activityById.get('home-spa')!, 'İstanbul', { fetch: request, gap: 0 });
+  assert.equal(home.places![0].name, 'Deneme Kafe');
+  assert.match(home.note!, /evde/);
+  // Places known only by name, such as a billiard cafe, count too; shops do not.
+  const named = (async () => new Response(JSON.stringify([{ name: 'Ağa Bilardo Cafe', category: 'amenity', type: 'cafe', lat: '41', lon: '29' }, { name: 'Derya Bilardo', category: 'shop', type: 'billiard_shop', lat: '41', lon: '29' }]))) as any;
+  assert.deepEqual((await venuesNear(db, 'billiards', 'Ankara', { fetch: named, gap: 0 }))!.map(v => v.name), ['Ağa Bilardo Cafe']);
+  const down = (async () => new Response('busy', { status: 503 })) as any;
+  assert.equal((await recommendVenues(db, activityById.get('bowling')!, 'Bursa', { fetch: down, gap: 0 })).places, null);
 });

@@ -73,8 +73,9 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   for (const name of ['Planlarım', 'Konumu değiştir']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   await expect(page.getByText('Konum:', { exact: false })).toHaveCount(0);
   const heading = card.getByRole('heading');
+  await expect(page.getByRole('button', { name: 'Bunu gösterme', exact: true })).toHaveCount(0);
   const unwanted = (await heading.textContent())!;
-  await page.getByRole('button', { name: 'Bunu gösterme', exact: true }).click();
+  await page.getByRole('button', { name: 'Geç', exact: true }).click();
   await expect(heading).not.toHaveText(unwanted);
   const swipe = async (distance: number) => {
     const box = (await card.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 3;
@@ -100,6 +101,19 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByTestId('decision-map').locator('.leaflet-interactive')).not.toHaveCount(0);
   await expect(page.locator('a[href*="google."]')).toHaveCount(0);
   await expect(page.getByText('Hazır fikir kataloğu')).toHaveCount(0);
+  // Going back to the cards sits at the top and lets the choices be made again.
+  for (const name of ['Kararı değiştir', '← Seçimi değiştir']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  const top = async (name: string) => (await page.getByRole('button', { name, exact: true }).boundingBox())!.y;
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (const name of ['← Kartlara dön', 'Yeni kartlar']) expect(await top(name)).toBeLessThan(200);
+  await page.getByRole('button', { name: '← Kartlara dön', exact: true }).click();
+  await expect(heading).toHaveText(unwanted);
+  await expect(page.getByRole('button', { name: /Beğendiklerimle devam/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '← Seçimi değiştir', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Beğen', exact: true }).click();
+  await page.getByRole('button', { name: 'Beğendiklerimle devam (1)' }).click();
+  await page.getByRole('button', { name: `${unwanted} seç`, exact: true }).click();
+  await expect(page.getByRole('heading', { name: unwanted, exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   // Plans shared by link keep working for friends without an account.
