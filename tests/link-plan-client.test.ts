@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarFile, mapsUrl, voterKey } from '../src/lib/linkPlan';
+import { calendarFile, isClassicUI, mapsUrl, voterKey } from '../src/lib/linkPlan';
 
 const idea = { title: 'A, B; C', why: 'x', duration: '2 saat', budget: '$' as const, area: 'Moda', mapsQuery: 'A&B Moda' };
 
@@ -23,4 +23,9 @@ test('calendar file uses UTC, two hours and escaped text', () => {
 });
 test('maps link encodes the query', () => {
   assert.equal(mapsUrl(idea), 'https://www.google.com/maps/search/?api=1&query=A%26B%20Moda');
+});
+test('old interface opens only for the flag or a group invite link', () => {
+  assert.equal(isClassicUI('', undefined), false);
+  assert.equal(isClassicUI('?join=abc', undefined), true);
+  assert.equal(isClassicUI('', 'true'), true);
 });

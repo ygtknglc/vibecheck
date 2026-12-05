@@ -2,7 +2,10 @@ import {StrictMode, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import { KeyboardDialogSupport } from './components/KeyboardDialogSupport';
-const App=lazy(()=>import('./App.tsx'));
+import { isClassicUI } from './lib/linkPlan';
+const App=isClassicUI(window.location.search,import.meta.env.VITE_CLASSIC_UI)
+  ? lazy(()=>import('./App.tsx'))
+  : lazy(()=>import('./components/linkle/LinkleHome').then(m=>({default:m.LinkleHome})));
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { AccountGate } from './components/AccountGate';
 import './index.css';

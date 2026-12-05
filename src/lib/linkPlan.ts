@@ -46,3 +46,6 @@ export const mapsUrl = (idea: Idea) => `https://www.google.com/maps/search/?api=
 export const shareText = (url: string) => `Bir plan önerim var, uyanları seç: ${url}`;
 export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 export const formatTime = (at: number) => new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(at);
+
+/** The old interface stays reachable by build flag, and for existing group invite links. */
+export const isClassicUI = (search: string, flag: string | undefined) => flag === 'true' || new URLSearchParams(search).has('join');
