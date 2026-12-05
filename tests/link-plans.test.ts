@@ -117,3 +117,21 @@ test('confirming requires the owner and the latest revision', { timeout: 30000 }
     assert.equal((await fetch(publicUrl)).status, 404);
   } finally { await s.close(); }
 });
+
+test('export and deletion include link plans', { timeout: 30000 }, async () => {
+  const s = await testServer();
+  try {
+    const a = await account(s, 'leaver');
+    const made = (await s.request('/api/link-plans', { prompt: 'dışa aktar beni', activities: [idea('Piknik')], times: [soon()] }, a)).body;
+    const publicUrl = `${s.base}/api/public/plans/${made.token}`;
+    await fetch(publicUrl + '/response', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Voter-Key': '1'.repeat(32) }, body: JSON.stringify({ name: 'Ece', optionIds: [] }) });
+    const data = await s.request('/api/account/export', { password: 'link plan password' }, a);
+    assert.equal(data.body.linkPlans[0].prompt, 'dışa aktar beni');
+    assert.equal(data.body.linkPlans[0].voters[0].name, 'Ece');
+    const text = JSON.stringify(data.body);
+    assert.doesNotMatch(text, /key_hash/);
+    assert.ok(!text.includes(made.token));
+    assert.equal((await s.request('/api/account/delete', { password: 'link plan password', confirmation: 'HESABIMI SİL' }, a)).status, 200);
+    assert.equal((await fetch(publicUrl)).status, 404);
+  } finally { await s.close(); }
+});

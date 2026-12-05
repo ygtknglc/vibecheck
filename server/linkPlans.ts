@@ -57,6 +57,14 @@ export function planParts(db: Database.Database, row: any) {
 const ownerView = (db: Database.Database, row: any): OwnerPlan =>
   ({ id: row.id, token: row.token, prompt: row.prompt, status: row.status, revision: row.revision, ...planParts(db, row) });
 
+/** Everything the owner stored, without the share token or voter key hashes. */
+export function exportLinkPlans(db: Database.Database, userId: number) {
+  return (db.prepare('SELECT * FROM link_plans WHERE owner_id = ? ORDER BY created_at').all(userId) as any[]).map(row => {
+    const { activities, times, voters, final } = planParts(db, row);
+    return { prompt: row.prompt as string, status: row.status as PlanStatus, createdAt: row.created_at as number, activities, times, voters, final };
+  });
+}
+
 export function installLinkPlans(app: Express, db: Database.Database) {
   initLinkPlans(db);
   const owned = (id: string, userId: number) => db.prepare('SELECT * FROM link_plans WHERE id = ? AND owner_id = ?').get(id, userId) as any;
