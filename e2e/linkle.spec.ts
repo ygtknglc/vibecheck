@@ -15,9 +15,12 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByRole('button', { name: /^Lovers/ }).click();
   await expect(page.getByRole('heading', { name: 'Nasıl bir ortam istersin?' })).toBeVisible();
   await page.getByRole('button', { name: /^Sürpriz yap/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bütçen nasıl?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Fark etmez/ }).click();
   await expect(nav).toBeVisible();
-  await expect(page.getByText('Yapay zekâ kapalı', { exact: false })).toBeVisible();
-  await expect(page.getByLabel('Ne yapmak istiyorsunuz?', { exact: true })).toHaveValue(/Sevgilimle ikimiz/);
+  await expect(page.getByTestId('idea-card')).toHaveCount(4);
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await expect(page.getByText('Yapay zekâ', { exact: false })).toHaveCount(0);
   const first = page.getByTestId('idea-card').first();
   const title = (await first.getByRole('heading').textContent())!;
   await first.getByRole('button', { name: 'Seç', exact: true }).click();

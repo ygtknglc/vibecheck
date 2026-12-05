@@ -41,7 +41,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 type Tab = "squads" | "feed" | "events" | "memories" | "profile";
-type Step = "ideas" | "myplans" | "discovery" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
+type Step = "budget" | "ideas" | "myplans" | "discovery" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
 
 export default function App() {
   const [ideaSeed,setIdeaSeed]=useState<PlanSeed&{id:number}>();
@@ -234,7 +234,11 @@ export default function App() {
   const handleEnvironmentSelect = async (env: string) => {
     setEnvironment(env);
     await new Promise(resolve => setTimeout(resolve, 400));
-    setIdeaSeed({ id: Date.now(), ...planSeed(groupSize, env) });
+    setStep("budget");
+  };
+
+  const handleBudgetSelect = (budget?: "$" | "$$" | "$$$") => {
+    setIdeaSeed({ id: Date.now(), ...planSeed(groupSize, environment, budget) });
     setStep("ideas");
   };
 
@@ -445,7 +449,7 @@ export default function App() {
               {step === "discovery" && <ActivityDiscovery onBack={()=>setStep("start")} onMemory={openMemory} onShare={title=>{setCallSeed(title);setActiveTab("feed");}} onOpenGroup={id=>{setSelectedSquadIdForChat(id);setStep("start");}}/>}
               {step === "ideas" && <div className="space-y-5">
                 <div className="flex justify-between gap-3"><button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button><button className="text-sm text-accent" onClick={()=>setStep("myplans")}>Planlarım</button></div>
-                <PlanCreator seed={ideaSeed} openPlans={()=>setStep("myplans")} onCall={title=>{setCallSeed(title);setActiveTab("feed");}}/>
+                <PlanCreator seed={ideaSeed} onRestart={handleStart} openPlans={()=>setStep("myplans")} onCall={title=>{setCallSeed(title);setActiveTab("feed");}}/>
                 <button className="w-full text-sm opacity-70 py-2" onClick={()=>setStep("discovery")}>Hazır fikir kataloğu</button>
               </div>}
               {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Gruplara dön</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
@@ -502,6 +506,38 @@ export default function App() {
                     ← Gruplara dön
                   </button>
                   <button onClick={() => setStep("myplans")} className="w-full text-accent py-2">Planlarım</button>
+                </div>
+              )}
+
+              {step === "budget" && (
+                <div className="space-y-8 py-8">
+                  <h2 className="text-3xl font-bold text-center">Bütçen nasıl?</h2>
+                  <div className="grid grid-cols-1 gap-4">
+                    {([
+                      { value: "$", mark: "$", label: "Az harcayalım", sub: "Ücretsiz ya da ucuz" },
+                      { value: "$$", mark: "$$", label: "Orta", sub: "Biraz harcanabilir" },
+                      { value: "$$$", mark: "$$$", label: "Rahat", sub: "Güzel bir şeye değer" },
+                      { value: undefined, mark: "?", label: "Fark etmez", sub: "Hepsini göster" },
+                    ] as const).map(option => (
+                      <motion.button
+                        key={option.label}
+                        whileHover={{ opacity: 0.85 }}
+                        whileTap={{ opacity: 0.7 }}
+                        onClick={() => handleBudgetSelect(option.value)}
+                        className="organic-card p-6 text-left flex justify-between items-center group border-2 border-white/5"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div aria-hidden="true" className="w-16 h-16 rounded-2xl bg-navy-900 flex items-center justify-center border border-white/5 text-xl font-bold text-accent">{option.mark}</div>
+                          <div>
+                            <div className="text-xl font-bold">{option.label}</div>
+                            <div className="text-sm text-periwinkle/60">{option.sub}</div>
+                          </div>
+                        </div>
+                        <ArrowRight className="w-6 h-6 text-periwinkle/20 group-hover:text-periwinkle" />
+                      </motion.button>
+                    ))}
+                  </div>
+                  <button onClick={() => setStep("environment")} className="w-full text-periwinkle/40 text-xs font-bold uppercase tracking-widest hover:text-periwinkle text-center pt-2">← Ortama dön</button>
                 </div>
               )}
 

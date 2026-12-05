@@ -34,3 +34,7 @@ test('the bored flow choices become an idea request', () => {
   assert.equal(planSeed('Group', 'Outdoor').people, 4);
   assert.equal(planSeed('Duo', 'Outdoor').people, 2);
 });
+test('the tapped budget travels with the seed', () => {
+  assert.equal(planSeed('Duo', 'Indoor', '$$').budget, '$$');
+  assert.equal(planSeed('Duo', 'Indoor').budget, undefined);
+});

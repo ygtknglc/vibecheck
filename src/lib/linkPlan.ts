@@ -49,13 +49,13 @@ export const shareText = (url: string) => `Bir plan önerim var, uyanları seç:
 export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 export const formatTime = (at: number) => new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(at);
 
-export type PlanSeed = { prompt: string; people: number; environment?: 'Indoor' | 'Outdoor'; lovers: boolean };
-/** Turns the two taps of the bored flow into an idea request. */
-export function planSeed(size: string, env: string): PlanSeed {
+export type PlanSeed = { prompt: string; people: number; environment?: 'Indoor' | 'Outdoor'; lovers: boolean; budget?: Idea['budget'] };
+/** Turns the taps of the bored flow into an idea request. */
+export function planSeed(size: string, env: string, budget?: Idea['budget']): PlanSeed {
   const solo = size === 'Solo';
   const who = solo ? 'Tek başıma' : size === 'Lovers' ? 'Sevgilimle ikimiz için' : size === 'Duo' ? 'İki kişi' : 'Arkadaş grubumuzla';
   const environment = env === 'Indoor' || env === 'Outdoor' ? env : undefined;
   const verb = solo ? 'arıyorum' : 'arıyoruz';
   const what = environment ? `${environment === 'Indoor' ? 'kapalı bir yerde' : 'açık havada'} yapacak bir şey ${verb}.` : `yapacak bir şey ${verb}; ortam fark etmez, şaşırt beni.`;
-  return { prompt: `${who} ${what}`, people: solo ? 1 : size === 'Group' ? 4 : 2, environment, lovers: size === 'Lovers' };
+  return { prompt: `${who} ${what}`, people: solo ? 1 : size === 'Group' ? 4 : 2, environment, lovers: size === 'Lovers', ...(budget && { budget }) };
 }
