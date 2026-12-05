@@ -6,8 +6,8 @@ import type {GroupDestination} from '../lib/groupDestination';
 import {GroupInfo} from './GroupInfo';
 import {GroupAvatar} from './GroupAvatar';
 import {createPortal} from 'react-dom';
-import {Dices,Plus,Search,X} from 'lucide-react';
-import {FriendChats} from './FriendChats';
+import {Dices,Plus,Search,UserPlus,X} from 'lucide-react';
+import {FriendRow,useFriendChats} from './FriendChats';
 import { GroupChat } from './GroupChat';
 import { PlaceLink, type MapPoint } from './MapPicker';
 import { api } from "../sync/api";
@@ -52,7 +52,7 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
-  const [chats,setChats]=useState<'groups'|'friends'>('groups');
+  const friends=useFriendChats();
   const [nextOpen,setNextOpen]=useState(false);
   const [search, setSearch] = useState('');
   const handledDestination=useRef<number|null>(null);const [highlightPoll,setHighlightPoll]=useState<string|null>(null);
@@ -121,14 +121,12 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
   const feedback = <>{loadError && <div role="alert" className="rounded-xl bg-amber-500/10 p-3"><p>{loadError}</p><button onClick={() => window.dispatchEvent(new Event('app-refresh'))} className="text-cyan underline">Verileri tekrar yükle</button></div>}{error && <p role="alert" className="rounded-xl bg-red-500/15 p-4 text-red-200">{error}</p>}{notice && <p role="status" className="rounded-xl bg-cyan/10 p-3">{notice}</p>}</>;
   if (!group) return <div className="notebook groups-hub">
     {feedback}
-    <button onClick={onOpenSoloBored} className="bored-hero"><span className="bored-sticker" aria-hidden="true"><Dices size={34}/></span><span className="bored-title">Yapacak bir şey bulamadım</span><span className="bored-description">Zarı at · Solo, duo ya da ekip</span><span aria-hidden="true" className="bored-arrow">↗</span></button>
+    <button onClick={onOpenSoloBored} className="bored-hero"><span className="bored-sticker" aria-hidden="true"><Dices size={24}/></span><span className="min-w-0"><span className="bored-title">Yapacak bir şey bulamadım</span><span className="bored-description">Zarı at · Solo, duo ya da ekip</span></span><span aria-hidden="true" className="bored-arrow">→</span></button>
     {nextGroup && <><button className="next-plan-compact" onClick={()=>setNextOpen(true)}><span className="text-xs opacity-60">Sıradaki buluşma</span><strong>{nextGroup.state.locked!.title}</strong><span className="text-xs">{dateText(nextGroup.state.locked!.start)} →</span></button>{nextOpen&&<div data-app-dialog role="dialog" aria-modal="true" aria-label="Sıradaki buluşma" tabIndex={-1} className="fixed inset-0 z-[150] bg-black/70 p-5 flex items-center justify-center"><div className="bg-navy-900 rounded-xl p-6 w-full max-w-md space-y-4"><button data-dialog-close aria-label="Pencereyi kapat" className="float-right" onClick={()=>setNextOpen(false)}><X/></button><p>{nextGroup.name}</p><h3 className="text-xl">{nextGroup.state.locked!.title}</h3><p>{dateText(nextGroup.state.locked!.start)}</p><p>{nextGroup.members.length} kişi</p>{nextGroup.state.locked!.location&&<PlaceLink point={nextGroup.state.locked!.location!}/>}<button className="glow-button" onClick={()=>{setNextOpen(false);setSelected(nextGroup.id);}}>Grup sohbetini aç</button></div></div>}</>}
 
     <section className="home-chats">
-      <h2 className="social-heading">Sohbetler</h2>
-      <div role="tablist" aria-label="Sohbet türü" className="chat-tabs">{([['groups','Gruplar'],['friends','Arkadaşlar']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={chats===id} onClick={()=>setChats(id)}>{label}</button>)}</div>
-      {chats==='friends'?<FriendChats/>:<>
-    <div className="flex items-center justify-end gap-2">{searchOpen&&<input autoFocus aria-label="Grup adı" className="border border-white/10 px-3 py-2 flex-1 min-w-0" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Grup adı…"/>}<button aria-label="Grup ara" aria-expanded={searchOpen} onClick={()=>{setSearchOpen(!searchOpen);setSearch('');}} className="p-2"><Search size={18}/></button><button aria-label={showCreate?'Formu kapat':'Yeni grup'} aria-expanded={showCreate} onClick={()=>setCreating(!showCreate)} className="chat-add">{showCreate?<X size={18}/>:<Plus size={18}/>}</button></div>
+      <div className="chat-heading"><h2 className="social-heading">Sohbetler</h2><button aria-label="Sohbet ara" aria-expanded={searchOpen} onClick={()=>{setSearchOpen(!searchOpen);setSearch('');}} className="chat-tool"><Search size={18}/></button><button aria-label={showCreate?'Formu kapat':'Yeni grup'} aria-expanded={showCreate} onClick={()=>setCreating(!showCreate)} className="chat-tool">{showCreate?<X size={18}/>:<Plus size={18}/>}</button></div>
+      {searchOpen&&<input autoFocus aria-label="Sohbet adı" className="w-full border border-white/10 rounded-xl px-3 py-2" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Grup veya arkadaş ara…"/>}
     {showCreate && <form className="organic-card p-5 space-y-4" onSubmit={async e => {
       e.preventDefault(); const form = e.currentTarget;
       setBusy(true); setError('');
@@ -142,12 +140,19 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
       <button disabled={busy || loading} className="glow-button w-full disabled:opacity-40">Grup oluştur</button>
     </form>}
     {loading && <p>Gruplar yükleniyor…</p>}
-    {!loading && !groups.length && <p>Henüz bir grubun yok. “+” ile arkadaşlarını bir araya getir.</p>}
-    <div>{groups.filter(g => g.name.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'))).map(g => <button key={g.id} onClick={() => { setSelected(g.id); }} className="group-row" title={g.description || g.name}>
+    {friends.error && <p role="alert" className="text-amber-200 text-sm">{friends.error}</p>}
+    {!loading && !groups.length && !friends.chats.length && <p className="text-sm text-periwinkle/60">Henüz sohbetin yok. “+” ile grup kur ya da arkadaş ekle.</p>}
+    {/* Groups and friends in one list, most recent first. */}
+    <div>{(()=>{
+      const wanted=(name:string)=>name.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'));
+      const rows=[...groups.filter(g=>wanted(g.name)).map(g=>({at:g.lastActivity||0,node:<button key={g.id} onClick={() => { setSelected(g.id); }} className="group-row" title={g.description || g.name}>
       <GroupAvatar group={g}/>
       <div className="flex-1 min-w-0"><div className="font-medium text-[15px] leading-5 truncate">{g.name}</div><p className="text-xs text-periwinkle/55 mt-1 truncate">{g.lastMessage ? `${g.lastMessage.sender}: ${g.lastMessage.text}` : `${g.members.length} kişi · ${g.description||'Henüz mesaj yok'}`}</p></div><div className="shrink-0 text-right"><p className="text-[11px] text-periwinkle/40">{g.lastActivity?activityText(g.lastActivity):''}</p>{!!g.unread&&<span aria-label={`${g.unread} okunmamış mesaj`} className="unread-count">{g.unread}</span>}</div>
-    </button>)}{!loading && groups.length > 0 && !groups.some(g => g.name.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'))) && <p className="py-5 text-sm text-periwinkle/60">Bu adla bir grup bulunamadı.</p>}</div>
-      </>}
+    </button>})),...friends.chats.filter(c=>wanted(c.name)).map(c=>({at:c.at,node:<FriendRow key={`friend-${c.id}`} chat={c} time={c.at?activityText(c.at):''}/>}))].sort((a,b)=>b.at-a.at);
+      if(!rows.length&&(groups.length||friends.chats.length))return <p className="py-5 text-sm text-periwinkle/60">Bu adla bir sohbet bulunamadı.</p>;
+      return rows.map(row=>row.node);
+    })()}</div>
+    <button className="chat-friend-add" onClick={()=>window.dispatchEvent(new CustomEvent('open-connections'))}><UserPlus size={17}/>Arkadaş ekle</button>
     </section>
   </div>;
   const hasPlan=!!group.state.locked||!!group.state.guided||group.state.ideas.length>0;

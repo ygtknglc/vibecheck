@@ -264,7 +264,7 @@ main { padding-bottom:85px; }
 /* Small controls, warm scrapbook details and guided discovery. */
 .events-heading p { white-space:nowrap; max-width:none; font-size:clamp(9px,2.5vw,12px); }
 .event-tools { flex-wrap:wrap; }
-.event-tools .event-search-toggle { display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none; border:1px solid #ffffff20; border-radius:50%; }
+.event-tools .event-search-toggle { display:flex; align-items:center; justify-content:center; width:42px; height:42px; min-height:42px; padding:0; flex:none; border:1px solid #ffffff14; background:#ffffff07; border-radius:13px; }
 .event-tools input { min-width:140px; flex:1; }
 .memories-invite { display:flex; gap:24px; align-items:center; padding:24px 20px; border:1px dashed #e7c7a855; border-radius:22px 8px 22px 8px; background:radial-gradient(ellipse at top right,#e8ad6020,transparent 65%),#d4b4f010; }
 .memory-handwriting { font:italic 700 25px Georgia,serif; color:#f6d6ae; margin-bottom:8px; }
@@ -484,12 +484,11 @@ main { padding-bottom:85px; }
 /* Slim header, big "bored" entry and the chat section on the home screen. */
 .app-header,.app-header h1{line-height:1.1}
 .app-header{padding:6px 16px}.app-header h1{font-size:16px}.app-header>div>button,.app-header>div>div>button{width:32px;height:32px;min-height:32px;border-radius:10px}.app-header>div>button svg,.app-header>div>div>button svg{width:17px;height:17px}
-.bored-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;width:100%;min-height:220px;padding:24px;text-align:left;border-radius:26px;background:linear-gradient(140deg,#e8fa79,#ffd16b 55%,#ffab91);color:#231f16;box-shadow:0 5px 0 #a4863f}
-.bored-hero:active{transform:translateY(3px);box-shadow:0 2px 0 #a4863f}
-.bored-title{font-size:30px;font-weight:900;line-height:1.08;letter-spacing:-1px;max-width:11ch}.bored-description{font-size:14px;font-weight:600;color:#231f16b0}
-.bored-sticker{position:absolute;top:20px;right:20px;display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#231f16;color:#e8fa79;transform:rotate(9deg)}
-.bored-arrow{position:absolute;right:24px;bottom:22px;font-size:28px;font-weight:700}
-.home-chats{display:grid;gap:10px}.home-chats .social-heading{font-size:22px}
-.chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#ffffff0a}.chat-tabs button{padding:8px;border-radius:11px;font-size:14px;font-weight:700;color:#a3adbd}.chat-tabs button[aria-selected="true"]{background:#e8fa79;color:#231f16}
-.chat-add{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e8fa79;color:#231f16}
-.chat-friend-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed #ffffff25;font-size:14px;font-weight:700}
+.bored-hero{display:flex;align-items:center;gap:14px;width:100%;min-height:112px;padding:18px;text-align:left;border-radius:20px;background:#ffffff08;border:1px solid #e8fa7940}
+.bored-hero:hover{background:#ffffff0d}.bored-hero:active{transform:translateY(1px)}
+.bored-title{display:block;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.4px}.bored-description{display:block;font-size:13px;color:#a3adbd;margin-top:4px}
+.bored-sticker{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:15px;background:#e8fa7918;color:#e8fa79}
+.bored-arrow{margin-left:auto;font-size:20px;color:#e8fa79}
+.home-chats{display:grid;gap:10px}.home-chats .social-heading{font-size:22px;margin:0 auto 0 0}
+.chat-heading{display:flex;align-items:center;gap:8px}.chat-tool{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;border-radius:12px;background:#ffffff07;border:1px solid #ffffff14}
+.chat-friend-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;border:1px dashed #ffffff25;font-size:14px;font-weight:700}

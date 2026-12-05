@@ -22,14 +22,31 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByRole('heading', { name: 'Gruplarım' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '+ Yeni grup' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Sohbetler', exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Arkadaşlar', exact: true }).click();
+  // Groups and friends share one list; search and add sit beside the heading.
+  await expect(page.getByRole('tab')).toHaveCount(0);
+  const middle = async (locator: ReturnType<typeof page.getByRole>) => { const box = (await locator.boundingBox())!; return box.y + box.height / 2; };
+  const headingLine = await middle(page.getByRole('heading', { name: 'Sohbetler', exact: true }));
+  for (const name of ['Sohbet ara', 'Yeni grup']) expect(Math.abs(await middle(page.getByRole('button', { name, exact: true })) - headingLine)).toBeLessThan(8);
+  await page.route('**/api/friends', route => route.fulfill({ json: [{ id: 999, name: 'Deniz Arkadaş', username: 'deniz', relation: 'friends' }] }));
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Deniz Arkadaş/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Sohbet ara', exact: true }).click();
+  await page.getByLabel('Sohbet adı', { exact: true }).fill('olmayan');
+  await expect(page.getByRole('button', { name: /Deniz Arkadaş/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sohbet ara', exact: true }).click();
+  await page.unroute('**/api/friends');
   await page.getByRole('button', { name: 'Arkadaş ekle', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Kişiler ve mesajlar' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('tab', { name: 'Gruplar', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Yeni grup', exact: true })).toBeVisible();
+  await nav.getByRole('button', { name: 'Etkinlikler', exact: true }).click();
+  for (const name of ['Aramayı aç veya kapat', 'Etkinlik zamanı filtresi', 'Etkinlik ekle']) {
+    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  }
+  await nav.getByRole('button', { name: 'Ana sayfa', exact: true }).click();
   const bored = page.getByRole('button', { name: 'Yapacak bir şey bulamadım' });
-  expect((await bored.boundingBox())!.height).toBeGreaterThan(180);
+  const height = (await bored.boundingBox())!.height;
+  expect(height).toBeGreaterThan(90); expect(height).toBeLessThan(140);
   await page.route('**/api/ai/idea-places*', route => route.fulfill({ json: { places: [{ name: 'Deneme Mekânı', address: 'Moda Caddesi', lat: 40.98, lon: 29.02 }] } }));
   await bored.click();
   await expect(page.getByRole('heading', { name: 'Kimler geliyor?' })).toBeVisible();
