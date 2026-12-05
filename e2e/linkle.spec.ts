@@ -29,6 +29,8 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByRole('heading', { name: unwanted, exact: true })).toHaveCount(0);
   const first = page.getByTestId('idea-card').first();
   await expect(first.getByTestId('idea-reason')).not.toBeEmpty();
+  // Sharing with groups happens from the group or the feed, never from a suggestion card.
+  await expect(page.getByRole('button', { name: 'Çağrı aç', exact: true })).toHaveCount(0);
   const title = (await first.getByRole('heading').textContent())!;
   await first.getByRole('button', { name: 'Seç', exact: true }).click();
   const tomorrow = new Date(Date.now() + 86400000);

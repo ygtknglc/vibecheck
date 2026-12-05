@@ -10,7 +10,7 @@ const empty = { prompt: '', people: '', area: '', budget: '', environment: '', t
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const list = <T,>(value: string): T[] => { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } };
 
-export function PlanCreator({ seed, onRestart, openPlans, onCall }: { seed?: PlanSeed & { id: number }; onRestart: () => void; openPlans: () => void; onCall: (title: string) => void }) {
+export function PlanCreator({ seed, onRestart, openPlans }: { seed?: PlanSeed & { id: number }; onRestart: () => void; openPlans: () => void }) {
   // Everything typed or fetched lives in the draft, so errors and reloads lose nothing.
   const draft = useFormDraft('link-plan', empty);
   const form = draft.value;
@@ -103,7 +103,6 @@ export function PlanCreator({ seed, onRestart, openPlans, onCall }: { seed?: Pla
           {idea.reason && <p data-testid="idea-reason" className="text-sm text-accent">{idea.reason}</p>}
           {idea.places && <p className="text-sm opacity-70">{idea.places.join(', ')} · <a className="underline" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(idea.mapsQuery)}`} target="_blank" rel="noreferrer">OpenStreetMap verisi</a></p>}
           <button type="button" aria-pressed={picked} className="text-accent py-1" onClick={() => toggle(idea)}>{picked ? 'Seçildi ✓' : 'Seç'}</button>
-          <button type="button" className="text-accent py-1 ml-5" onClick={() => onCall(idea.title)}>Çağrı aç</button>
           {idea.ideaId && <button type="button" className="block py-1 text-sm opacity-50" disabled={busy} onClick={() => void hide(idea)}>Bunu gösterme</button>}
         </article>;
       })}

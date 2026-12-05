@@ -449,7 +449,7 @@ export default function App() {
               {step === "discovery" && <ActivityDiscovery onBack={()=>setStep("start")} onMemory={openMemory} onShare={title=>{setCallSeed(title);setActiveTab("feed");}} onOpenGroup={id=>{setSelectedSquadIdForChat(id);setStep("start");}}/>}
               {step === "ideas" && <div className="space-y-5">
                 <div className="flex justify-between gap-3"><button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button><button className="text-sm text-accent" onClick={()=>setStep("myplans")}>Planlarım</button></div>
-                <PlanCreator seed={ideaSeed} onRestart={handleStart} openPlans={()=>setStep("myplans")} onCall={title=>{setCallSeed(title);setActiveTab("feed");}}/>
+                <PlanCreator seed={ideaSeed} onRestart={handleStart} openPlans={()=>setStep("myplans")}/>
                 <button className="w-full text-sm opacity-70 py-2" onClick={()=>setStep("discovery")}>Hazır fikir kataloğu</button>
               </div>}
               {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Gruplara dön</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
