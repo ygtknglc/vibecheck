@@ -1,3 +1,4 @@
+import { installPlanIdeas } from './server/planIdeas';
 import { installLinkPlans } from './server/linkPlans';
 import {installOperations} from './server/operations';
 import {installRealtime} from './server/realtime';
@@ -172,6 +173,8 @@ async function startServer() {
     aiRequests.set(key, entry);
     next();
   });
+
+  installPlanIdeas(app, db);
 
   const validText = (value: unknown, max = 200): value is string =>
     typeof value === "string" && value.trim().length > 0 && value.length <= max;

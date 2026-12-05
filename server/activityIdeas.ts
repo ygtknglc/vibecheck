@@ -32,7 +32,7 @@ for(const [id,title,environment,description,steps] of [
  ['breakfast','Açık havada kahvaltı','Outdoor','Basit bir kahvaltıyı küçük bir kaçamağa çevir.',['Havayı kontrol et.','Yiyecekleri ve suyu hazırla.','Yakındaki uygun bir yerde mola ver.']]
 ] as [string,string,string,string,string[]][])activityIdeas.push({id,title,environment,description,steps,duration:'45 dakika',cost:'Elindekilerle'});
 
-const ideaDetails:Record<string,IdeaMetadata>={
+export const ideaDetails:Record<string,IdeaMetadata>={
  'book-park':{minutes:45,budget:0,minPeople:1,maxPeople:8},'photo-walk':{minutes:45,budget:0,minPeople:1,maxPeople:12},'coffee-chat':{minutes:60,budget:150,minPeople:1,maxPeople:8},'board-game':{minutes:90,budget:0,minPeople:2,maxPeople:8},cook:{minutes:60,budget:200,minPeople:1,maxPeople:6},drawing:{minutes:30,budget:0,minPeople:1,maxPeople:12},picnic:{minutes:90,budget:150,minPeople:1,maxPeople:12},music:{minutes:45,budget:0,minPeople:2,maxPeople:8},walk:{minutes:45,budget:0,minPeople:1,maxPeople:12},film:{minutes:60,budget:100,minPeople:1,maxPeople:8},'game-marathon':{minutes:180,budget:0,minPeople:2,maxPeople:12},'city-route':{minutes:240,budget:200,minPeople:2,maxPeople:12},'art-date':{minutes:180,budget:500,minPeople:2,maxPeople:12},dinner:{minutes:120,budget:600,minPeople:2,maxPeople:12}};
 for(const idea of activityIdeas)if(!ideaDetails[idea.id])ideaDetails[idea.id]={minutes:45,budget:0,minPeople:1,maxPeople:12};
 for(const id of ['coffee-chat','photo-walk','cook','drawing','picnic','walk','film','art-date','dinner'])ideaDetails[id].lovers=true;
