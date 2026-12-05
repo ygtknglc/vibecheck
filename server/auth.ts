@@ -1,6 +1,7 @@
 import { passwordHash, verifyPassword, asyncRoute } from './passwords';
 import {validUsername} from './identity';
 import { initAccountTools, installPublicRecovery, installAccountTools, emailEnabled, queueAccountMail } from "./accountTools";
+import { installPublicLinkPlans } from './linkPlans';
 import { mutation } from "./mutations";
 import { randomBytes, createHash } from 'node:crypto';
 import type { Express, Request, Response, NextFunction } from 'express';
@@ -90,6 +91,7 @@ export function installAccounts(app: Express, db: Database.Database) {
     establishSession(res, user);
   }));
   installPublicRecovery(app,db);
+  installPublicLinkPlans(app,db);
   const actions = new Map<number, { count: number; reset: number }>();
   app.use('/api', (req, res, next) => {
     if (!res.locals.user) { res.status(401).json({ error: 'Bu işlem için giriş yapmalısınız.' }); return; }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { testServer } from './helpers/server';
+import { expiresAt, takeWrite, voterLimitReached } from '../server/linkPlans';
 
 export const idea = (title: string) => ({ title, why: 'Uygun', duration: '2 saat', budget: '$', area: 'Kadıköy', mapsQuery: `${title} Kadıköy` });
 export const soon = () => Date.now() + 86400000;
@@ -29,5 +30,57 @@ test('owner creates and lists a plan; others cannot see it', { timeout: 30000 },
     assert.equal(past.status, 400);
     assert.match(past.body.error, /gelecek/i);
     assert.equal((await s.request('/api/link-plans', body)).status, 401);
+  } finally { await s.close(); }
+});
+
+test('expiry', () => {
+  const d = 86400000;
+  assert.equal(expiresAt(0, 'open'), 30 * d);
+  assert.equal(expiresAt(0, 'final', 40 * d), 41 * d);
+  assert.equal(expiresAt(0, 'final', 2 * d), 30 * d);
+});
+
+test('voter limit is thirty', () => {
+  assert.equal(voterLimitReached(29), false);
+  assert.equal(voterLimitReached(30), true);
+});
+
+test('thirty public writes per IP per minute', () => {
+  for (let i = 0; i < 30; i++) assert.equal(takeWrite('10.0.0.1', 1000), true);
+  assert.equal(takeWrite('10.0.0.1', 1000), false);
+  assert.equal(takeWrite('10.0.0.2', 1000), true);
+  assert.equal(takeWrite('10.0.0.1', 61001), true);
+});
+
+test('friends answer without an account', { timeout: 60000 }, async () => {
+  const s = await testServer();
+  try {
+    const a = await account(s, 'host');
+    const made = (await s.request('/api/link-plans', { prompt: 'gizli istek', activities: [idea('Piknik')], times: [soon()] }, a)).body;
+    const url = `/api/public/plans/${made.token}`;
+    const call = async (key: string, body?: object) => {
+      const r = await fetch(s.base + url + (body ? '/response' : ''), { method: body ? 'PUT' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Voter-Key': key }, body: body && JSON.stringify(body) });
+      return { status: r.status, headers: r.headers, body: await r.json() };
+    };
+    const k1 = '1'.repeat(32), k2 = '2'.repeat(32);
+    const first = await call(k1);
+    assert.equal(first.status, 200);
+    assert.equal(first.body.voters, undefined);
+    assert.equal(first.headers.get('x-robots-tag'), 'noindex');
+    assert.doesNotMatch(JSON.stringify(first.body), /gizli istek|example\.test|owner_id|"token"/);
+    const ids = [first.body.activities[0].id, first.body.times[0].id];
+    await call(k1, { name: 'Ece', optionIds: ids });
+    const again = await call(k1, { name: 'Ece', optionIds: [] });
+    assert.equal(again.body.voters.length, 1);
+    assert.deepEqual(again.body.mine.optionIds, []);
+    assert.equal((await call(k2, { name: 'Ece', optionIds: ids })).body.voters.length, 2);
+    assert.equal((await call(k2, { name: '', optionIds: ids })).status, 400);
+    assert.equal((await call(k2, { name: 'x'.repeat(41), optionIds: ids })).status, 400);
+    assert.equal((await call(k2, { name: 'Ece', optionIds: [999999] })).status, 400);
+    assert.equal((await call('abc', { name: 'Ece', optionIds: [] })).status, 400);
+    for (let i = 3; i <= 30; i++) await call(i.toString(16).padStart(32, 'a'), { name: `K${i}`, optionIds: [] });
+    const limited = await call('f'.repeat(32), { name: 'Fazla', optionIds: [] });
+    assert.ok([409, 429].includes(limited.status));
+    assert.equal((await fetch(s.base + '/api/public/plans/' + '0'.repeat(32))).status, 404);
   } finally { await s.close(); }
 });

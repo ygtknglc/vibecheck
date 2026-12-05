@@ -1,8 +1,8 @@
-import { randomBytes, randomUUID } from 'node:crypto';
-import type { Express } from 'express';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import type { Express, Response } from 'express';
 import type Database from 'better-sqlite3';
 import { mutation } from './mutations';
-import { cleanIdea, isIdea, type OwnerPlan, type PlanStatus } from '../src/lib/linkPlan';
+import { cleanIdea, isIdea, type OwnerPlan, type PlanStatus, type PublicPlanView } from '../src/lib/linkPlan';
 
 const DAY = 86400000;
 
@@ -30,6 +30,16 @@ export function initLinkPlans(db: Database.Database) {
 export function expiresAt(createdAt: number, status: PlanStatus, finalTime?: number) {
   const base = createdAt + 30 * DAY;
   return status === 'final' && finalTime !== undefined ? Math.max(base, finalTime + DAY) : base;
+}
+
+export const voterLimitReached = (count: number) => count >= 30;
+
+const writes = new Map<string, { count: number; reset: number }>();
+export function takeWrite(ip: string, now: number) {
+  for (const [key, value] of writes) if (value.reset <= now) writes.delete(key);
+  const entry = writes.get(ip) || { count: 0, reset: now + 60_000 };
+  writes.set(ip, entry);
+  return ++entry.count <= 30;
 }
 
 export function planParts(db: Database.Database, row: any) {
@@ -81,5 +91,66 @@ export function installLinkPlans(app: Express, db: Database.Database) {
     const row = owned(req.params.id, res.locals.user.id);
     if (!row) { res.status(404).json({ error: 'Plan bulunamadı.' }); return; }
     res.json(ownerView(db, row));
+  });
+}
+
+const keyPattern = /^[0-9a-f]{32}$/;
+const digest = (key: string) => createHash('sha256').update(key).digest('hex');
+
+/** Routes for friends without an account. Must be installed before the login gate. */
+export function installPublicLinkPlans(app: Express, db: Database.Database) {
+  initLinkPlans(db);
+  app.use('/api/public/plans', (_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex'); next(); });
+
+  const find = (token: string, res: Response) => {
+    const row = db.prepare('SELECT p.*, u.name AS owner_name FROM link_plans p JOIN users u ON u.id = p.owner_id WHERE p.token = ? AND u.deleted_at IS NULL').get(token) as any;
+    if (!row) { res.status(404).json({ error: 'Bu plan bulunamadı. Linki kontrol et.' }); return; }
+    const parts = planParts(db, row);
+    if (row.status === 'closed' || parts.expiresAt <= Date.now()) { res.status(410).json({ error: 'Bu link kapatılmış veya süresi dolmuş.' }); return; }
+    return { row, parts };
+  };
+
+  const view = (row: any, key: string): PublicPlanView => {
+    const { activities, times, voters, final } = planParts(db, row);
+    const own = keyPattern.test(key) ? db.prepare('SELECT id FROM link_plan_voters WHERE plan_id = ? AND key_hash = ?').get(row.id, digest(key)) as any : undefined;
+    const base: PublicPlanView = { ownerName: row.owner_name, status: row.status, activities, times, final };
+    if (!own) return base;
+    const ids = db.prepare('SELECT id FROM link_plan_voters WHERE plan_id = ? ORDER BY id').all(row.id) as any[];
+    return { ...base, voters, mine: voters[ids.findIndex(v => v.id === own.id)] };
+  };
+
+  app.get('/api/public/plans/:token', (req, res) => {
+    const found = find(req.params.token, res);
+    if (found) res.json(view(found.row, req.get('X-Voter-Key') || ''));
+  });
+
+  app.put('/api/public/plans/:token/response', (req, res) => {
+    if (!takeWrite(req.ip || 'unknown', Date.now())) {
+      res.setHeader('Retry-After', 60); res.status(429).json({ error: 'Çok fazla deneme. Bir dakika sonra tekrar dene.' }); return;
+    }
+    const key = req.get('X-Voter-Key') || '';
+    const { name, optionIds } = req.body || {};
+    if (!keyPattern.test(key) || typeof name !== 'string' || !name.trim() || name.trim().length > 40 || !Array.isArray(optionIds) || optionIds.length > 10) {
+      res.status(400).json({ error: 'Adını yaz (en çok 40 karakter) ve seçimlerini kontrol et.' }); return;
+    }
+    db.transaction(() => {
+      const found = find(req.params.token, res);
+      if (!found) return;
+      const { row, parts } = found;
+      if (row.status !== 'open') { res.status(409).json({ error: 'Plan kesinleşti; artık oy verilemiyor.' }); return; }
+      const known = new Set([...parts.activities, ...parts.times].map(o => o.id));
+      if (!optionIds.every((id: unknown) => known.has(id as number))) { res.status(400).json({ error: 'Seçenekler değişmiş. Sayfayı yenile.' }); return; }
+      const hash = digest(key);
+      let voter = db.prepare('SELECT id FROM link_plan_voters WHERE plan_id = ? AND key_hash = ?').get(row.id, hash) as any;
+      if (!voter) {
+        if (voterLimitReached(parts.voters.length)) { res.status(409).json({ error: 'Bu plan en fazla 30 cevap alabilir.' }); return; }
+        voter = { id: db.prepare('INSERT INTO link_plan_voters(plan_id, key_hash, name, updated_at) VALUES (?, ?, ?, ?)').run(row.id, hash, name.trim(), Date.now()).lastInsertRowid };
+      } else db.prepare('UPDATE link_plan_voters SET name = ?, updated_at = ? WHERE id = ?').run(name.trim(), Date.now(), voter.id);
+      db.prepare('DELETE FROM link_plan_votes WHERE voter_id = ?').run(voter.id);
+      const add = db.prepare('INSERT INTO link_plan_votes(voter_id, option_id) VALUES (?, ?)');
+      for (const id of new Set<number>(optionIds)) add.run(voter.id, id);
+      db.prepare('UPDATE link_plans SET revision = revision + 1 WHERE id = ?').run(row.id);
+      res.json(view(row, key));
+    }).immediate();
   });
 }
