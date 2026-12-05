@@ -156,6 +156,14 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await context.close();
 
   await page.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  // Location is picked from suggestions instead of being typed out in full.
+  const location = page.getByLabel('Konumun (semt veya şehir)', { exact: true });
+  await location.fill('kadik');
+  await page.getByRole('button', { name: 'Kadıköy, İstanbul', exact: true }).click();
+  await expect(location).toHaveValue('Kadıköy, İstanbul');
+  await page.getByRole('button', { name: 'Beşiktaş', exact: true }).click();
+  await expect(location).toHaveValue('Beşiktaş, İstanbul');
+  await expect(page.getByRole('button', { name: 'Beşiktaş', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const learning = page.getByLabel('Seçimlerim önerileri geliştirsin', { exact: true });
   await expect(learning).toBeChecked();
   await learning.click();

@@ -518,3 +518,7 @@ main { padding-bottom:85px; }
 
 .new-chat-action{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;text-align:left;font-weight:700;border-radius:12px}.new-chat-action>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e8fa7918;color:#e8fa79}
 .friend-pick{display:grid;gap:4px;max-height:220px;overflow-y:auto}.friend-pick legend{font-size:13px;opacity:.7;margin-bottom:6px}.friend-pick label{display:flex;align-items:center;gap:12px;min-height:46px}.friend-pick input{width:20px;height:20px;accent-color:#e8fa79}
+
+.location-search{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:46px;border-radius:14px;background:#ffffff0a}.location-search svg{flex:none;opacity:.55}.location-search input{flex:1;min-width:0;background:transparent;border:0;font-size:14px}
+.location-results{display:grid;gap:2px}.location-results button{width:100%;text-align:left;padding:11px 12px;border-radius:11px;font-size:14px}.location-results button:hover{background:#ffffff0a}
+.location-chips{display:flex;flex-wrap:wrap;gap:7px}.location-chips button{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:11px;background:#ffffff08;font-size:13px;font-weight:600}.location-chips button[aria-pressed=true]{background:#e8fa79;color:#231f16}

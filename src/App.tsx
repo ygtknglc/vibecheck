@@ -10,6 +10,7 @@ import { NotificationCenter } from "./components/NotificationCenter";
 import { api, apiDelete } from "./sync/api";
 import { useFormDraft, useSyncManager } from "./sync/SyncProvider";
 import { shareText } from "./lib/sharing";
+import { LocationPicker } from "./components/LocationPicker";
 import { useStoredState } from "./hooks/useStoredState";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -392,7 +393,7 @@ export default function App() {
 
       {settingsOpen&&<div data-app-dialog role="dialog" aria-modal="true" aria-label="Ayarlar" tabIndex={-1} className="settings-backdrop"><section className="settings-sheet"><header><h2>Ayarlar</h2><button data-dialog-close aria-label="Ayarları kapat" onClick={()=>setSettingsOpen(false)}><X size={20}/></button></header><div className="settings-body"><Suspense fallback={<p>Yükleniyor…</p>}>              <div className="space-y-6">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-periwinkle/40 px-2">Tercihler</h3>
-                <label className="block organic-card p-4">Konumun (semt veya şehir)<input aria-label="Konumun (semt veya şehir)" maxLength={100} value={preferences.city} onChange={e => setPreferences({ ...preferences, city: e.target.value })} className="w-full mt-2 p-3 rounded-xl bg-white/10" /></label>
+                <LocationPicker value={preferences.city} onChange={city => setPreferences({ ...preferences, city })} />
 
               </div>
 
