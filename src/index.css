@@ -480,3 +480,16 @@ main { padding-bottom:85px; }
 .plan-idea-pick.idea-tone-3 { background:#a9d4dc0a; border-color:#a9d4dc27; }
 .idea-tone-3 .plan-idea-number { color:#a9d4dc; }
 @media (max-width:360px) { .chat-plan-card { padding:14px; } .plan-hero-art { flex-basis:46px; height:51px; } .chat-plan-card .plan-hero-copy h3 { font-size:18px; } }
+
+/* Slim header, big "bored" entry and the chat section on the home screen. */
+.app-header,.app-header h1{line-height:1.1}
+.app-header{padding:6px 16px}.app-header h1{font-size:16px}.app-header>div>button,.app-header>div>div>button{width:32px;height:32px;min-height:32px;border-radius:10px}.app-header>div>button svg,.app-header>div>div>button svg{width:17px;height:17px}
+.bored-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;width:100%;min-height:220px;padding:24px;text-align:left;border-radius:26px;background:linear-gradient(140deg,#e8fa79,#ffd16b 55%,#ffab91);color:#231f16;box-shadow:0 5px 0 #a4863f}
+.bored-hero:active{transform:translateY(3px);box-shadow:0 2px 0 #a4863f}
+.bored-title{font-size:30px;font-weight:900;line-height:1.08;letter-spacing:-1px;max-width:11ch}.bored-description{font-size:14px;font-weight:600;color:#231f16b0}
+.bored-sticker{position:absolute;top:20px;right:20px;display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#231f16;color:#e8fa79;transform:rotate(9deg)}
+.bored-arrow{position:absolute;right:24px;bottom:22px;font-size:28px;font-weight:700}
+.home-chats{display:grid;gap:10px}.home-chats .social-heading{font-size:22px}
+.chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#ffffff0a}.chat-tabs button{padding:8px;border-radius:11px;font-size:14px;font-weight:700;color:#a3adbd}.chat-tabs button[aria-selected="true"]{background:#e8fa79;color:#231f16}
+.chat-add{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e8fa79;color:#231f16}
+.chat-friend-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed #ffffff25;font-size:14px;font-weight:700}

@@ -34,12 +34,20 @@ test('engine route suggests, hides, learns from plans and cleans up with the acc
     const rows = () => { const db = new Database(s.env.DB_PATH, { readonly: true }); const r = db.prepare('SELECT kind, weight, activity FROM idea_signals ORDER BY weight').all(); db.close(); return r; };
     assert.deepEqual(rows(), [['chosen', 1], ['vote', 2], ['final', 4]].map(([kind, weight]) => ({ kind, weight, activity: chosen.ideaId })));
 
+    const second = ok.body.ideas[2];
+    assert.equal((await s.request('/api/ideas/choose', { ideaId: second.ideaId, area: 'İzmir', kind: 'final' }, cookie)).status, 200);
+    assert.equal((await s.request('/api/ideas/choose', { ideaId: second.ideaId, area: 'İzmir', kind: 'vote' }, cookie)).status, 400);
+    assert.equal(rows().filter((r: any) => r.activity === second.ideaId && r.kind === 'final').length, 1);
+    const venues = await s.request(`/api/ai/idea-places?ideaId=bowling&area=${encodeURIComponent('İzmir')}`, undefined, cookie);
+    assert.deepEqual(venues.body, { places: null });
+    assert.deepEqual((await s.request('/api/ai/idea-places?ideaId=home-spa&area=x', undefined, cookie)).body, { places: [] });
+
     assert.deepEqual((await s.request('/api/ideas/preferences', undefined, cookie)).body, { share: true });
     assert.deepEqual((await s.request('/api/ideas/preferences', { share: false }, cookie)).body, { share: false });
     assert.equal((await s.request('/api/ideas/preferences', { share: 'x' }, cookie)).status, 400);
 
     const exported = (await s.request('/api/account/export', { password }, cookie)).body;
-    assert.equal(exported.ideaLearning.signals.length, 3);
+    assert.equal(exported.ideaLearning.signals.length, 4);
     assert.equal(exported.ideaLearning.share, false);
     assert.equal((await s.request('/api/account/delete', { password, confirmation: 'HESABIMI SİL' }, cookie)).status, 200);
     assert.deepEqual(rows(), []);

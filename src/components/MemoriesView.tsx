@@ -1,4 +1,3 @@
-import {PhotoRequests} from './PhotoRequests';
 import {MemoryPublishing} from './MemoryPublishing';
 import {api} from '../sync/api';
 import {useSyncManager} from '../sync/SyncProvider';
@@ -58,7 +57,6 @@ export const MemoriesView: React.FC<{requestedMemoryId?:string|null;onRequestHan
 
   return (
     <div className="space-y-6 pb-20">
-      <PhotoRequests openMemory={id=>{const memory=memories.find(m=>m.id===id);if(memory)setSelectedMemory(memory);}}/>
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (

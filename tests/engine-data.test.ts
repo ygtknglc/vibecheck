@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import { placeKeys, placesNear } from '../server/engine/places';
+import { venuesNear } from '../server/engine/venues';
 import { communitySignals, exportSignals, hideIdea, hiddenIdeas, initSignals, recordSignal, setSharing, totalSignals, ownSignals } from '../server/engine/signals';
 
 const geo = { features: [{ geometry: { coordinates: [29.03, 40.99] } }] };
@@ -63,4 +64,16 @@ test('signals count once a day, stay anonymous in totals and respect the sharing
   assert.deepEqual([...hiddenIdeas(db, 2)], ['bowling']);
   assert.equal(hiddenIdeas(db, 3).size, 0);
   assert.equal(exportSignals(db, 2).signals.length, 1);
+});
+test('venues for a decision are named, matched to the kind and cached', async () => {
+  const db = new Database(':memory:'); const calls: string[] = []; const now = Date.UTC(2026, 11, 6);
+  const answer = [{ name: 'Kadıköy Sineması', type: 'cinema', lat: '40.99', lon: '29.02', address: { road: 'Bahariye', suburb: 'Moda' } }, { name: '', type: 'cinema', lat: '1', lon: '2' }, { name: 'Sinema Sokağı', type: 'residential', lat: '1', lon: '2' }];
+  const request = (async (url: any) => { calls.push(decodeURIComponent(String(url))); return new Response(JSON.stringify(answer)); }) as typeof fetch;
+  const found = await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: request, now, gap: 0 });
+  assert.deepEqual(found, [{ name: 'Kadıköy Sineması', address: 'Bahariye, Moda', lat: 40.99, lon: 29.02 }]);
+  assert.match(calls[0], /nominatim/); assert.match(calls[0], /cinema/); assert.match(calls[0], /Kadıköy, İstanbul/i);
+  await venuesNear(db, 'cinema', 'kadıköy', { city: 'İstanbul', fetch: request, now: now + 86400000, gap: 0 });
+  assert.equal(calls.length, 1);
+  const down = (async () => new Response('busy', { status: 429 })) as any;
+  assert.equal(await venuesNear(db, 'museum', 'Kadıköy', { fetch: down, gap: 0 }), undefined);
 });

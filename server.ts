@@ -163,7 +163,7 @@ async function startServer() {
     const now = Date.now();
     for (const [key, value] of aiRequests) if (value.reset <= now) aiRequests.delete(key);
     // Idea suggestions are computed locally and are tapped often; paid AI routes stay tight.
-    const ideas = req.path === "/plan-ideas";
+    const ideas = req.path === "/plan-ideas" || req.path === "/idea-places";
     const key = `${req.ip || "unknown"}${ideas ? ":ideas" : ""}`;
     const entry = aiRequests.get(key) || { count: 0, reset: now + 60_000 };
     if (entry.count >= (ideas ? 30 : 10)) {

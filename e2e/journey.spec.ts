@@ -7,10 +7,10 @@ async function register(page:Page,name:string,email:string){
 }
 test('mobile form drafts survive navigation and reload; modal focus returns after Escape',async({page})=>{
   await page.goto('/');await register(page,'Taslak Testi',`draft-${Date.now()}@example.test`);
-  await page.getByRole('button',{name:'+ Yeni grup',exact:true}).click();
+  await page.getByRole('button',{name:'Yeni grup',exact:true}).click();
   await page.getByLabel('Grup adı',{exact:true}).fill('Kaybolmayan taslak');await page.getByLabel('Açıklama',{exact:true}).fill('Yenilemeden sonra da burada');
-  await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByLabel('Mekân arama şehri',{exact:true}).fill('Ankara');await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
-  await page.getByRole('button',{name:'Gruplar',exact:true}).click();await expect(page.getByLabel('Grup adı',{exact:true})).toHaveValue('Kaybolmayan taslak');
+  await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByLabel('Konumun (semt veya şehir)',{exact:true}).fill('Ankara');await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
+  await page.getByRole('button',{name:'Ana sayfa',exact:true}).click();await expect(page.getByLabel('Grup adı',{exact:true})).toHaveValue('Kaybolmayan taslak');
   await page.reload();await expect(page.getByLabel('Grup adı',{exact:true})).toHaveValue('Kaybolmayan taslak');
   await page.getByRole('button',{name:'Akış',exact:true}).click();const create=page.getByRole('button',{name:'Çağrı Aç',exact:true});await create.click();
   const dialog=page.getByRole('dialog',{name:'Yeni buluşma çağrısı'});await expect(dialog).toBeVisible();await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(create).toBeFocused();
@@ -25,11 +25,11 @@ test('event search is compact and the removed legacy entry stays absent',async({
 
 test('an event selected on the map reaches the group chat with its map link',async({page})=>{
   await page.goto('/');await register(page,'Harita Testi',`map-event-${Date.now()}@example.test`);
-  await page.getByRole('button',{name:'+ Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Haritalı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+  await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Haritalı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
   await page.getByRole('button',{name:'Etkinlikler',exact:true}).click();await expect(page.getByLabel('Etkinlik adı',{exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Etkinlik ekle',exact:true}).click();await page.getByLabel('Etkinlik adı',{exact:true}).fill('Parkta buluşalım');await page.getByLabel('Etkinlik tarihi',{exact:true}).fill('2026-11-20');await page.getByLabel('Etkinlik saati',{exact:true}).fill('18:00');await page.getByLabel('Etkinlik yeri',{exact:true}).fill('Seçtiğimiz park');
   await page.getByRole('button',{name:'Haritadan yer seç',exact:true}).click();await expect(page.getByTestId('place-map').locator('.leaflet-tile-pane')).toBeAttached();await page.getByTestId('place-map').click({position:{x:130,y:140}});await expect(page.getByLabel('Seçilen yerin adı',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Etkinliği yayımla',exact:true}).click();await expect(page.getByRole('heading',{name:'Parkta buluşalım',exact:true})).toBeVisible();await page.locator('article').filter({hasText:'Parkta buluşalım'}).getByRole('button',{name:'Gruba gönder',exact:true}).click();await page.getByRole('button',{name:'Haritalı grup →',exact:true}).click();await page.getByRole('button',{name:'Gruplar',exact:true}).click();await page.locator('.group-row').filter({hasText:'Haritalı grup'}).click();
+  await page.getByRole('button',{name:'Etkinliği yayımla',exact:true}).click();await expect(page.getByRole('heading',{name:'Parkta buluşalım',exact:true})).toBeVisible();await page.locator('article').filter({hasText:'Parkta buluşalım'}).getByRole('button',{name:'Gruba gönder',exact:true}).click();await page.getByRole('button',{name:'Haritalı grup →',exact:true}).click();await page.getByRole('button',{name:'Ana sayfa',exact:true}).click();await page.locator('.group-row').filter({hasText:'Haritalı grup'}).click();
   await expect(page.getByLabel('Mesaj',{exact:true})).toBeVisible();await expect(page.getByText(/Parkta buluşalım —/)).toBeVisible();await expect(page.getByRole('link',{name:'Buluşma yerini haritada aç ↗',exact:true})).toHaveAttribute('href',/google.com\/maps\/search\/\?api=1&query=/);
 });
 
@@ -78,7 +78,7 @@ test('published events can be edited and cancelled',async({page})=>{
 
 test('a saved memory can be published and permanent photo deletion frees storage',async({page})=>{
   await page.goto('/');await register(page,'Anı Paylaşım Testi',`publish-${Date.now()}@example.test`);
-  await expect(page.getByRole('heading',{name:'Gruplarım',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Sohbetler',exact:true})).toBeVisible();
   const response=await page.context().request.post('/api/media',{headers:{'Content-Type':'image/png'},data:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8Z0AAAAASUVORK5CYII=','base64')});expect(response.ok()).toBeTruthy();const photo=await response.json();expect(photo.url).toMatch(/^\/api\/media\//);
   await page.context().request.put('/api/state/memories',{data:{revision:0,value:[{id:'share-ui',title:'Paylaşılacak anı',date:'2026-01-01',squadId:'',squadName:'Test grubu',venue:'Park',photos:[photo.url],coverImage:photo.url,attendees:[],category:'Buluşma',recap:{notes:'Güzel bir gündü',mvp:'',vibeScore:'',funniestMoment:''}}]}});
   await page.getByRole('button',{name:'Anılar',exact:true}).click();await page.getByRole('button',{name:/Test grubu.*Paylaşılacak anı/}).click();await page.getByRole('button',{name:'Akışta paylaş',exact:true}).click();await page.getByRole('button',{name:'Onayla ve paylaş',exact:true}).click();await expect(page.getByText(/Anın Akış’ta paylaşıldı/)).toBeVisible();
@@ -117,14 +117,14 @@ test('icon navigation stays accessible and the vibe dice saves a real outing',as
   await expect(nav).toHaveText('');
   await nav.getByRole('button',{name:'Akış',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Akış',exact:true})).toBeVisible();
-  await nav.getByRole('button',{name:'Gruplar',exact:true}).click();
+  await nav.getByRole('button',{name:'Ana sayfa',exact:true}).click();
   await page.getByRole('button',{name:'Yapacak bir şey bulamadım',exact:false}).click();await page.getByRole('button',{name:/^Solo/}).click();await page.getByRole('button',{name:/^Sürpriz yap/}).click();await page.getByRole('button',{name:/^Fark etmez/}).click();await page.getByRole('button',{name:'Hazır fikir kataloğu',exact:true}).click();await page.getByRole('button',{name:'Solo Kendime zaman',exact:true}).click();await page.getByRole('button',{name:'Outdoor Açık hava',exact:true}).click();await expect(page.locator('.idea-card')).not.toHaveCount(0);
   const chosen=await page.locator('.idea-card h4').first().innerText();await page.getByRole('button',{name:'Tek başıma yap',exact:true}).first().click();await expect(page.locator('.plan-entry').filter({hasText:chosen})).toBeVisible();
 });
 
 test('group details open from the name, photo upload replaces the placeholder and member profiles open',async({page},testInfo)=>{
  await page.goto('/');await register(page,'Fotoğraf Üyesi',`group-photo-${Date.now()}@example.test`);
- await page.getByRole('button',{name:'+ Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Fotoğraflı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+ await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Fotoğraflı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
  await expect(page.getByText('Grup bilgileri ve geçmiş',{exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Fotoğraflı grup grup bilgileri',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Grup bilgileri',exact:true});await expect(dialog).toBeVisible();
@@ -157,8 +157,8 @@ test('feed visibility controls replace type tabs and events use compact add and 
 
 test('settings owns preferences and group plans have a separate meeting point and mute switch',async({page})=>{
  await page.goto('/');await register(page,'Akıcı Plan',`smooth-${Date.now()}@example.test`);
- await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await expect(page.getByRole('dialog',{name:'Ayarlar',exact:true})).toBeVisible();await expect(page.getByLabel('Mekân arama şehri',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
- await page.getByRole('button',{name:'+ Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Akıcı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+ await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await expect(page.getByRole('dialog',{name:'Ayarlar',exact:true})).toBeVisible();await expect(page.getByLabel('Konumun (semt veya şehir)',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
+ await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Akıcı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
  await page.getByRole('button',{name:'Plan',exact:true}).click();await page.getByLabel('Etkinlik fikri',{exact:true}).fill('Kahve');await page.getByRole('button',{name:'Devam',exact:true}).click();await page.getByRole('button',{name:'Yarın',exact:true}).click();await page.getByRole('button',{name:'Devam',exact:true}).click();await expect(page.getByTestId('place-map').locator('.leaflet-tile-pane')).toBeAttached();await page.getByTestId('place-map').click({position:{x:120,y:120}});await page.getByLabel('Seçilen yerin adı',{exact:true}).fill('Ana giriş');await page.getByRole('button',{name:'Devam',exact:true}).click();await page.getByRole('button',{name:'Bitir · Sohbete gönder',exact:true}).click();await expect(page.getByLabel('Sohbetteki plan',{exact:true})).toContainText('Ana giriş');
  await page.getByRole('button',{name:'Akıcı grup grup bilgileri',exact:true}).click();await page.getByRole('button',{name:'Grup bildirimlerini sessize al',exact:true}).click();await expect(page.getByRole('button',{name:'Grup bildirimlerini aç',exact:true})).toBeVisible();
 });

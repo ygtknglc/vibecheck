@@ -9,8 +9,29 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByRole('button', { name: 'Hesap oluştur', exact: true }).click();
 
   const nav = page.getByRole('navigation', { name: 'Ana gezinme' });
-  for (const name of ['Gruplar', 'Akış', 'Etkinlikler', 'Anılar', 'Profil']) await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Yapacak bir şey bulamadım' }).click();
+  for (const name of ['Ana sayfa', 'Akış', 'Etkinlikler', 'Anılar', 'Profil']) await expect(nav.getByRole('button', { name, exact: true })).toBeVisible();
+  expect((await page.locator('.app-header').boundingBox())!.height).toBeLessThanOrEqual(46);
+  await nav.getByRole('button', { name: 'Anılar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Anı/ }).first()).toBeVisible();
+  await expect(page.getByText('Fotoğraf bekleyen', { exact: false })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Akış', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Akış', exact: true })).toBeVisible();
+  await expect(page.getByText('Nereye, ne zaman gideceğini paylaş', { exact: false })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Ana sayfa', exact: true }).click();
+  // The first screen is a home: the big bored button, then chats with groups or friends.
+  await expect(page.getByRole('heading', { name: 'Gruplarım' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '+ Yeni grup' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Sohbetler', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Arkadaşlar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arkadaş ekle', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Kişiler ve mesajlar' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: 'Gruplar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Yeni grup', exact: true })).toBeVisible();
+  const bored = page.getByRole('button', { name: 'Yapacak bir şey bulamadım' });
+  expect((await bored.boundingBox())!.height).toBeGreaterThan(180);
+  await page.route('**/api/ai/idea-places*', route => route.fulfill({ json: { places: [{ name: 'Deneme Mekânı', address: 'Moda Caddesi', lat: 40.98, lon: 29.02 }] } }));
+  await bored.click();
   await expect(page.getByRole('heading', { name: 'Kimler geliyor?' })).toBeVisible();
   await page.getByRole('button', { name: /^Lovers/ }).click();
   await expect(page.getByRole('heading', { name: 'Nasıl bir ortam istersin?' })).toBeVisible();
@@ -32,31 +53,40 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.setViewportSize(size);
   // Sharing with groups happens from the group or the feed, never from a suggestion card.
   await expect(page.getByRole('button', { name: 'Çağrı aç', exact: true })).toHaveCount(0);
+  for (const name of ['Planlarım', 'Konumu değiştir']) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await expect(page.getByText('Konum:', { exact: false })).toHaveCount(0);
   const heading = card.getByRole('heading');
   const unwanted = (await heading.textContent())!;
   await page.getByRole('button', { name: 'Bunu gösterme', exact: true }).click();
   await expect(heading).not.toHaveText(unwanted);
+  const swipe = async (distance: number) => {
+    const box = (await card.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 3;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + distance, y, { steps: 8 }); await page.mouse.up();
+  };
+  // Swipe left skips, swipe right likes.
   const skipped = (await heading.textContent())!;
-  await page.getByRole('button', { name: 'Geç', exact: true }).click();
+  await swipe(-220);
   await expect(heading).not.toHaveText(skipped);
   await expect(card.getByTestId('idea-reason')).not.toBeEmpty();
-  const title = (await heading.textContent())!;
+  const first = (await heading.textContent())!;
+  await swipe(220);
+  await expect(heading).not.toHaveText(first);
+  const second = (await heading.textContent())!;
   await page.getByRole('button', { name: 'Beğen', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Son karar hangisi?' })).toBeVisible();
   await expect(page.getByLabel('Aday zaman', { exact: true })).toHaveCount(0);
-  await page.setViewportSize({ width: 361, height: 721 });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const next = page.getByRole('button', { name: 'Beğendiklerimle devam (1)', exact: true });
-  await expect.poll(async () => { const button = (await next.boundingBox())!, bar = (await nav.boundingBox())!; return button.y + button.height - bar.y; }).toBeLessThanOrEqual(0);
-  await next.click();
-  await page.setViewportSize(size);
-  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  const tomorrow = new Date(Date.now() + 86400000);
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(tomorrow);
-  await page.getByLabel('Aday zaman', { exact: true }).fill(`${day}T19:00`);
-  await page.getByRole('button', { name: 'Zaman ekle', exact: true }).click();
-  await page.getByRole('button', { name: 'Link oluştur', exact: true }).click();
-  const link = await page.getByLabel('Plan linki', { exact: true }).inputValue();
+  await expect(page.getByText('Arkadaşlarına sor', { exact: false })).toHaveCount(0);
+  await page.getByRole('button', { name: `${second} seç`, exact: true }).click();
+  await expect(page.getByRole('heading', { name: second, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Deneme Mekânı/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Haritada ara', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  // Plans shared by link keep working for friends without an account.
+  const idea = { title: second, why: 'Deneme', duration: '1 saat', budget: '$', area: 'İstanbul', mapsQuery: 'deneme' };
+  const made = await (await page.context().request.post('/api/link-plans', { data: { prompt: 'Plan', activities: [idea], times: [Date.now() + 86400000] }, headers: { Origin: new URL(page.url()).origin } })).json();
+  const link = `${new URL(page.url()).origin}/p/${made.token}`;
+  const title = second;
 
   const context = await browser.newContext({ viewport: { width: 375, height: 800 }, timezoneId: 'Europe/Istanbul' });
   const friend = await context.newPage();
@@ -68,7 +98,9 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await friend.getByRole('button', { name: 'Gönder', exact: true }).click();
   await expect(friend.getByText('Cevabın kaydedildi.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Cevapları gör', exact: true }).click();
+  await nav.getByRole('button', { name: 'Ana sayfa', exact: true }).click();
+  await page.getByRole('button', { name: 'Yapacak bir şey bulamadım' }).click();
+  await page.getByRole('button', { name: 'Planlarım', exact: true }).click();
   await expect(page.getByText('Ece').first()).toBeVisible();
   await page.getByRole('button', { name: 'Kesinleştir', exact: true }).click();
   await expect(page.getByText('Kesinleşti', { exact: false }).first()).toBeVisible();

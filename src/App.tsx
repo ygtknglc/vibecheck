@@ -393,7 +393,7 @@ export default function App() {
 
       {settingsOpen&&<div data-app-dialog role="dialog" aria-modal="true" aria-label="Ayarlar" tabIndex={-1} className="settings-backdrop"><section className="settings-sheet"><header><h2>Ayarlar</h2><button data-dialog-close aria-label="Ayarları kapat" onClick={()=>setSettingsOpen(false)}><X size={20}/></button></header><div className="settings-body"><Suspense fallback={<p>Yükleniyor…</p>}>              <div className="space-y-6">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-periwinkle/40 px-2">Tercihler</h3>
-                <label className="block organic-card p-4">Mekân arama şehri<input aria-label="Mekân arama şehri" maxLength={100} value={preferences.city} onChange={e => setPreferences({ ...preferences, city: e.target.value })} className="w-full mt-2 p-3 rounded-xl bg-white/10" /></label>
+                <label className="block organic-card p-4">Konumun (semt veya şehir)<input aria-label="Konumun (semt veya şehir)" maxLength={100} value={preferences.city} onChange={e => setPreferences({ ...preferences, city: e.target.value })} className="w-full mt-2 p-3 rounded-xl bg-white/10" /></label>
 
               </div>
 
@@ -448,11 +448,11 @@ export default function App() {
 
               {step === "discovery" && <ActivityDiscovery onBack={()=>setStep("start")} onMemory={openMemory} onShare={title=>{setCallSeed(title);setActiveTab("feed");}} onOpenGroup={id=>{setSelectedSquadIdForChat(id);setStep("start");}}/>}
               {step === "ideas" && <div className="space-y-5">
-                <div className="flex justify-between gap-3"><button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button><button className="text-sm text-accent" onClick={()=>setStep("myplans")}>Planlarım</button></div>
-                <PlanCreator seed={ideaSeed} onRestart={handleStart} openPlans={()=>setStep("myplans")}/>
+                <button className="text-sm opacity-60" onClick={()=>setStep("group")}>← Seçimi değiştir</button>
+                <PlanCreator seed={ideaSeed} onRestart={handleStart}/>
                 <button className="w-full text-sm opacity-70 py-2" onClick={()=>setStep("discovery")}>Hazır fikir kataloğu</button>
               </div>}
-              {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Gruplara dön</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
+              {step === "myplans" && <div className="space-y-5"><button className="text-sm opacity-60" onClick={()=>setStep("start")}>← Ana sayfa</button><h2 className="notebook-heading">Planlarım</h2><MyPlans/></div>}
               {step === "group" && (
                 <div className="space-y-8 py-8">
                   <h2 className="text-3xl font-bold text-center">Kimler geliyor?</h2>
@@ -503,7 +503,7 @@ export default function App() {
                     onClick={() => setStep("start")} 
                     className="w-full text-periwinkle/40 text-xs font-bold uppercase tracking-widest hover:text-periwinkle transition-colors text-center pt-2"
                   >
-                    ← Gruplara dön
+                    ← Ana sayfa
                   </button>
                   <button onClick={() => setStep("myplans")} className="w-full text-accent py-2">Planlarım</button>
                 </div>
@@ -575,7 +575,7 @@ export default function App() {
                       </motion.button>
                     ))}
                   </div>
-                  <button onClick={() => setStep("start")} className="w-full text-periwinkle/60 text-sm hover:text-periwinkle transition-colors">Gruplarıma dön</button>
+                  <button onClick={() => setStep("start")} className="w-full text-periwinkle/60 text-sm hover:text-periwinkle transition-colors">Ana sayfaya dön</button>
                 </div>
               )}
 
@@ -1310,7 +1310,7 @@ export default function App() {
               </div>
 
               <details className="text-sm"><summary className="cursor-pointer text-accent">Buluşma yerini haritadan seç / değiştir</summary><div className="mt-3"><MapPicker value={eventToSendToSquad.point} onChange={point=>setEventToSendToSquad({...eventToSendToSquad,point})}/></div></details>
-              {!realSquads.length && <p>Önce Gruplar sekmesinden bir grup oluşturun.</p>}
+              {!realSquads.length && <p>Önce ana sayfadan bir grup oluşturun.</p>}
               {/* Squads selection list */}
               <div className="space-y-2">
                 {realSquads.map(sq => (
@@ -1345,8 +1345,8 @@ export default function App() {
         <NavButton 
           active={activeTab === "squads"} 
           onClick={() => { setActiveTab("squads"); setStep("start"); }} 
-          icon={<Users className="w-5 h-5" />} 
-          label="Gruplar" 
+          icon={<Home className="w-5 h-5" />} 
+          label="Ana sayfa" 
         />
         <NavButton 
           active={activeTab === "feed"} 

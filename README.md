@@ -3,19 +3,23 @@
 Yapacak bir şey bulmak, arkadaşlarla planlamak ve yeni insanlarla buluşmak için sosyal uygulama.
 React 19, Express 4, SQLite ve TypeScript kullanır. Node.js 24 ve npm önerilir.
 
-## Sıkıldım akışı ve linkle plan
+## Sıkıldım akışı
 
-Ana ekrandaki “Yapacak bir şey bulamadım” butonu kimlerle ve nasıl bir ortamda olduğunu sorar,
-dört öneri getirir. 1–4 öneri ve aday zaman seçip linki paylaşırsın; arkadaşların `/p/<token>`
-sayfasında hesap açmadan oy verir, planı “Planlarım” ekranında sen kesinleştirirsin.
+Ana sayfadaki “Yapacak bir şey bulamadım” butonu kimlerle, nasıl bir ortamda ve hangi bütçeyle
+olduğunu sorar, fotoğraflı kartlar getirir. Sağa kaydırmak beğenir, sola kaydırmak geçer.
+Beğendiklerin arasından son kararı verirsin; uygulama bunu yapabileceğin yerleri listeler.
+Konum, Ayarlar’daki “Konumun (semt veya şehir)” alanından alınır.
+
+Arkadaş oylamalı link planlarının sayfaları (`/p/<token>`) ve “Planlarım” ekranı eski linkler için
+duruyor; arayüzden yeni link oluşturma şu an yok.
+
 Öneriler API anahtarı istemez. Yerel öneri modelini bir kez indirin (yaklaşık 135 MB, `models/` içine):
 
     npm run model:download
 
 Model yoksa öneriler onsuz hesaplanır. Eski yapay zekâ akışı için `GEMINI_API_KEY` isteğe bağlıdır.
-Gerçek yer adları OpenStreetMap servislerinden gelir; yayına almadan önce kendi Overpass
-sunucunuzu veya ücretli bir sağlayıcıyı seçin. Link, uygulama internette
-yayımlanana kadar başka cihazlarda açılmaz.
+Gerçek yer adları OpenStreetMap servislerinden (Photon, Overpass, Nominatim) gelir; yayına
+almadan önce kendi sunucunuzu veya ücretli bir sağlayıcıyı seçin.
 
 ## Yerel çalıştırma
 

@@ -66,7 +66,6 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
   return (
     <div className="space-y-6 pb-24">
       {loadError && <div role="alert"><p>{loadError}</p><button onClick={() => window.dispatchEvent(new Event("app-refresh"))} className="text-cyan underline">Verileri tekrar yükle</button></div>}
-      <p className="text-xs opacity-60">Nereye, ne zaman gideceğini paylaş. Arkadaşlarınla veya yeni insanlarla buluş.</p>
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
