@@ -84,3 +84,36 @@ test('friends answer without an account', { timeout: 60000 }, async () => {
     assert.equal((await fetch(s.base + '/api/public/plans/' + '0'.repeat(32))).status, 404);
   } finally { await s.close(); }
 });
+
+test('confirming requires the owner and the latest revision', { timeout: 30000 }, async () => {
+  const s = await testServer();
+  try {
+    const a = await account(s, 'host'), b = await account(s, 'intruder');
+    const made = (await s.request('/api/link-plans', { prompt: 'p', activities: [idea('Piknik')], times: [soon()] }, a)).body;
+    const url = `/api/link-plans/${made.id}`;
+    const publicUrl = `${s.base}/api/public/plans/${made.token}`;
+    const answer = (name: string) => fetch(publicUrl + '/response', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Voter-Key': '1'.repeat(32) }, body: JSON.stringify({ name, optionIds: [] }) });
+    const before = (await s.request(url, undefined, a)).body;
+    const choice = { activityId: before.activities[0].id, timeId: before.times[0].id };
+    assert.equal((await answer('Ece')).status, 200);
+    const stale = await s.request(url + '/finalize', { ...choice, revision: before.revision }, a);
+    assert.equal(stale.status, 409);
+    assert.match(stale.body.error, /Yeni bir cevap geldi/);
+    const revision = async () => (await s.request(url, undefined, a)).body.revision;
+    assert.equal((await s.request(url + '/finalize', { activityId: choice.timeId, timeId: choice.activityId, revision: await revision() }, a)).status, 400);
+    assert.equal((await s.request(url + '/finalize', { ...choice, revision: await revision() }, b)).status, 404);
+    assert.equal((await s.request(url + '/finalize', { ...choice, revision: await revision() }, a)).status, 200);
+    const shown = await (await fetch(publicUrl)).json();
+    assert.equal(shown.status, 'final');
+    assert.deepEqual(shown.final, choice);
+    assert.equal((await answer('Ece')).status, 409);
+    assert.equal((await s.request(url + '/close', { revision: await revision() }, b)).status, 404);
+    assert.equal((await s.request(url, undefined, b, 'DELETE')).status, 404);
+    assert.equal((await s.request(url + '/reopen', { revision: await revision() }, a)).status, 200);
+    assert.equal((await answer('Ece')).status, 200);
+    assert.equal((await s.request(url + '/close', { revision: await revision() }, a)).status, 200);
+    assert.equal((await fetch(publicUrl)).status, 410);
+    assert.equal((await s.request(url, undefined, a, 'DELETE')).status, 200);
+    assert.equal((await fetch(publicUrl)).status, 404);
+  } finally { await s.close(); }
+});

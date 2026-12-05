@@ -92,6 +92,32 @@ export function installLinkPlans(app: Express, db: Database.Database) {
     if (!row) { res.status(404).json({ error: 'Plan bulunamadı.' }); return; }
     res.json(ownerView(db, row));
   });
+
+  const missing = (res: Response) => { res.status(404).json({ error: 'Plan bulunamadı.' }); };
+  app.post('/api/link-plans/:id/:action', mutation(db, (req, res) => {
+    const { action } = req.params;
+    const row = owned(req.params.id, res.locals.user.id);
+    if (!row || !['finalize', 'reopen', 'close'].includes(action)) { missing(res); return; }
+    if (req.body?.revision !== row.revision) { res.status(409).json({ error: 'Yeni bir cevap geldi. Sonuçları kontrol edip tekrar onayla.' }); return; }
+    if (action === 'finalize') {
+      if (row.status !== 'open') { res.status(409).json({ error: 'Plan açık değil.' }); return; }
+      const { activities, times, expiresAt: until } = planParts(db, row);
+      const { activityId, timeId } = req.body;
+      if (until <= Date.now() || !activities.some(a => a.id === activityId) || !times.some(t => t.id === timeId)) {
+        res.status(400).json({ error: 'Bir aktivite ve bir zaman seç. Süresi dolan plan kesinleştirilemez.' }); return;
+      }
+      db.prepare("UPDATE link_plans SET status = 'final', final_activity = ?, final_time = ?, revision = revision + 1 WHERE id = ?").run(activityId, timeId, row.id);
+    } else {
+      db.prepare('UPDATE link_plans SET status = ?, final_activity = NULL, final_time = NULL, revision = revision + 1 WHERE id = ?').run(action === 'close' ? 'closed' : 'open', row.id);
+    }
+    res.json({ success: true });
+  }));
+
+  app.delete('/api/link-plans/:id', mutation(db, (req, res) => {
+    const result = db.prepare('DELETE FROM link_plans WHERE id = ? AND owner_id = ?').run(req.params.id, res.locals.user.id);
+    if (!result.changes) { missing(res); return; }
+    res.json({ success: true });
+  }));
 }
 
 const keyPattern = /^[0-9a-f]{32}$/;
