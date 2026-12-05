@@ -475,7 +475,6 @@ main { padding-bottom:85px; }
 .bored-arrow{margin-left:auto;font-size:20px;color:#e8fa79}
 .home-chats{display:grid;gap:10px}.home-chats .social-heading{font-size:22px;margin:0 auto 0 0}
 .chat-heading{display:flex;align-items:center;gap:8px}.chat-tool{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;border-radius:12px;background:#ffffff07;border:1px solid #ffffff14}
-.chat-friend-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;border:1px dashed #ffffff25;font-size:14px;font-weight:700}
 
 /* Cards: one filled action, everything else a quiet square button. */
 .post-card,.event-card{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;background:#ffffff06;border:1px solid #ffffff10}
@@ -516,3 +515,6 @@ main { padding-bottom:85px; }
 .decision-map{height:230px;width:100%;border-radius:18px;overflow:hidden;z-index:0;isolation:isolate;background:#231f30}
 .venue-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-radius:14px;background:#ffffff06;border:1px solid #ffffff10}
 .venue-row[aria-pressed=true]{border-color:#e8fa7980;background:#e8fa7910}.venue-row[aria-pressed=true]>svg{color:#e8fa79}
+
+.new-chat-action{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;text-align:left;font-weight:700;border-radius:12px}.new-chat-action>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e8fa7918;color:#e8fa79}
+.friend-pick{display:grid;gap:4px;max-height:220px;overflow-y:auto}.friend-pick legend{font-size:13px;opacity:.7;margin-bottom:6px}.friend-pick label{display:flex;align-items:center;gap:12px;min-height:46px}.friend-pick input{width:20px;height:20px;accent-color:#e8fa79}

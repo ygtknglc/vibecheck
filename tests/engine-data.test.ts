@@ -72,7 +72,7 @@ test('venues for a decision are named, matched to the kind and cached', async ()
   const request = (async (url: any) => { calls.push(decodeURIComponent(String(url))); return new Response(JSON.stringify(answer)); }) as typeof fetch;
   const found = await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: request, now, gap: 0 });
   assert.deepEqual(found, [{ name: 'Kadıköy Sineması', address: 'Bahariye, Moda', lat: 40.99, lon: 29.02 }]);
-  assert.match(calls[0], /nominatim/); assert.match(calls[0], /sinema/); assert.match(calls[0], /Kadıköy, İstanbul/i);
+  assert.match(calls[0], /nominatim/); assert.match(calls[0], /cinema in /); assert.match(calls[0], /Kadıköy, İstanbul/i);
   await venuesNear(db, 'cinema', 'kadıköy', { city: 'İstanbul', fetch: request, now: now + 86400000, gap: 0 });
   assert.equal(calls.length, 1);
   const down = (async () => new Response('busy', { status: 429 })) as any;
@@ -99,4 +99,20 @@ test('every decision gets places to go to, even without an exact match', async (
   assert.deepEqual((await venuesNear(db, 'billiards', 'Ankara', { fetch: named, gap: 0 }))!.map(v => v.name), ['Ağa Bilardo Cafe']);
   const down = (async () => new Response('busy', { status: 503 })) as any;
   assert.equal((await recommendVenues(db, activityById.get('bowling')!, 'Bursa', { fetch: down, gap: 0 })).places, null);
+});
+test('namesakes of the city are not offered as places in it', async () => {
+  const db = new Database(':memory:');
+  const rows = [{ name: 'Istanbul', category: 'amenity', type: 'cafe', display_name: 'Istanbul, Berlin, Deutschland', lat: '52', lon: '13' },
+    { name: 'Kafe İstanbul', category: 'amenity', type: 'cafe', display_name: 'Kafe İstanbul, Hauptstraße, Wien', lat: '48', lon: '16' },
+    { name: 'Moda Kahvesi', category: 'amenity', type: 'cafe', display_name: 'Moda Kahvesi, Kadıköy, İstanbul, Türkiye', lat: '40.98', lon: '29.02' }];
+  const request = (async (url: any) => new Response(JSON.stringify(decodeURIComponent(String(url)).includes('cafe in') ? [] : rows))) as typeof fetch;
+  const found = await venuesNear(db, 'cafe', 'İstanbul', { fetch: request, gap: 0 });
+  assert.deepEqual(found!.map(v => v.name), ['Moda Kahvesi']);
+});
+test('an empty related kind moves on to the next one', async () => {
+  const db = new Database(':memory:');
+  const request = (async (url: any) => new Response(JSON.stringify(decodeURIComponent(String(url)).includes('park in') ? [{ name: 'Deneme Parkı', category: 'leisure', type: 'park', lat: '41', lon: '29' }] : []))) as typeof fetch;
+  const walk = await recommendVenues(db, activityById.get('walk')!, 'İstanbul', { fetch: request, gap: 0 });
+  assert.equal(walk.places![0].name, 'Deneme Parkı');
+  assert.match(walk.note!, /park/);
 });

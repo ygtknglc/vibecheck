@@ -11,6 +11,7 @@ import { intersectAvailability, rotatingWinner } from '../src/lib/planning';
 import {ensureMemory,newMemory} from './memoryRequests';
 import { initNotifications, notifySquad } from "./notifications";
 import { mutation } from "./mutations";
+import { areFriends, isBlocked } from './connections';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { Express } from 'express';
 import type Database from 'better-sqlite3';
@@ -149,12 +150,18 @@ export function installGroups(app: Express, db: Database.Database) {
     res.json(rows.map(row=>view(row,res.locals.user.id)));
   });
   app.post('/api/squads', mutation(db, (req, res) => {
-    const { name, emoji = '🔥', description = '' } = req.body || {};
+    const { name, emoji = '🔥', description = '', memberIds = [] } = req.body || {};
+    const me: number = res.locals.user.id;
+    // Only accepted friends can be put into a group directly; everyone else joins by invitation link.
+    if (!Array.isArray(memberIds) || memberIds.length > 20 || !memberIds.every(id => Number.isSafeInteger(id) && id !== me && areFriends(db, me, id) && !isBlocked(db, me, id))) { res.status(400).json({ error: 'Gruba yalnızca arkadaşlarını ekleyebilirsin.' }); return; }
+    const invited: number[] = [...new Set<number>(memberIds)];
     if (typeof name !== 'string' || !name.trim() || name.length > 80 || typeof description !== 'string' || description.length > 300 || typeof emoji !== 'string' || emoji.length > 16) { res.status(400).json({ error: 'Grup bilgileri geçersiz.' }); return; }
     const id = `sq-${randomUUID()}`;
     db.transaction(() => {
       db.prepare('INSERT INTO squads(id, name, emoji, description, owner_id, invite, state) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, name.trim(), emoji, description.trim(), res.locals.user.id, randomBytes(24).toString('hex'), JSON.stringify(emptyState()));
       db.prepare('INSERT INTO squad_members(squad_id,user_id) VALUES (?, ?)').run(id, res.locals.user.id);
+      for (const friend of invited) db.prepare('INSERT INTO squad_members(squad_id,user_id) VALUES (?, ?)').run(id, friend);
+      if (invited.length) notifySquad(db, id, me, 'message', `${res.locals.user.name} seni “${name.trim()}” grubuna ekledi.`, `group-added:${id}`);
       db.prepare('UPDATE squads SET invite_expires = ?, activity_at = ? WHERE id = ?').run(Date.now()+7*86400000,Date.now(),id);
     })();
     res.status(201).json(view(memberGroup(id, res.locals.user.id),res.locals.user.id));

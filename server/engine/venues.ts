@@ -7,7 +7,7 @@ type Options = { city?: string; fetch?: typeof fetch; now?: number; gap?: number
 
 const WEEK = 7 * 86400000;
 const agent = { 'User-Agent': 'VibeCheck/1.0 (local personal planning app)', 'Accept-Language': 'tr' };
-// Search words for each kind, Turkish first: local places are mostly tagged that way.
+// Search words for each kind. The English phrase searches inside the area; the Turkish one finds names.
 const terms: Record<string, [string, string]> = {
   park: ['park', 'park'], viewpoint: ['seyir terası', 'viewpoint'], beach: ['plaj', 'beach'], historic: ['tarihi', 'historic monument'],
   market: ['pazar', 'marketplace'], cafe: ['kafe', 'cafe'], restaurant: ['restoran', 'restaurant'], pitch: ['halı saha', 'football pitch'],
@@ -28,11 +28,11 @@ let queue: Promise<unknown> = Promise.resolve();
 export async function venuesNear(db: Database.Database, kindId: string, area: string, { city, fetch: request = fetch, now = Date.now(), gap = 1100 }: Options = {}): Promise<Venue[] | undefined> {
   const kind = placeKinds[kindId];
   if (!kind) return [];
-  db.exec('CREATE TABLE IF NOT EXISTS venue_cache(query TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
+  db.exec('CREATE TABLE IF NOT EXISTS venue_results(query TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   const inCity = city?.trim() && !area.includes(',') && areaKey(city) !== areaKey(area);
   const where = inCity ? `${area.trim()}, ${city!.trim()}` : area.trim();
   const key = `${kindId}|${areaKey(where)}`;
-  const row = db.prepare('SELECT data, at FROM venue_cache WHERE query = ?').get(key) as { data: string; at: number } | undefined;
+  const row = db.prepare('SELECT data, at FROM venue_results WHERE query = ?').get(key) as { data: string; at: number } | undefined;
   const saved: Venue[] | undefined = row && JSON.parse(row.data);
   if (saved?.length && now - row!.at < WEEK) return saved;
   const [turkish, english] = terms[kindId];
@@ -43,18 +43,22 @@ export async function venuesNear(db: Database.Database, kindId: string, area: st
     return kind.values.includes(found.type) || (byName.has(kindId) && found.name.toLocaleLowerCase('tr').includes(turkish.split(' ')[0]));
   };
   try {
-    for (const words of [`${turkish} ${where}`, `${english} in ${where}`]) {
+    // A word search can answer with namesakes elsewhere, so the area has to appear after the name.
+    const plain = (text: string) => text.toLocaleLowerCase('tr').replace(/ı/g, 'i');
+    const target = plain(where.split(',')[0].trim());
+    const inside = (found: any) => plain(found.name) !== target && (typeof found.display_name !== 'string' || plain(found.display_name).split(',').slice(1).some(part => part.includes(target)));
+    for (const words of [`${english} in ${where}`, `${turkish} ${where}`]) {
       const run = queue.then(() => request(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=20&q=${encodeURIComponent(words)}`, { headers: agent, signal: AbortSignal.timeout(6000) }));
       queue = run.catch(() => {}).then(() => new Promise(resolve => setTimeout(resolve, gap)));
       const answer = await run;
       if (!answer.ok) throw new Error('search');
       const rows = await answer.json() as any;
       if (!Array.isArray(rows)) throw new Error('search');
-      const venues: Venue[] = rows.filter((found: any) => typeof found?.name === 'string' && found.name.trim() && fits(found)).map((found: any) => ({
+      const venues: Venue[] = rows.filter((found: any) => typeof found?.name === 'string' && found.name.trim() && fits(found) && inside(found)).map((found: any) => ({
         name: found.name.slice(0, 80), address: [found.address?.road, found.address?.suburb].filter(Boolean).join(', ').slice(0, 120), lat: Number(found.lat), lon: Number(found.lon),
       })).filter((v: Venue) => Number.isFinite(v.lat) && Number.isFinite(v.lon)).slice(0, 5);
       if (!venues.length) continue;
-      if (db.open) db.prepare('INSERT OR REPLACE INTO venue_cache VALUES (?, ?, ?)').run(key, JSON.stringify(venues), now);
+      if (db.open) db.prepare('INSERT OR REPLACE INTO venue_results VALUES (?, ?, ?)').run(key, JSON.stringify(venues), now);
       return venues;
     }
     return [];
@@ -73,9 +77,14 @@ export async function recommendVenues(db: Database.Database, activity: Activity,
     if (exact.length) return { places: exact };
   }
   let other = !primary && activity.environment === 'Outdoor' && !['kultur', 'kesif', 'ogrenme'].includes(activity.category) ? 'park' : fallbacks[activity.category];
-  if (other === primary) other = primary === 'cafe' ? 'park' : 'cafe';
-  const places = await venuesNear(db, other, area, options);
-  if (!places) return { places: null };
+  // Related kinds are tried in turn until one has somewhere to go.
+  let places: Venue[] = [];
+  for (const candidate of [...new Set([other, 'park', 'cafe'])].filter(id => id !== primary)) {
+    const found = await venuesNear(db, candidate, area, options);
+    if (!found) return { places: null };
+    other = candidate; places = found;
+    if (found.length) break;
+  }
   const label = placeKinds[other].label;
   const lead = primary ? `Yakında ${placeKinds[primary].label} bulunamadı.` : activity.environment === 'Indoor' ? 'Bu evde de olur.' : 'Bunun için belirli bir adres şart değil.';
   return { places, note: places.length ? `${lead} Dışarıda şunlara bakabilirsin (${label}):` : `${lead} Yakında başka bir öneri de bulunamadı.` };

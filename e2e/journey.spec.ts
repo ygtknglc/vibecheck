@@ -7,7 +7,7 @@ async function register(page:Page,name:string,email:string){
 }
 test('mobile form drafts survive navigation and reload; modal focus returns after Escape',async({page})=>{
   await page.goto('/');await register(page,'Taslak Testi',`draft-${Date.now()}@example.test`);
-  await page.getByRole('button',{name:'Yeni grup',exact:true}).click();
+  await page.getByRole('button',{name:'Yeni sohbet',exact:true}).click();await page.getByRole('button',{name:'Yeni grup',exact:true}).click();
   await page.getByLabel('Grup adı',{exact:true}).fill('Kaybolmayan taslak');await page.getByLabel('Açıklama',{exact:true}).fill('Yenilemeden sonra da burada');
   await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await page.getByLabel('Konumun (semt veya şehir)',{exact:true}).fill('Ankara');await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
   await page.getByRole('button',{name:'Ana sayfa',exact:true}).click();await expect(page.getByLabel('Grup adı',{exact:true})).toHaveValue('Kaybolmayan taslak');
@@ -25,7 +25,7 @@ test('event search is compact and the removed legacy entry stays absent',async({
 
 test('an event selected on the map reaches the group chat with its map link',async({page})=>{
   await page.goto('/');await register(page,'Harita Testi',`map-event-${Date.now()}@example.test`);
-  await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Haritalı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+  await page.getByRole('button',{name:'Yeni sohbet',exact:true}).click();await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Haritalı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
   await page.getByRole('button',{name:'Etkinlikler',exact:true}).click();await expect(page.getByLabel('Etkinlik adı',{exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Etkinlik ekle',exact:true}).click();await page.getByLabel('Etkinlik adı',{exact:true}).fill('Parkta buluşalım');await page.getByLabel('Etkinlik tarihi',{exact:true}).fill('2027-11-20');await page.getByLabel('Etkinlik saati',{exact:true}).fill('18:00');await page.getByLabel('Etkinlik yeri',{exact:true}).fill('Seçtiğimiz park');
   await page.getByRole('button',{name:'Haritadan yer seç',exact:true}).click();await expect(page.getByTestId('place-map').locator('.leaflet-tile-pane')).toBeAttached();await page.getByTestId('place-map').click({position:{x:130,y:140}});await expect(page.getByLabel('Seçilen yerin adı',{exact:true})).toBeVisible();
@@ -122,7 +122,7 @@ test('icon navigation stays accessible and the vibe dice saves a real outing',as
 
 test('group details open from the name, photo upload replaces the placeholder and member profiles open',async({page},testInfo)=>{
  await page.goto('/');await register(page,'Fotoğraf Üyesi',`group-photo-${Date.now()}@example.test`);
- await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Fotoğraflı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+ await page.getByRole('button',{name:'Yeni sohbet',exact:true}).click();await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Fotoğraflı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
  await expect(page.getByText('Grup bilgileri ve geçmiş',{exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Fotoğraflı grup grup bilgileri',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Grup bilgileri',exact:true});await expect(dialog).toBeVisible();
@@ -156,7 +156,7 @@ test('feed visibility controls replace type tabs and events use compact add and 
 test('settings owns preferences and group plans have a separate meeting point and mute switch',async({page})=>{
  await page.goto('/');await register(page,'Akıcı Plan',`smooth-${Date.now()}@example.test`);
  await page.getByRole('button',{name:'Ayarlar',exact:true}).click();await expect(page.getByRole('dialog',{name:'Ayarlar',exact:true})).toBeVisible();await expect(page.getByLabel('Konumun (semt veya şehir)',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Ayarları kapat',exact:true}).click();
- await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Akıcı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
+ await page.getByRole('button',{name:'Yeni sohbet',exact:true}).click();await page.getByRole('button',{name:'Yeni grup',exact:true}).click();await page.getByLabel('Grup adı',{exact:true}).fill('Akıcı grup');await page.getByRole('button',{name:'Grup oluştur',exact:true}).click();
  await page.getByRole('button',{name:'Plan',exact:true}).click();await page.getByLabel('Etkinlik fikri',{exact:true}).fill('Kahve');await page.getByRole('button',{name:'Devam',exact:true}).click();await page.getByRole('button',{name:'Yarın',exact:true}).click();await page.getByRole('button',{name:'Devam',exact:true}).click();await expect(page.getByTestId('place-map').locator('.leaflet-tile-pane')).toBeAttached();await page.getByTestId('place-map').click({position:{x:120,y:120}});await page.getByLabel('Seçilen yerin adı',{exact:true}).fill('Ana giriş');await page.getByRole('button',{name:'Devam',exact:true}).click();await page.getByRole('button',{name:'Bitir · Sohbete gönder',exact:true}).click();await expect(page.getByLabel('Sohbetteki plan',{exact:true})).toContainText('Ana giriş');
  await page.getByRole('button',{name:'Akıcı grup grup bilgileri',exact:true}).click();await page.getByRole('button',{name:'Grup bildirimlerini sessize al',exact:true}).click();await expect(page.getByRole('button',{name:'Grup bildirimlerini aç',exact:true})).toBeVisible();
 });

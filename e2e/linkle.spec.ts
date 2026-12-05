@@ -26,7 +26,8 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByRole('tab')).toHaveCount(0);
   const middle = async (locator: ReturnType<typeof page.getByRole>) => { const box = (await locator.boundingBox())!; return box.y + box.height / 2; };
   const headingLine = await middle(page.getByRole('heading', { name: 'Sohbetler', exact: true }));
-  for (const name of ['Sohbet ara', 'Yeni grup']) expect(Math.abs(await middle(page.getByRole('button', { name, exact: true })) - headingLine)).toBeLessThan(8);
+  for (const name of ['Sohbet ara', 'Yeni sohbet']) expect(Math.abs(await middle(page.getByRole('button', { name, exact: true })) - headingLine)).toBeLessThan(8);
+  await expect(page.getByRole('button', { name: 'Arkadaş ekle', exact: true })).toHaveCount(0);
   await page.route('**/api/friends', route => route.fulfill({ json: [{ id: 999, name: 'Deniz Arkadaş', username: 'deniz', relation: 'friends' }] }));
   await page.reload();
   await expect(page.getByRole('button', { name: /Deniz Arkadaş/ })).toBeVisible();
@@ -34,10 +35,19 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByLabel('Sohbet adı', { exact: true }).fill('olmayan');
   await expect(page.getByRole('button', { name: /Deniz Arkadaş/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Sohbet ara', exact: true }).click();
-  await page.unroute('**/api/friends');
-  await page.getByRole('button', { name: 'Arkadaş ekle', exact: true }).click();
+  // The plus button offers a chat with a friend, a new group, or adding someone.
+  await page.getByRole('button', { name: 'Yeni sohbet', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Yeni sohbet' });
+  await expect(sheet.getByRole('button', { name: /Deniz Arkadaş/ })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Yeni grup', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Deniz Arkadaş' })).toBeVisible();
+  await page.getByRole('button', { name: 'Formu kapat', exact: true }).click();
+  await page.getByRole('button', { name: 'Yeni sohbet', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Arkadaş ekle', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Kişiler ve mesajlar' })).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.unroute('**/api/friends');
   await nav.getByRole('button', { name: 'Etkinlikler', exact: true }).click();
   for (const name of ['Aramayı aç veya kapat', 'Etkinlik zamanı filtresi', 'Etkinlik ekle']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
