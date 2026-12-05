@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarFile, isClassicUI, mapsUrl, voterKey } from '../src/lib/linkPlan';
+import { calendarFile, expiredTimes, isClassicUI, mapsUrl, voterKey } from '../src/lib/linkPlan';
 
 const idea = { title: 'A, B; C', why: 'x', duration: '2 saat', budget: '$' as const, area: 'Moda', mapsQuery: 'A&B Moda' };
 
@@ -28,4 +28,8 @@ test('old interface opens only for the flag or a group invite link', () => {
   assert.equal(isClassicUI('', undefined), false);
   assert.equal(isClassicUI('?join=abc', undefined), true);
   assert.equal(isClassicUI('', 'true'), true);
+});
+test('passed candidate times are found before sending', () => {
+  assert.deepEqual(expiredTimes([500, 1000, 1500], 1000), [500, 1000]);
+  assert.deepEqual(expiredTimes([1500], 1000), []);
 });

@@ -3,7 +3,7 @@ import { requestJSON } from '../../lib/http';
 import { api } from '../../sync/api';
 import { useFormDraft } from '../../sync/SyncProvider';
 import { useStoredState } from '../../hooks/useStoredState';
-import { formatTime, shareText, whatsappUrl, type Idea, type IdeaResult } from '../../lib/linkPlan';
+import { expiredTimes, formatTime, shareText, whatsappUrl, type Idea, type IdeaResult } from '../../lib/linkPlan';
 
 const field = 'block w-full bg-white/10 rounded-xl p-3 mt-1';
 const empty = { prompt: '', people: '', area: '', budget: '', day: '', note: '', time: '', source: '', ideas: '[]', chosen: '[]', times: '[]', link: '' };
@@ -47,6 +47,9 @@ export function PlanCreator({ openPlans }: { openPlans: () => void }) {
     setError(''); set({ time: '', times: JSON.stringify([...new Set([...times, at])].sort((a, b) => a - b)) });
   };
   const create = () => run(async () => {
+    // Checked here so a passed time never becomes a rejected operation in the sync panel.
+    const passed = expiredTimes(times, Date.now());
+    if (passed.length) throw new Error(`Bu zaman geçti: ${passed.map(formatTime).join(', ')}. Kaldırıp tekrar dene.`);
     const made = await api<{ token: string }>('/api/link-plans', { prompt: form.prompt, activities: chosen, times });
     setCopied(false); draft.update({ ...empty, link: `${window.location.origin}/p/${made.token}` });
   });
@@ -89,7 +92,7 @@ export function PlanCreator({ openPlans }: { openPlans: () => void }) {
     {chosen.length > 0 && <div className="space-y-3">
       <h3 className="font-bold">{chosen.length} öneri seçildi. Ne zaman?</h3>
       <div className="flex gap-2 items-end"><label className="flex-1 min-w-0 text-sm">Aday zaman<input className={field} type="datetime-local" value={form.time} onChange={e => set({ time: e.target.value })} /></label><button type="button" className="text-accent py-3" onClick={addTime}>Zaman ekle</button></div>
-      {times.map(at => <p key={at} className="flex justify-between gap-3">{formatTime(at)}<button type="button" className="text-accent" onClick={() => set({ times: JSON.stringify(times.filter(t => t !== at)) })}>Kaldır</button></p>)}
+      {times.map(at => <p key={at} className="flex justify-between gap-3"><span className={at <= Date.now() ? 'text-red-300' : ''}>{formatTime(at)}{at <= Date.now() ? ' (geçti)' : ''}</span><button type="button" className="text-accent" onClick={() => set({ times: JSON.stringify(times.filter(t => t !== at)) })}>Kaldır</button></p>)}
       <button type="button" className="glow-button w-full disabled:opacity-50" disabled={busy || !times.length || !form.prompt.trim()} onClick={create}>Link oluştur</button>
     </div>}
   </section>;

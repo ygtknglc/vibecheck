@@ -42,6 +42,8 @@ export function calendarFile(idea: Idea, at: number): string {
     `SUMMARY:${text(idea.title)}`, `DESCRIPTION:${text(idea.why)}`, `LOCATION:${text(idea.area)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
 
+export const expiredTimes = (times: number[], now: number) => times.filter(at => at <= now);
+
 export const mapsUrl = (idea: Idea) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(idea.mapsQuery)}`;
 export const shareText = (url: string) => `Bir plan önerim var, uyanları seç: ${url}`;
 export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
