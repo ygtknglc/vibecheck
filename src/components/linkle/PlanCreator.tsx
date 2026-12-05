@@ -104,7 +104,7 @@ export function PlanCreator({ seed, onRestart, openPlans, onCall }: { seed?: Pla
           {idea.places && <p className="text-sm opacity-70">{idea.places.join(', ')} · <a className="underline" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(idea.mapsQuery)}`} target="_blank" rel="noreferrer">OpenStreetMap verisi</a></p>}
           <button type="button" aria-pressed={picked} className="text-accent py-1" onClick={() => toggle(idea)}>{picked ? 'Seçildi ✓' : 'Seç'}</button>
           <button type="button" className="text-accent py-1 ml-5" onClick={() => onCall(idea.title)}>Çağrı aç</button>
-          {idea.ideaId && <button type="button" className="py-1 ml-5 text-sm opacity-50" disabled={busy} onClick={() => void hide(idea)}>Bunu gösterme</button>}
+          {idea.ideaId && <button type="button" className="block py-1 text-sm opacity-50" disabled={busy} onClick={() => void hide(idea)}>Bunu gösterme</button>}
         </article>;
       })}
     </>}
