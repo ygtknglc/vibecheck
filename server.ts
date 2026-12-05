@@ -162,9 +162,11 @@ async function startServer() {
   app.use("/api/ai", (req, res, next) => {
     const now = Date.now();
     for (const [key, value] of aiRequests) if (value.reset <= now) aiRequests.delete(key);
-    const key = req.ip || "unknown";
+    // Idea suggestions are computed locally and are tapped often; paid AI routes stay tight.
+    const ideas = req.path === "/plan-ideas";
+    const key = `${req.ip || "unknown"}${ideas ? ":ideas" : ""}`;
     const entry = aiRequests.get(key) || { count: 0, reset: now + 60_000 };
-    if (entry.count >= 10) {
+    if (entry.count >= (ideas ? 30 : 10)) {
       res.setHeader("Retry-After", Math.ceil((entry.reset - now) / 1000));
       res.status(429).json({ error: "Çok fazla istek gönderildi. Bir dakika sonra tekrar deneyin." });
       return;

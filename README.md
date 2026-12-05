@@ -8,8 +8,13 @@ React 19, Express 4, SQLite ve TypeScript kullanır. Node.js 24 ve npm önerilir
 Ana ekrandaki “Yapacak bir şey bulamadım” butonu kimlerle ve nasıl bir ortamda olduğunu sorar,
 dört öneri getirir. 1–4 öneri ve aday zaman seçip linki paylaşırsın; arkadaşların `/p/<token>`
 sayfasında hesap açmadan oy verir, planı “Planlarım” ekranında sen kesinleştirirsin.
-Yapay zekâ için `.env.local` içinde `GEMINI_API_KEY` gerekir (`GEMINI_MODEL` isteğe bağlı).
-Anahtar yoksa veya çağrı başarısızsa hazır katalog gösterilir. Link, uygulama internette
+Öneriler API anahtarı istemez. Yerel öneri modelini bir kez indirin (yaklaşık 135 MB, `models/` içine):
+
+    npm run model:download
+
+Model yoksa öneriler onsuz hesaplanır. Eski yapay zekâ akışı için `GEMINI_API_KEY` isteğe bağlıdır.
+Gerçek yer adları OpenStreetMap servislerinden gelir; yayına almadan önce kendi Overpass
+sunucunuzu veya ücretli bir sağlayıcıyı seçin. Link, uygulama internette
 yayımlanana kadar başka cihazlarda açılmaz.
 
 ## Yerel çalıştırma

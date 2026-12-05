@@ -1,4 +1,5 @@
 import { exportLinkPlans } from './linkPlans';
+import { exportSignals } from './engine/signals';
 import { migrate } from './migrations';
 import type { Express } from 'express';
 import type Database from 'better-sqlite3';
@@ -21,7 +22,7 @@ export function eraseAccount(db:Database.Database,id:number,now=Date.now()) {
       for(const table of ['vibe_ads','feed_items','buddies','friend_requests','saved_items'])db.prepare(`DELETE FROM ${table} WHERE owner_id=?`).run(id);
       db.prepare('DELETE FROM error_events WHERE user_id=?').run(id);
       // Restore replay may run against a database that predates these tables.
-      for(const [table,column] of [['link_plans','owner_id'],['link_plan_ai_usage','user_id']])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))db.prepare(`DELETE FROM ${table} WHERE ${column}=?`).run(id);
+      for(const [table,column] of [['link_plans','owner_id'],['link_plan_ai_usage','user_id'],['idea_signals','owner_id'],['idea_hidden','user_id'],['idea_settings','user_id']])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))db.prepare(`DELETE FROM ${table} WHERE ${column}=?`).run(id);
       db.prepare('DELETE FROM friendships WHERE user_low=? OR user_high=?').run(id,id);
       db.prepare('DELETE FROM user_blocks WHERE user_id=? OR blocked_id=?').run(id,id);
       db.prepare('DELETE FROM message_threads WHERE user_low=? OR user_high=?').run(id,id);
@@ -108,7 +109,7 @@ export function installAccountPrivacy(app:Express,db:Database.Database) {
       events:rows('community_events','organizer_id = ?'),eventAttendance:rows('event_attendance'),callParticipation:rows('call_participants'),
       outings:rows('personal_outings'),dismissedIdeas:rows('dismissed_ideas'),savedItems:rows('saved_items','owner_id = ?'),
       notifications:rows('notifications'),
-      linkPlans:exportLinkPlans(db,id),
+      linkPlans:exportLinkPlans(db,id),ideaLearning:exportSignals(db,id),
       photos:(rows('media_files') as any[]).filter(f=>!f.deleted_at).map(f=>({id:f.id,mime:f.mime,bytes:f.size,url:`/api/media/${f.id}`})),
       notes:['Fotoğraf dosyaları bu JSON içine gömülmez; photos alanındaki bağlantılardan oturum açıkken ayrı indirilebilir. Hesabı silmeden önce dosyaları indirin.','Parola özetleri, oturum kimlikleri ve doğrulama tokenleri dışa aktarılmaz.']};
     res.setHeader('Content-Disposition','attachment; filename="vibecheck-verilerim.json"');res.json(data);

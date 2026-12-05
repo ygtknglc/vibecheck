@@ -1,4 +1,4 @@
-export type Idea = { title: string; why: string; duration: string; budget: '$' | '$$' | '$$$'; area: string; mapsQuery: string };
+export type Idea = { title: string; why: string; duration: string; budget: '$' | '$$' | '$$$'; area: string; mapsQuery: string; ideaId?: string; reason?: string; places?: string[] };
 export type PlanStatus = 'open' | 'final' | 'closed';
 export type Activity = { id: number; idea: Idea };
 export type TimeOption = { id: number; at: number };
@@ -7,8 +7,8 @@ export type Final = { activityId: number; timeId: number };
 export type OwnerPlan = { id: string; token: string; prompt: string; status: PlanStatus; revision: number; expiresAt: number; activities: Activity[]; times: TimeOption[]; voters: Voter[]; final?: Final };
 export type PublicPlanView = { ownerName: string; status: 'open' | 'final'; activities: Activity[]; times: TimeOption[]; voters?: Voter[]; mine?: Voter; final?: Final };
 
-export type IdeaRequest = { prompt: string; area: string; people?: number; budget?: Idea['budget']; day?: string; note?: string; environment?: 'Indoor' | 'Outdoor'; lovers?: boolean };
-export type IdeaResult = { source: 'ai' | 'catalog'; ideas: Idea[] };
+export type IdeaResult = { source: 'engine'; ideas: Idea[]; note?: string };
+export type Team = 'solo' | 'duo' | 'lovers' | 'group';
 
 const limits = { title: 80, why: 300, duration: 40, area: 80, mapsQuery: 120 } as const;
 export function isIdea(value: unknown): value is Idea {
@@ -20,7 +20,8 @@ export function isIdea(value: unknown): value is Idea {
   }) && ['$', '$$', '$$$'].includes(idea.budget as string);
 }
 /** Keeps only the known fields, so extra input never reaches storage. */
-export const cleanIdea = ({ title, why, duration, budget, area, mapsQuery }: Idea): Idea => ({ title, why, duration, budget, area, mapsQuery });
+export const cleanIdea = ({ title, why, duration, budget, area, mapsQuery, ideaId }: Idea): Idea =>
+  ({ title, why, duration, budget, area, mapsQuery, ...(typeof ideaId === 'string' && /^[a-z0-9-]{1,60}$/.test(ideaId) && { ideaId }) });
 
 const memoryKeys = new Map<string, string>();
 const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
@@ -49,7 +50,7 @@ export const shareText = (url: string) => `Bir plan önerim var, uyanları seç:
 export const whatsappUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
 export const formatTime = (at: number) => new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(at);
 
-export type PlanSeed = { prompt: string; people: number; environment?: 'Indoor' | 'Outdoor'; lovers: boolean; budget?: Idea['budget'] };
+export type PlanSeed = { prompt: string; team: Team; people: number; environment?: 'Indoor' | 'Outdoor'; lovers: boolean; budget?: Idea['budget'] };
 /** Turns the taps of the bored flow into an idea request. */
 export function planSeed(size: string, env: string, budget?: Idea['budget']): PlanSeed {
   const solo = size === 'Solo';
@@ -57,5 +58,6 @@ export function planSeed(size: string, env: string, budget?: Idea['budget']): Pl
   const environment = env === 'Indoor' || env === 'Outdoor' ? env : undefined;
   const verb = solo ? 'arıyorum' : 'arıyoruz';
   const what = environment ? `${environment === 'Indoor' ? 'kapalı bir yerde' : 'açık havada'} yapacak bir şey ${verb}.` : `yapacak bir şey ${verb}; ortam fark etmez, şaşırt beni.`;
-  return { prompt: `${who} ${what}`, people: solo ? 1 : size === 'Group' ? 4 : 2, environment, lovers: size === 'Lovers', ...(budget && { budget }) };
+  const team: Team = solo ? 'solo' : size === 'Lovers' ? 'lovers' : size === 'Duo' ? 'duo' : 'group';
+  return { prompt: `${who} ${what}`, team, people: solo ? 1 : size === 'Group' ? 4 : 2, environment, lovers: size === 'Lovers', ...(budget && { budget }) };
 }

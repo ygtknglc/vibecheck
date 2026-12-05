@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import { placeKeys, placesNear } from '../server/engine/places';
+import { communitySignals, exportSignals, hideIdea, hiddenIdeas, initSignals, recordSignal, setSharing, totalSignals, ownSignals } from '../server/engine/signals';
+
+const geo = { features: [{ geometry: { coordinates: [29.03, 40.99] } }] };
+const alley = (name?: string) => ({ type: 'node', tags: { leisure: 'bowling_alley', ...(name && { name }) } });
+const overpass = { elements: [alley('Salon A'), alley(), alley('Salon B'), { type: 'way', tags: { leisure: 'pitch', sport: 'tennis' } }] };
+const fake = (calls: string[]) => (async (url: any) => { calls.push(String(url)); return new Response(JSON.stringify(String(url).includes('photon') ? geo : overpass)); }) as typeof fetch;
+
+test('places are counted per kind and cached for a week', async () => {
+  const db = new Database(':memory:'); const calls: string[] = []; const now = Date.UTC(2026, 11, 6);
+  const found = await placesNear(db, 'Kadıköy', { fetch: fake(calls), now, gap: 0 });
+  assert.deepEqual(found!.get('bowling'), { count: 3, names: ['Salon A', 'Salon B'] });
+  assert.equal(found!.get('museum')!.count, 0);
+  assert.equal(calls.length, 2);
+  await placesNear(db, 'kadıköy ', { fetch: fake(calls), now: now + 6 * 86400000, gap: 0 });
+  assert.equal(calls.length, 2);
+  await placesNear(db, 'Kadıköy', { fetch: fake(calls), now: now + 8 * 86400000, gap: 0 });
+  assert.equal(calls.length, 4);
+});
+test('a district is looked up inside the preferred city, among places only', async () => {
+  const db = new Database(':memory:'); const calls: string[] = [];
+  await placesNear(db, 'Moda', { city: 'İstanbul', fetch: fake(calls), gap: 0 });
+  assert.match(decodeURIComponent(calls[0]), /q=moda, İstanbul/i);
+  assert.match(calls[0], /osm_tag=place/);
+  assert.equal((await placesNear(db, 'Moda', { city: 'İstanbul', fetch: fake(calls), gap: 0 }))!.get('pitch')!.count, 0);
+  assert.equal(calls.length, 2);
+});
+test('a failed lookup is not retried straight away', async () => {
+  const db = new Database(':memory:'); let calls = 0; const now = Date.UTC(2026, 11, 6);
+  const down = (async () => { calls++; throw new Error('busy'); }) as any;
+  await placesNear(db, 'Yer', { fetch: down, now, gap: 0 });
+  await placesNear(db, 'Yer', { fetch: down, now: now + 60000, gap: 0 });
+  assert.equal(calls, 1);
+  await placesNear(db, 'Yer', { fetch: down, now: now + 6 * 60000, gap: 0 });
+  assert.equal(calls, 2);
+});
+test('a broken or slow map service means no places, not an error', async () => {
+  const db = new Database(':memory:');
+  for (const broken of [async () => { throw new Error('down'); }, async () => new Response('busy', { status: 429 }), async () => new Response('{}'), async () => new Response(JSON.stringify({ ...geo, elements: [], remark: 'runtime error' }))])
+    assert.equal(await placesNear(db, 'Yer', { fetch: broken as any, gap: 0 }), undefined);
+  assert.equal(await placesNear(db, 'Yavaş', { fetch: (() => new Promise(() => {})) as any, gap: 0, patience: 20 }), undefined);
+});
+test('signals count once a day, stay anonymous in totals and respect the sharing switch', () => {
+  const db = new Database(':memory:'); initSignals(db); const now = Date.UTC(2026, 11, 6);
+  const add = (owner: number, actor = `u:${owner}`, at = now) => recordSignal(db, { activity: 'bowling', area: 'Kadıköy', kind: 'chosen', actor, owner }, at);
+  add(1); add(1); add(1);
+  assert.deepEqual(communitySignals(db, 'KADIKÖY', 99).get('bowling'), { score: 1, accounts: 1 });
+  add(2); add(3); add(3, 'v:5');
+  assert.equal(communitySignals(db, 'kadıköy', 99).get('bowling')!.accounts, 3);
+  assert.equal(communitySignals(db, 'Beşiktaş', 99).size, 0);
+  assert.equal(ownSignals(db, 1).get('bowling'), 1);
+  assert.equal(totalSignals(db), 4);
+  setSharing(db, 1, false); add(1, 'u:1', now + 86400000);
+  assert.equal(communitySignals(db, 'Kadıköy', 99).get('bowling')!.accounts, 2);
+  assert.equal(ownSignals(db, 1).size, 0);
+  assert.equal(totalSignals(db), 3);
+  recordSignal(db, { activity: 'uydurma', area: 'Kadıköy', kind: 'chosen', actor: 'u:2', owner: 2 }, now);
+  assert.equal(totalSignals(db), 3);
+  hideIdea(db, 2, 'bowling'); hideIdea(db, 2, 'uydurma');
+  assert.deepEqual([...hiddenIdeas(db, 2)], ['bowling']);
+  assert.equal(hiddenIdeas(db, 3).size, 0);
+  assert.equal(exportSignals(db, 2).signals.length, 1);
+});

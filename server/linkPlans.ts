@@ -2,11 +2,13 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Express, Response } from 'express';
 import type Database from 'better-sqlite3';
 import { mutation } from './mutations';
+import { initSignals, recordSignal, type Signal } from './engine/signals';
 import { cleanIdea, isIdea, type OwnerPlan, type PlanStatus, type PublicPlanView } from '../src/lib/linkPlan';
 
 const DAY = 86400000;
 
 export function initLinkPlans(db: Database.Database) {
+  initSignals(db);
   db.exec(`CREATE TABLE IF NOT EXISTS link_plans (
     id TEXT PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users(id), token TEXT NOT NULL UNIQUE,
     prompt TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', revision INTEGER NOT NULL DEFAULT 1,
@@ -30,6 +32,13 @@ export function initLinkPlans(db: Database.Database) {
 export function expiresAt(createdAt: number, status: PlanStatus, finalTime?: number) {
   const base = createdAt + 30 * DAY;
   return status === 'final' && finalTime !== undefined ? Math.max(base, finalTime + DAY) : base;
+}
+
+/** Remembers that people picked a catalog activity, so later suggestions can learn from it. */
+function learn(db: Database.Database, optionId: number | bigint, kind: Signal['kind'], actor: string, owner: number) {
+  const row = db.prepare("SELECT content FROM link_plan_options WHERE id = ? AND kind = 'activity'").get(optionId) as { content: string } | undefined;
+  const idea = row && JSON.parse(row.content);
+  if (idea?.ideaId) recordSignal(db, { activity: idea.ideaId, area: idea.area, kind, actor, owner });
 }
 
 export const voterLimitReached = (count: number) => count >= 30;
@@ -84,7 +93,7 @@ export function installLinkPlans(app: Express, db: Database.Database) {
     db.transaction(() => {
       db.prepare('INSERT INTO link_plans(id, owner_id, token, prompt, created_at) VALUES (?, ?, ?, ?, ?)').run(id, res.locals.user.id, token, prompt.trim(), now);
       const add = db.prepare('INSERT INTO link_plan_options(plan_id, kind, content) VALUES (?, ?, ?)');
-      for (const idea of activities) add.run(id, 'activity', JSON.stringify(cleanIdea(idea)));
+      for (const idea of activities) learn(db, add.run(id, 'activity', JSON.stringify(cleanIdea(idea))).lastInsertRowid, 'chosen', `u:${res.locals.user.id}`, res.locals.user.id);
       for (const at of new Set<number>(times)) add.run(id, 'time', String(at));
     })();
     res.json({ id, token });
@@ -115,6 +124,7 @@ export function installLinkPlans(app: Express, db: Database.Database) {
         res.status(400).json({ error: 'Bir aktivite ve bir zaman seç. Süresi dolan plan kesinleştirilemez.' }); return;
       }
       db.prepare("UPDATE link_plans SET status = 'final', final_activity = ?, final_time = ?, revision = revision + 1 WHERE id = ?").run(activityId, timeId, row.id);
+      learn(db, activityId, 'final', `u:${row.owner_id}`, row.owner_id);
     } else {
       db.prepare('UPDATE link_plans SET status = ?, final_activity = NULL, final_time = NULL, revision = revision + 1 WHERE id = ?').run(action === 'close' ? 'closed' : 'open', row.id);
     }
@@ -182,7 +192,7 @@ export function installPublicLinkPlans(app: Express, db: Database.Database) {
       } else db.prepare('UPDATE link_plan_voters SET name = ?, updated_at = ? WHERE id = ?').run(name.trim(), Date.now(), voter.id);
       db.prepare('DELETE FROM link_plan_votes WHERE voter_id = ?').run(voter.id);
       const add = db.prepare('INSERT INTO link_plan_votes(voter_id, option_id) VALUES (?, ?)');
-      for (const id of new Set<number>(optionIds)) add.run(voter.id, id);
+      for (const id of new Set<number>(optionIds)) { add.run(voter.id, id); learn(db, id, 'vote', `v:${voter.id}`, row.owner_id); }
       db.prepare('UPDATE link_plans SET revision = revision + 1 WHERE id = ?').run(row.id);
       res.json(view(row, key));
     }).immediate();

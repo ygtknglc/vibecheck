@@ -21,7 +21,14 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByTestId('idea-card')).toHaveCount(4);
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await expect(page.getByText('Yapay zekâ', { exact: false })).toHaveCount(0);
+  const unwanted = (await page.getByTestId('idea-card').last().getByRole('heading').textContent())!;
+  await page.getByTestId('idea-card').last().getByRole('button', { name: 'Bunu gösterme', exact: true }).click();
+  await expect(page.getByRole('heading', { name: unwanted, exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Başka öneriler', exact: true }).click();
+  await expect(page.getByTestId('idea-card')).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: unwanted, exact: true })).toHaveCount(0);
   const first = page.getByTestId('idea-card').first();
+  await expect(first.getByTestId('idea-reason')).not.toBeEmpty();
   const title = (await first.getByRole('heading').textContent())!;
   await first.getByRole('button', { name: 'Seç', exact: true }).click();
   const tomorrow = new Date(Date.now() + 86400000);
@@ -52,6 +59,13 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(friend.getByRole('heading', { name: title })).toBeVisible();
   await expect(friend.getByRole('button', { name: 'Takvime ekle' })).toBeVisible();
   await context.close();
+
+  await page.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  const learning = page.getByLabel('Seçimlerim önerileri geliştirsin', { exact: true });
+  await expect(learning).toBeChecked();
+  await learning.click();
+  await expect(learning).not.toBeChecked();
+  await page.getByRole('button', { name: 'Ayarları kapat', exact: true }).click();
 
   await nav.getByRole('button', { name: 'Akış', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Çağrı Aç', exact: true })).toBeVisible();

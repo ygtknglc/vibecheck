@@ -29,3 +29,6 @@ dist/
 node_modules/
 .DS_Store
 .aistudio/
+
+# downloaded AI model
+models/

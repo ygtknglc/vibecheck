@@ -13,6 +13,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "backup": "node --import tsx scripts/backup.ts",
     "backup:verify": "node --import tsx scripts/verify-backup.ts",
+    "model:download": "tsx scripts/download-model.ts",
     "test:e2e": "npm run build && { playwright test --grep-invert @linkle; old=$?; playwright test --grep @linkle && exit $old; }",
     "production:check": "node --import tsx scripts/check-production.ts",
     "privacy:ledger": "node --import tsx scripts/export-deletions.ts",
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
+    "@huggingface/transformers": "^4.3.2",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "better-sqlite3": "^12.4.1",

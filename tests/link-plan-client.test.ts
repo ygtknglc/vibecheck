@@ -29,8 +29,8 @@ test('passed candidate times are found before sending', () => {
   assert.deepEqual(expiredTimes([1500], 1000), []);
 });
 test('the bored flow choices become an idea request', () => {
-  assert.deepEqual(planSeed('Lovers', 'Indoor'), { prompt: 'Sevgilimle ikimiz için kapalı bir yerde yapacak bir şey arıyoruz.', people: 2, environment: 'Indoor', lovers: true });
-  assert.deepEqual(planSeed('Solo', 'Any'), { prompt: 'Tek başıma yapacak bir şey arıyorum; ortam fark etmez, şaşırt beni.', people: 1, environment: undefined, lovers: false });
+  assert.deepEqual(planSeed('Lovers', 'Indoor'), { prompt: 'Sevgilimle ikimiz için kapalı bir yerde yapacak bir şey arıyoruz.', team: 'lovers', people: 2, environment: 'Indoor', lovers: true });
+  assert.deepEqual(planSeed('Solo', 'Any'), { prompt: 'Tek başıma yapacak bir şey arıyorum; ortam fark etmez, şaşırt beni.', team: 'solo', people: 1, environment: undefined, lovers: false });
   assert.equal(planSeed('Group', 'Outdoor').people, 4);
   assert.equal(planSeed('Duo', 'Outdoor').people, 2);
 });

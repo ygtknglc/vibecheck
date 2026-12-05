@@ -2,53 +2,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import { testServer } from './helpers/server';
-import { buildInstruction, catalogIdeas, suggestIdeas, takeDailyQuota } from '../server/planIdeas';
-import { activityIdeas, ideaDetails } from '../server/activityIdeas';
-import { isIdea } from '../src/lib/linkPlan';
+import { catalog } from '../server/engine/catalog';
 
-const request = { prompt: 'sakin bir şey', area: 'Kadıköy', people: 4 };
-const good = { title: 'Piknik', why: 'Sakin', duration: '2 saat', budget: '$', area: 'Moda', mapsQuery: 'Moda sahil' };
+const password = 'link plan password';
 
-test('valid AI ideas are used', async () => {
-  const r = await suggestIdeas(request, async () => ({ ideas: [good, good, good, good] }));
-  assert.equal(r.source, 'ai'); assert.equal(r.ideas.length, 4);
-});
-test('broken AI output falls back to the catalog', async () => {
-  for (const generate of [undefined, async () => { throw new Error('down'); }, async () => 'x', async () => null, async () => ({ ideas: [good, {}] })]) {
-    const r = await suggestIdeas(request, generate as any);
-    assert.equal(r.source, 'catalog'); assert.equal(r.ideas.length, 4); assert.ok(r.ideas.every(isIdea));
-  }
-});
-test('catalog still returns four for a big group with a budget', async () => {
-  const r = await suggestIdeas({ ...request, people: 30, budget: '$$$' });
-  assert.equal(r.ideas.length, 4);
-});
-test('catalog respects the chosen environment and the couple option', () => {
-  for (let run = 0; run < 20; run++) {
-    for (const idea of catalogIdeas({ ...request, people: 1, environment: 'Outdoor' })) assert.ok(activityIdeas.some(i => i.title === idea.title && i.environment !== 'Indoor'), idea.title);
-    for (const idea of catalogIdeas({ ...request, people: 2, lovers: true })) assert.ok(activityIdeas.some(i => i.title === idea.title && ideaDetails[i.id].lovers), idea.title);
-  }
-});
-test('instruction forbids invented venues and carries the request', () => {
-  const text = buildInstruction(request);
-  assert.match(text, /işletme adı/i); assert.match(text, /adres/i); assert.match(text, /puan/i);
-  assert.ok(text.includes('sakin bir şey') && text.includes('Kadıköy') && text.includes('4'));
-});
-test('thirty AI requests per account per day', () => {
-  const db = new Database(':memory:'); const now = Date.UTC(2026, 11, 5, 12);
-  for (let i = 0; i < 30; i++) assert.equal(takeDailyQuota(db, 1, now), true);
-  assert.equal(takeDailyQuota(db, 1, now), false);
-  assert.equal(takeDailyQuota(db, 2, now), true);
-  assert.equal(takeDailyQuota(db, 1, now + 86400000), true);
-});
-test('idea route works without a key and requires login', { timeout: 30000 }, async () => {
-  process.env.GEMINI_API_KEY = '';
+test('engine route suggests, hides, learns from plans and cleans up with the account', { timeout: 60000 }, async () => {
   const s = await testServer();
   try {
-    const cookie = (await s.request('/api/auth/register', { name: 'Fikir', email: 'idea@example.test', password: 'link plan password' })).cookie;
-    const ok = await s.request('/api/ai/plan-ideas', { prompt: 'x', area: 'İzmir' }, cookie);
-    assert.equal(ok.status, 200); assert.equal(ok.body.source, 'catalog');
-    assert.equal((await s.request('/api/ai/plan-ideas', { prompt: '', area: 'İzmir' }, cookie)).status, 400);
-    assert.equal((await s.request('/api/ai/plan-ideas', { prompt: 'x', area: 'İzmir' })).status, 401);
+    const cookie = (await s.request('/api/auth/register', { name: 'Fikir', email: 'idea@example.test', password })).cookie;
+    const ask = (body: object, as = cookie) => s.request('/api/ai/plan-ideas', body, as);
+    const ok = await ask({ team: 'group', area: 'İzmir', people: 4, environment: 'Indoor', budget: '$$' });
+    assert.equal(ok.status, 200); assert.equal(ok.body.source, 'engine'); assert.equal(ok.body.ideas.length, 4);
+    assert.equal((await ask({ team: 'kimse', area: 'İzmir' })).status, 400);
+    assert.equal((await ask({ team: 'solo', area: '' })).status, 400);
+    assert.equal((await ask({ team: 'solo', area: 'İzmir' }, '')).status, 401);
+
+    const [chosen, unwanted] = ok.body.ideas;
+    assert.equal((await s.request('/api/ideas/hide', { ideaId: unwanted.ideaId }, cookie)).status, 200);
+    for (let i = 0; i < 8; i++) assert.ok((await ask({ team: 'group', area: 'İzmir', people: 4 })).body.ideas.every((x: any) => x.ideaId !== unwanted.ideaId));
+
+    const made = await s.request('/api/link-plans', { prompt: 'Plan', activities: [chosen], times: [Date.now() + 86400000] }, cookie);
+    assert.equal(made.status, 200);
+    const plan = (await s.request(`/api/link-plans/${made.body.id}`, undefined, cookie)).body;
+    assert.equal(plan.activities[0].idea.ideaId, chosen.ideaId);
+    assert.equal(plan.activities[0].idea.reason, undefined);
+    const vote = await fetch(`${s.base}/api/public/plans/${made.body.token}/response`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Voter-Key': 'a'.repeat(32) }, body: JSON.stringify({ name: 'Ece', optionIds: [plan.activities[0].id, plan.times[0].id] }) });
+    assert.equal(vote.status, 200);
+    const revision = (await s.request(`/api/link-plans/${made.body.id}`, undefined, cookie)).body.revision;
+    assert.equal((await s.request(`/api/link-plans/${made.body.id}/finalize`, { revision, activityId: plan.activities[0].id, timeId: plan.times[0].id }, cookie)).status, 200);
+
+    const rows = () => { const db = new Database(s.env.DB_PATH, { readonly: true }); const r = db.prepare('SELECT kind, weight, activity FROM idea_signals ORDER BY weight').all(); db.close(); return r; };
+    assert.deepEqual(rows(), [['chosen', 1], ['vote', 2], ['final', 4]].map(([kind, weight]) => ({ kind, weight, activity: chosen.ideaId })));
+
+    assert.deepEqual((await s.request('/api/ideas/preferences', undefined, cookie)).body, { share: true });
+    assert.deepEqual((await s.request('/api/ideas/preferences', { share: false }, cookie)).body, { share: false });
+    assert.equal((await s.request('/api/ideas/preferences', { share: 'x' }, cookie)).status, 400);
+
+    const exported = (await s.request('/api/account/export', { password }, cookie)).body;
+    assert.equal(exported.ideaLearning.signals.length, 3);
+    assert.equal(exported.ideaLearning.share, false);
+    assert.equal((await s.request('/api/account/delete', { password, confirmation: 'HESABIMI SİL' }, cookie)).status, 200);
+    assert.deepEqual(rows(), []);
   } finally { await s.close(); }
 });
+test('catalog ids are what plans may carry', () => assert.ok(catalog.length > 0));
