@@ -1,3 +1,4 @@
+import { installLinkPlans } from './server/linkPlans';
 import {installOperations} from './server/operations';
 import {installRealtime} from './server/realtime';
 import {startReminderWorker} from './server/notifications';
@@ -135,6 +136,7 @@ async function startServer() {
     catch {res.status(503).json({status:'unavailable'});}
   });
   installAccounts(app, db);
+  installLinkPlans(app, db);
   const stopMailWorker = startMailWorker(db);
   db.pragma('foreign_keys = ON');
   installMapSearch(app);
