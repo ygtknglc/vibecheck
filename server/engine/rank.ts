@@ -1,5 +1,6 @@
 import { catalog, type Activity, type DayPart, type Season, type Team } from './catalog';
 import { placeKinds, type Places } from './places';
+import { photoFor } from './photos';
 import type { Idea } from '../../src/lib/linkPlan';
 
 export type EngineRequest = { team: Team; area: string; city?: string; environment?: 'Indoor' | 'Outdoor'; budget?: Idea['budget']; people?: number; seen?: string[] };
@@ -78,7 +79,7 @@ export function recommend(request: EngineRequest, context: Context): { ideas: Id
   return { note, ideas: picked.map(a => {
     const place = found(a);
     return {
-      ideaId: a.id, title: a.title, why: a.description, duration: duration(a.minutes), budget: '$'.repeat(a.budget) as Idea['budget'],
+      ideaId: a.id, photo: photoFor(a), title: a.title, why: a.description, duration: duration(a.minutes), budget: '$'.repeat(a.budget) as Idea['budget'],
       area: request.area, mapsQuery: `${a.place ? placeKinds[a.place].label : a.title} ${request.area}`.slice(0, 120),
       reason: reason(a), ...(place?.names.length && { places: place.names }),
     };

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { photoFor } from '../server/engine/photos';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog } from '../server/engine/catalog';
@@ -87,4 +89,9 @@ test('recently shown ideas step back', () => {
   const first = run({}, {}, 7).ideas.map(i => i.ideaId!);
   const again = run({ seen: first }, {}, 7).ideas.map(i => i.ideaId!);
   assert.ok(again.filter(id => first.includes(id)).length <= 1, again.join());
+});
+test('every activity has a photo shipped with the app', () => {
+  for (const a of catalog) assert.ok(existsSync(`public${photoFor(a)}`), `${a.id} ${photoFor(a)}`);
+  assert.ok(run().ideas.every(i => i.photo === photoFor(entry(i.ideaId!))));
+  assert.equal(photoFor(entry('bowling')), '/ideas/spor-1.jpg');
 });

@@ -1,4 +1,4 @@
-export type Idea = { title: string; why: string; duration: string; budget: '$' | '$$' | '$$$'; area: string; mapsQuery: string; ideaId?: string; reason?: string; places?: string[] };
+export type Idea = { title: string; why: string; duration: string; budget: '$' | '$$' | '$$$'; area: string; mapsQuery: string; ideaId?: string; reason?: string; places?: string[]; photo?: string };
 export type PlanStatus = 'open' | 'final' | 'closed';
 export type Activity = { id: number; idea: Idea };
 export type TimeOption = { id: number; at: number };

@@ -18,21 +18,33 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(page.getByRole('heading', { name: 'Bütçen nasıl?' })).toBeVisible();
   await page.getByRole('button', { name: /^Fark etmez/ }).click();
   await expect(nav).toBeVisible();
-  await expect(page.getByTestId('idea-card')).toHaveCount(4);
+  // One photo card at a time; the user answers by tapping.
+  const card = page.getByTestId('idea-card');
+  await expect(card).toHaveCount(1);
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await expect(page.getByText('Yapay zekâ', { exact: false })).toHaveCount(0);
-  const unwanted = (await page.getByTestId('idea-card').last().getByRole('heading').textContent())!;
-  await page.getByTestId('idea-card').last().getByRole('button', { name: 'Bunu gösterme', exact: true }).click();
-  await expect(page.getByRole('heading', { name: unwanted, exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Başka öneriler', exact: true }).click();
-  await expect(page.getByTestId('idea-card')).toHaveCount(4);
-  await expect(page.getByRole('heading', { name: unwanted, exact: true })).toHaveCount(0);
-  const first = page.getByTestId('idea-card').first();
-  await expect(first.getByTestId('idea-reason')).not.toBeEmpty();
+  await expect.poll(() => card.getByRole('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // Like and skip are reachable on a short phone without scrolling past the bottom bar.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 361, height: 721 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(async () => { const like = (await page.getByRole('button', { name: 'Beğen', exact: true }).boundingBox())!, bar = (await nav.boundingBox())!; return like.y + like.height - bar.y; }).toBeLessThanOrEqual(0);
+  await page.setViewportSize(size);
   // Sharing with groups happens from the group or the feed, never from a suggestion card.
   await expect(page.getByRole('button', { name: 'Çağrı aç', exact: true })).toHaveCount(0);
-  const title = (await first.getByRole('heading').textContent())!;
-  await first.getByRole('button', { name: 'Seç', exact: true }).click();
+  const heading = card.getByRole('heading');
+  const unwanted = (await heading.textContent())!;
+  await page.getByRole('button', { name: 'Bunu gösterme', exact: true }).click();
+  await expect(heading).not.toHaveText(unwanted);
+  const skipped = (await heading.textContent())!;
+  await page.getByRole('button', { name: 'Geç', exact: true }).click();
+  await expect(heading).not.toHaveText(skipped);
+  await expect(card.getByTestId('idea-reason')).not.toBeEmpty();
+  const title = (await heading.textContent())!;
+  await page.getByRole('button', { name: 'Beğen', exact: true }).click();
+  await expect(page.getByLabel('Aday zaman', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Beğendiklerimle devam (1)', exact: true }).click();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   const tomorrow = new Date(Date.now() + 86400000);
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(tomorrow);
   await page.getByLabel('Aday zaman', { exact: true }).fill(`${day}T19:00`);
