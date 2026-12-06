@@ -64,7 +64,7 @@ export function installAccounts(app: Express, db: Database.Database) {
     for (const [key, value] of attempts) if (value.expires <= now) attempts.delete(key);
     const key = req.ip || 'unknown';
     const attempt = attempts.get(key) || { count: 0, expires: now + 15 * 60_000 };
-    if (++attempt.count > 30) { res.status(429).json({ error: 'Çok fazla deneme. 15 dakika sonra tekrar deneyin.' }); return; }
+    if (++attempt.count > (Number(process.env.AUTH_ATTEMPTS_PER_15_MIN) || 30)) { res.status(429).json({ error: 'Çok fazla deneme. 15 dakika sonra tekrar deneyin.' }); return; }
     attempts.set(key, attempt);
     const { email, password, name } = req.body || {};
     if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || typeof password !== 'string' || password.length < 10 || password.length > 128 || (action === 'register' && (typeof name !== 'string' || !name.trim() || name.length > 60))) {
