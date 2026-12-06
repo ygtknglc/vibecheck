@@ -22,6 +22,7 @@ export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSe
   const decided = chosen.find(c => (c.ideaId || c.title) === form.decided);
   // Async work finishes after later renders, so changes merge into the newest values, not a captured copy.
   const latest = useRef(form);
+  const exhausted = useRef(false);
   latest.current = form;
   const replace = (next: typeof empty) => { latest.current = next; draft.update(next); };
   const set = (change: Partial<typeof empty>) => replace({ ...latest.current, ...change });
@@ -32,7 +33,7 @@ export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSe
     try { await work(); } catch (e) { setError(e instanceof Error ? e.message : 'İşlem tamamlanamadı.'); }
     finally { setBusy(false); }
   };
-  const suggest = (form = latest.current) => run(async () => {
+  const suggest = (form = latest.current, more = false) => run(async () => {
     // Recently shown ideas are sent along so the next four are different ones.
     const seen = [...list<Idea>(form.ideas).flatMap(i => i.ideaId || []), ...list<string>(form.seen)].slice(0, 24);
     const result = await requestJSON<IdeaResult>('/api/ai/plan-ideas', post({
@@ -44,6 +45,14 @@ export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSe
     const fresh = result.ideas, now = latest.current;
     const earlier = list<Idea>(now.ideas).filter(old => !fresh.some(idea => key(idea) === key(old)));
     const liked = list<Idea>(now.chosen).map(key);
+    if (more) {
+      // Endless swiping: new cards queue behind the ones already there, so the card on screen never changes underneath a tap.
+      exhausted.current = !fresh.some(idea => !list<Idea>(now.ideas).some(old => key(old) === key(idea)));
+      const queued = [...list<Idea>(now.ideas), ...fresh.filter(idea => !list<Idea>(now.ideas).some(old => key(old) === key(idea)))];
+      set({ ideas: JSON.stringify(queued.slice(0, 60)), note: result.note || '', seen: JSON.stringify(seen) });
+      return;
+    }
+    exhausted.current = false;
     set({ ideas: JSON.stringify([...fresh, ...earlier].slice(0, 40)), passed: JSON.stringify(earlier.map(key).filter(k => !liked.includes(k))), planning: '', decided: '', note: result.note || '', seen: JSON.stringify(seen) });
   });
   // A new choice in the bored flow starts a fresh draft and fetches ideas right away.
@@ -54,12 +63,19 @@ export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSe
   }, [seed?.id]);
   const passed = list<string>(form.passed);
   const current = ideas.find(i => !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i)));
-  const reviewing = !!form.planning || !current;
+  const reviewing = !!form.planning || (!current && !(busy || (!!form.prompt && ideas.length > 0 && !exhausted.current)));
+  // The deck never ends on its own: fetch more when one card or none is left; the person decides when to continue.
+  const waiting = ideas.filter(i => !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i))).length;
+  useEffect(() => {
+    if (!form.prompt || !ideas.length || busy || form.planning || form.decided || waiting > 1 || exhausted.current) return;
+    exhausted.current = true; // stays set if the request fails, so errors never loop
+    void suggest(latest.current, true);
+  }, [waiting, busy, form.planning, form.decided, ideas.length]);
   // Likes and the final decision teach the suggestions; a failure here must not interrupt choosing.
   const learn = (idea: Idea, kind: 'chosen' | 'final' | 'passed') => { if (idea.ideaId) void requestJSON('/api/ideas/choose', post({ ideaId: idea.ideaId, area: idea.area.slice(0, 80), kind })).catch(() => {}); };
   const like = (idea: Idea) => {
     const next = [...list<Idea>(latest.current.chosen), idea];
-    set({ chosen: JSON.stringify(next), planning: next.length % 4 === 0 ? '1' : '' });
+    set({ chosen: JSON.stringify(next) });
     learn(idea, 'chosen');
   };
   const pass = (idea: Idea) => { set({ passed: JSON.stringify([...list<string>(latest.current.passed), key(idea)]) }); learn(idea, 'passed'); };

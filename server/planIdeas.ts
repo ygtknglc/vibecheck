@@ -5,7 +5,9 @@ import { activityById } from './engine/catalog';
 import { loadEmbedder } from './engine/embedder';
 import { recommend, type EngineRequest } from './engine/rank';
 import { placesNear } from './engine/places';
-import { recommendVenues } from './engine/venues';
+import { recommendVenues, venuesNear } from './engine/venues';
+import { kindFor } from './engine/placeKind';
+import { placeKinds } from './engine/places';
 import { createSemantic } from './engine/semantic';
 import { bundled } from './engine/localVenues';
 import { describeWeather, weatherAt } from './engine/weather';
@@ -55,6 +57,16 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     const activity = typeof ideaId === 'string' ? activityById.get(ideaId) : undefined;
     if (!activity || typeof area !== 'string' || !area.trim() || area.length > 80 || (city !== undefined && (typeof city !== 'string' || city.length > 100))) { res.status(400).json({ error: 'Öneri bulunamadı.' }); return; }
     res.json(process.env.PLACES_DISABLED === '1' ? { places: null } : await recommendVenues(db, activity, area, { city: typeof city === 'string' ? city : undefined }));
+  }));
+
+  /** Places that fit what people typed for a plan, plus a spot to fall back on so a plan can always be sent. */
+  app.get('/api/ai/place-suggestions', asyncRoute(async (req, res) => {
+    const { q, area, city } = req.query;
+    if (typeof q !== 'string' || !q.trim() || q.length > 150 || typeof area !== 'string' || !area.trim() || area.length > 80 || (city !== undefined && (typeof city !== 'string' || city.length > 100))) { res.status(400).json({ error: 'Fikir ve bölge gerekli.' }); return; }
+    const kind = kindFor(q), where = area.trim(), local = await bundled(), cityName = typeof city === 'string' ? city : undefined;
+    const found = process.env.PLACES_DISABLED === '1' ? local.venues(kind, where, cityName, 6) : await venuesNear(db, kind, where, { city: cityName, local });
+    const centre = local.center(where, cityName) ?? { lat: 41.0082, lon: 28.9784 };
+    res.json({ kind, label: placeKinds[kind].label, places: (found ?? []).slice(0, 6), spot: { name: where, lat: centre.lat, lon: centre.lon } });
   }));
 
   /** Turns a position into the nearest area of the location picker. The position is not stored. */

@@ -4,6 +4,8 @@ import Database from 'better-sqlite3';
 import { placeKeys, placesNear } from '../server/engine/places';
 import { recommendVenues, venuesNear } from '../server/engine/venues';
 import { activityById } from '../server/engine/catalog';
+import { createLocal } from '../server/engine/localVenues';
+const none = createLocal({ areas: [], venues: [] });
 import { communitySignals, exportSignals, hideIdea, hiddenIdeas, initSignals, recordSignal, setSharing, totalSignals, ownSignals } from '../server/engine/signals';
 
 const geo = { features: [{ geometry: { coordinates: [29.03, 40.99] } }] };
@@ -70,15 +72,15 @@ test('venues for a decision are named, matched to the kind and cached', async ()
   const db = new Database(':memory:'); const calls: string[] = []; const now = Date.UTC(2026, 11, 6);
   const answer = [{ name: 'Kadıköy Sineması', type: 'cinema', lat: '40.99', lon: '29.02', address: { road: 'Bahariye', suburb: 'Moda' } }, { name: '', type: 'cinema', lat: '1', lon: '2' }, { name: 'Sinema Sokağı', category: 'highway', type: 'residential', lat: '1', lon: '2' }];
   const request = (async (url: any) => { calls.push(decodeURIComponent(String(url))); return new Response(JSON.stringify(answer)); }) as typeof fetch;
-  const found = await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: request, now, gap: 0 });
+  const found = await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', local: none, fetch: request, now, gap: 0 });
   assert.deepEqual(found, [{ name: 'Kadıköy Sineması', address: 'Bahariye, Moda', lat: 40.99, lon: 29.02 }]);
   assert.match(calls[0], /nominatim/); assert.match(calls[0], /cinema in /); assert.match(calls[0], /Kadıköy, İstanbul/i);
-  await venuesNear(db, 'cinema', 'kadıköy', { city: 'İstanbul', fetch: request, now: now + 86400000, gap: 0 });
+  await venuesNear(db, 'cinema', 'kadıköy', { city: 'İstanbul', local: none, fetch: request, now: now + 86400000, gap: 0 });
   assert.equal(calls.length, 1);
   const down = (async () => new Response('busy', { status: 429 })) as any;
   // An old answer is better than none while the service is busy.
-  assert.equal((await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', fetch: down, now: now + 30 * 86400000, gap: 0 }))!.length, 1);
-  assert.equal(await venuesNear(db, 'museum', 'Kadıköy', { fetch: down, gap: 0 }), undefined);
+  assert.equal((await venuesNear(db, 'cinema', 'Kadıköy', { city: 'İstanbul', local: none, fetch: down, now: now + 30 * 86400000, gap: 0 }))!.length, 1);
+  assert.equal(await venuesNear(db, 'museum', 'Kadıköy', { local: none, fetch: down, gap: 0 }), undefined);
 });
 test('every decision gets places to go to, even without an exact match', async () => {
   const db = new Database(':memory:');
@@ -88,17 +90,17 @@ test('every decision gets places to go to, even without an exact match', async (
     if (/kafe|cafe/.test(asked)) return new Response(JSON.stringify([{ name: 'Deneme Kafe', category: 'amenity', type: 'cafe', lat: '41', lon: '29' }]));
     return new Response('[]');
   }) as typeof fetch;
-  const billiards = await recommendVenues(db, activityById.get('billiards')!, 'İstanbul', { fetch: request, gap: 0 });
+  const billiards = await recommendVenues(db, activityById.get('billiards')!, 'İstanbul', { local: none, fetch: request, gap: 0 });
   assert.equal(billiards.places![0].name, 'Deneme Kafe');
   assert.match(billiards.note!, /bulunamadı/);
-  const home = await recommendVenues(db, activityById.get('home-spa')!, 'İstanbul', { fetch: request, gap: 0 });
+  const home = await recommendVenues(db, activityById.get('home-spa')!, 'İstanbul', { local: none, fetch: request, gap: 0 });
   assert.equal(home.places![0].name, 'Deneme Kafe');
   assert.match(home.note!, /evde/);
   // Places known only by name, such as a billiard cafe, count too; shops do not.
   const named = (async () => new Response(JSON.stringify([{ name: 'Ağa Bilardo Cafe', category: 'amenity', type: 'cafe', lat: '41', lon: '29' }, { name: 'Derya Bilardo', category: 'shop', type: 'billiard_shop', lat: '41', lon: '29' }]))) as any;
-  assert.deepEqual((await venuesNear(db, 'billiards', 'Ankara', { fetch: named, gap: 0 }))!.map(v => v.name), ['Ağa Bilardo Cafe']);
+  assert.deepEqual((await venuesNear(db, 'billiards', 'Ankara', { local: none, fetch: named, gap: 0 }))!.map(v => v.name), ['Ağa Bilardo Cafe']);
   const down = (async () => new Response('busy', { status: 503 })) as any;
-  assert.equal((await recommendVenues(db, activityById.get('bowling')!, 'Bursa', { fetch: down, gap: 0 })).places, null);
+  assert.equal((await recommendVenues(db, activityById.get('bowling')!, 'Bursa', { local: none, fetch: down, gap: 0 })).places, null);
 });
 test('namesakes of the city are not offered as places in it', async () => {
   const db = new Database(':memory:');
@@ -106,13 +108,13 @@ test('namesakes of the city are not offered as places in it', async () => {
     { name: 'Kafe İstanbul', category: 'amenity', type: 'cafe', display_name: 'Kafe İstanbul, Hauptstraße, Wien', lat: '48', lon: '16' },
     { name: 'Moda Kahvesi', category: 'amenity', type: 'cafe', display_name: 'Moda Kahvesi, Kadıköy, İstanbul, Türkiye', lat: '40.98', lon: '29.02' }];
   const request = (async (url: any) => new Response(JSON.stringify(decodeURIComponent(String(url)).includes('cafe in') ? [] : rows))) as typeof fetch;
-  const found = await venuesNear(db, 'cafe', 'İstanbul', { fetch: request, gap: 0 });
+  const found = await venuesNear(db, 'cafe', 'İstanbul', { local: none, fetch: request, gap: 0 });
   assert.deepEqual(found!.map(v => v.name), ['Moda Kahvesi']);
 });
 test('an empty related kind moves on to the next one', async () => {
   const db = new Database(':memory:');
   const request = (async (url: any) => new Response(JSON.stringify(decodeURIComponent(String(url)).includes('park in') ? [{ name: 'Deneme Parkı', category: 'leisure', type: 'park', lat: '41', lon: '29' }] : []))) as typeof fetch;
-  const walk = await recommendVenues(db, activityById.get('walk')!, 'İstanbul', { fetch: request, gap: 0 });
+  const walk = await recommendVenues(db, activityById.get('walk')!, 'İstanbul', { local: none, fetch: request, gap: 0 });
   assert.equal(walk.places![0].name, 'Deneme Parkı');
   assert.match(walk.note!, /park/);
 });

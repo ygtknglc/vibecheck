@@ -68,3 +68,18 @@ test('a position is turned into an area on this server only, and bad positions a
     assert.equal(far.status, 200); assert.equal(far.body.area, null);
   } finally { await s.close(); }
 });
+
+test('place suggestions follow the idea text and always give a fallback spot', { timeout: 60000 }, async () => {
+  const s = await testServer();
+  try {
+    const cookie = (await s.request('/api/auth/register', { name: 'Yer', email: 'spots@example.test', password })).cookie;
+    const ask = (query: string, as = cookie) => s.request(`/api/ai/place-suggestions?${query}`, undefined, as);
+    assert.equal((await ask('area=Kadıköy')).status, 400);
+    assert.equal((await ask('q=kahve')).status, 400);
+    assert.equal((await ask('q=kahve&area=Kadıköy', '')).status, 401);
+    const ok = await ask('q=Kahve%20molas%C4%B1&area=%C4%B0stanbul');
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.kind, 'cafe'); assert.ok(Array.isArray(ok.body.places));
+    assert.ok(ok.body.spot && Number.isFinite(ok.body.spot.lat) && Number.isFinite(ok.body.spot.lon));
+  } finally { await s.close(); }
+});

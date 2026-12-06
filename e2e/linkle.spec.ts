@@ -101,6 +101,7 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(heading).not.toHaveText(first);
   const second = (await heading.textContent())!;
   await page.getByRole('button', { name: 'Beğen', exact: true }).click();
+  await page.getByRole('button', { name: 'Beğendiklerimle devam (2)' }).click();
   await expect(page.getByRole('heading', { name: 'Son karar hangisi?' })).toBeVisible();
   await expect(page.getByLabel('Aday zaman', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Arkadaşlarına sor', { exact: false })).toHaveCount(0);

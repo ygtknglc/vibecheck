@@ -89,3 +89,14 @@ Lease mekanizması işlemlerin iki kez etkili olmasını tek başına engellemez
 her iş kendi idempotency kuralını kullanır. SQLite'ı NFS üzerinde paylaşma.
 Çok sunuculu yatay ölçek, mobil push, bağımsız dış alarm hizmeti ve gerçek
 sağlayıcı uçtan uca denemeleri bu yerel hazırlığın parçası değildir.
+
+## Mekân listesi
+
+`server/engine/data/venues.json`, İstanbul ve büyük şehirlerdeki müze, tarihî yer, kütüphane, tiyatro, hamam,
+iskele ve benzeri yerleri ile konum seçicideki her semt/şehrin merkezini içerir. Kaynak Wikidata'dır (CC0).
+Öneriler önce bu listeye bakar; harita servisi yalnızca eksikleri doldurur, servis kapalıyken de mekân önerilir.
+Yenilemek için `npm run venues:build` çalıştır. Betik Wikidata'ya tek tek, yavaş soru sorar ve `Retry-After`
+süresini bekler; her tür bittikçe dosyayı yazar, yarıda kesilse de kullanılabilir bir liste kalır.
+Kafe ve restoran bu listede yoktur, onlar eskisi gibi harita servisinden gelir.
+Konum izni yalnızca "Konumumu kullan" düğmesine basıldığında istenir; koordinat bu sunucuda en yakın
+semde çevrilir ve saklanmaz. Hava durumu için yalnızca semt merkezinin yuvarlanmış koordinatı Open-Meteo'ya gider.

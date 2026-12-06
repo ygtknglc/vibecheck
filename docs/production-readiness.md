@@ -53,7 +53,7 @@ Ağ alt ağı `172.30.40.0/24` sunucunun başka ağıyla çakışırsa Compose a
   yedek alınmalıdır. 24 saatlik aralık, 24 saate kadar veri kaybını göze almak demektir.
 - Yedek veritabanı ve fotoğrafları birlikte içerir; kontrol tamamlanmadan `.pending`
   klasörü tamamlanmış yedek sayılmaz.
-- Varsayılan saklama 30 gündür; en son iki kopya yaşından bağımsız korunur.
+- Varsayılan saklama 30 gündür; en yeni 30 kopya yaşından bağımsız korunur.
   Saklama temizliği başarılı yeni yedek sonrasında yapılır.
 - `BACKUP_MIRROR_DIR` isteğe bağlı, birincil yedek dizini dışındaki ikinci hedeftir.
   Hedefe kopyalama ve bütünlük kontrolü de yapılır. Bu ayar tek başına bulut

@@ -1,3 +1,4 @@
+import { newId } from "../lib/uuid";
 import { acquireTabLease, type TabLease } from "../lib/tabLease";
 import { MutationSync } from "../lib/mutationSync";
 import { FormDraft } from "../lib/formDraft";
@@ -19,15 +20,15 @@ export class SyncManager {
   formError?: string;
   constructor(readonly userId: number, tabId?: string) {
     try {
-      this.tabId = tabId || sessionStorage.getItem('vibe-tab') || crypto.randomUUID();
+      this.tabId = tabId || sessionStorage.getItem('vibe-tab') || newId();
       sessionStorage.setItem('vibe-tab', this.tabId);
-    } catch { this.tabId = tabId || crypto.randomUUID(); this.formError = 'Sekme kimliği saklanamadı. Yenilemeden önce taslaklarını indir veya kopyala.'; }
+    } catch { this.tabId = tabId || newId(); this.formError = 'Sekme kimliği saklanamadı. Yenilemeden önce taslaklarını indir veya kopyala.'; }
     const queueKey = `vibe-mutations:${userId}:${this.tabId}`;
     this.mutations = new MutationSync({
       read: () => JSON.parse(draftStorage().getItem(queueKey) || '[]'),
       persist: operations => { if (operations.length) draftStorage().setItem(queueKey, JSON.stringify(operations)); else draftStorage().removeItem(queueKey); },
       online: () => navigator.onLine,
-      id: () => crypto.randomUUID(),
+      id: () => newId(),
       send: operation => requestJSON(operation.url, { method: operation.method || 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': operation.id }, body: JSON.stringify(operation.body) }),
       changed: this.changed,
       formSnapshot: key => this.forms.get(key)?.getSnapshot(),
@@ -70,10 +71,10 @@ export class SyncManager {
         read: () => requestJSON(`/api/state/${key}`),
         write: write => requestJSON(`/api/state/${key}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': write.requestId }, body: JSON.stringify({ value: write.value, revision: write.revision }) }),
         online: () => navigator.onLine,
-        id: () => crypto.randomUUID(),
+        id: () => newId(),
         readDraft: () => { const raw = draftStorage().getItem(storageKey); return raw ? JSON.parse(raw) as LocalDraft : null; },
         saveDraft: draft => { if (draft) draftStorage().setItem(storageKey, JSON.stringify(draft)); else draftStorage().removeItem(storageKey); },
-        broadcast: () => { try { localStorage.setItem(`vibe-sync:${this.userId}`, JSON.stringify({ key, tabId: this.tabId, at: crypto.randomUUID() })); } catch {} },
+        broadcast: () => { try { localStorage.setItem(`vibe-sync:${this.userId}`, JSON.stringify({ key, tabId: this.tabId, at: newId() })); } catch {} },
       });
       document.subscribe(this.changed);
       this.documents.set(key, document);
@@ -108,7 +109,7 @@ export function SyncProvider({ userId, children }: { userId: number; children: R
     if (!leasePromise.current) {
       let storage: Pick<Storage, 'getItem' | 'setItem'>;
       try { storage = sessionStorage; } catch { storage = { getItem: () => null, setItem() {} }; }
-      leasePromise.current = acquireTabLease(storage, navigator.locks, () => crypto.randomUUID());
+      leasePromise.current = acquireTabLease(storage, navigator.locks, () => newId());
     }
     leasePromise.current.then(value => { if (active.current) setLease(value); })
       .catch(() => { if (active.current) setError('Sekme taslak alanı hazırlanamadı. Sayfayı yenileyerek tekrar deneyin.'); });

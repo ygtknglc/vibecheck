@@ -25,12 +25,16 @@ export function createLocal(data: Dataset): Local {
   // Famous places win over slightly closer ones, but nothing far away is better than something near.
   const order = (x: { fame: number; d: number }) => x.d / 1000 - Math.min(x.fame, 12) * 0.35;
   return {
-    // The area whose centre is closest in proportion to its size; a position far from all of them belongs to none.
+    // The smallest area that contains the position (a district beats its city); outside all of them, the closest in proportion to its size, up to 1.5 radii.
     nearest(lat, lon) {
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      let best: string | undefined, bestShare = 1.5;
-      for (const [name, aLat, aLon, radius] of data.areas) { const share = metres(lat, lon, aLat, aLon) / radius; if (share < bestShare) { best = name; bestShare = share; } }
-      return best;
+      let inside: string | undefined, insideRadius = Infinity, near: string | undefined, nearShare = 1.5;
+      for (const [name, aLat, aLon, radius] of data.areas) {
+        const share = metres(lat, lon, aLat, aLon) / radius;
+        if (share <= 1 && radius < insideRadius) { inside = name; insideRadius = radius; }
+        if (share < nearShare) { near = name; nearShare = share; }
+      }
+      return inside ?? near;
     },
     center(area, city) { const spot = find(area, city); return spot && { lat: spot[1], lon: spot[2] }; },
     venues(kind, area, city, limit = 5) {

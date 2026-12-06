@@ -8,12 +8,16 @@ const agent = { 'User-Agent': 'VibeCheck-dataset-build/1.0 (local planning app; 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function ask(query: string): Promise<any[]> {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let slow = 0, limited = 0;
+  while (slow < 3 && limited < 12) {
     const answer = await fetch(endpoint, { method: 'POST', headers: { ...agent, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ query }), signal: AbortSignal.timeout(120000) }).catch(() => undefined);
     if (answer?.ok) { await sleep(4000); return (await answer.json() as any).results.bindings; }
-    const wait = Math.min(Number(answer?.headers.get('retry-after')) || 20 * (attempt + 1), 1200);
-    console.error(`  waiting ${wait}s (${answer?.status ?? 'no answer'}) ${answer ? (await answer.text()).replace(/\s+/g, ' ').slice(0, 160) : ''}`);
-    await sleep(wait * 1000);
+    if (answer?.status === 429) {
+      // Asked too fast: wait as told. This is not a reason to ask smaller questions.
+      limited++; const wait = Math.min(Number(answer.headers.get('retry-after')) || 120, 1200);
+      console.error(`  rate limited, waiting ${wait}s`); await sleep(wait * 1000); continue;
+    }
+    slow++; console.error(`  no answer (${answer?.status ?? 'timeout'}), try ${slow}/3`); await sleep(20000 * slow);
   }
   throw new Error('Wikidata did not answer');
 }

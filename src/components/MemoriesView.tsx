@@ -1,3 +1,4 @@
+import { newId } from "../lib/uuid";
 import {MemoryPublishing} from './MemoryPublishing';
 import {api} from '../sync/api';
 import {useSyncManager} from '../sync/SyncProvider';
@@ -34,7 +35,7 @@ export const MemoriesView: React.FC<{requestedMemoryId?:string|null;onRequestHan
   const [uploadQueue,setUploadQueue]=useState<UploadItem[]>([]);const [queueMemory,setQueueMemory]=useState('');
   const handleAddPhoto = () => {
     if(!selectedMemory||uploadProgress!==null)return;const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/jpeg,image/png,image/webp';
-    input.onchange=()=>{const files=Array.from(input.files||[]);if(!files.length)return;if(files.length>20){showToast('Bir seferde en fazla 20 fotoğraf seç.');return;}if(files.some(f=>f.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))){showToast('Her fotoğraf JPEG, PNG veya WebP ve en fazla 10 MB olmalı.');return;}setQueueMemory(selectedMemory.id);setUploadQueue(files.map(file=>({id:crypto.randomUUID(),file,status:'pending'})));};input.click();
+    input.onchange=()=>{const files=Array.from(input.files||[]);if(!files.length)return;if(files.length>20){showToast('Bir seferde en fazla 20 fotoğraf seç.');return;}if(files.some(f=>f.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))){showToast('Her fotoğraf JPEG, PNG veya WebP ve en fazla 10 MB olmalı.');return;}setQueueMemory(selectedMemory.id);setUploadQueue(files.map(file=>({id:newId(),file,status:'pending'})));};input.click();
   };
   const uploadPhotos=async()=>{
     if(uploadProgress!==null)return;setUploadProgress(0);const memoryId=queueMemory;const pending=uploadQueue.filter(item=>item.status!=='saved');
@@ -81,7 +82,7 @@ export const MemoriesView: React.FC<{requestedMemoryId?:string|null;onRequestHan
 
       {showAlbumForm && <form className="album-form" onSubmit={e => {
         e.preventDefault(); const form = e.currentTarget; const data = new FormData(form);
-        const memory: MemoryItem = { id: crypto.randomUUID(), squadId: '', squadName: String(data.get('squad')), title: String(data.get('title')), venue: String(data.get('venue')), date: String(data.get('date')), coverImage: '', photos: [], attendees: [], category: 'Buluşma', recap: { mvp: '', funniestMoment: '', vibeScore: '', notes: String(data.get('notes') || '') } };
+        const memory: MemoryItem = { id: newId(), squadId: '', squadName: String(data.get('squad')), title: String(data.get('title')), venue: String(data.get('venue')), date: String(data.get('date')), coverImage: '', photos: [], attendees: [], category: 'Buluşma', recap: { mvp: '', funniestMoment: '', vibeScore: '', notes: String(data.get('notes') || '') } };
         setMemories(prev => [memory, ...prev]); albumDraft.reset(); setAlbumOpen(false);
       }}>
         <input name="title" value={albumDraft.value.title} onChange={e => albumDraft.update({ ...albumDraft.value, title: e.target.value })} aria-label="Anı başlığı" placeholder="Bu anıya bir ad ver" maxLength={100} required className="album-title" />
