@@ -18,7 +18,8 @@
     "production:check": "node --import tsx scripts/check-production.ts",
     "privacy:ledger": "node --import tsx scripts/export-deletions.ts",
     "backup:restore": "node --import tsx scripts/restore-backup.ts",
-    "backup:remote": "node --import tsx scripts/remote-backup.ts"
+    "backup:remote": "node --import tsx scripts/remote-backup.ts",
+    "venues:build": "tsx scripts/build-venues.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

@@ -18,12 +18,13 @@ export async function verifyBackup(location:string){
     return {ok:true};
   }finally{restored.close();}
 }
+export const KEEP_NEWEST=30;
 export async function pruneBackups(root:string,days=Number(process.env.BACKUP_RETENTION_DAYS??30)) {
   if(!Number.isFinite(days)||days<1)return;
   const entries=await readdir(root,{withFileTypes:true});
   const completed=entries.filter(e=>e.isDirectory()&&/^vibecheck-\d{4}-\d{2}-\d{2}T[\dTZ.-]+$/.test(e.name)).map(e=>e.name).sort().reverse();
-  // Preserve at least the two most recent snapshots, even if they are old.
-  for(const name of completed.slice(2))if((await stat(path.join(root,name))).mtimeMs<Date.now()-days*86400000)await rm(path.join(root,name),{recursive:true});
+  // Preserve the newest snapshots whatever their age, so a long pause never leaves a single recovery point.
+  for(const name of completed.slice(KEEP_NEWEST))if((await stat(path.join(root,name))).mtimeMs<Date.now()-days*86400000)await rm(path.join(root,name),{recursive:true});
 }
 export async function createBackup(db:Database.Database){
   const root=path.resolve(process.env.BACKUP_DIR||path.join(path.dirname(process.env.DB_PATH||'vibecheck.db'),'backups'));

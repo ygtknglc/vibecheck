@@ -135,3 +135,22 @@ test('export and deletion include link plans', { timeout: 30000 }, async () => {
     assert.equal((await fetch(publicUrl)).status, 404);
   } finally { await s.close(); }
 });
+
+test('the organizer is told once when a friend answers, and again only for a new friend', { timeout: 30000 }, async () => {
+  const s = await testServer();
+  try {
+    const a = await account(s, 'notified');
+    const made = (await s.request('/api/link-plans', { prompt: 'Cumartesi', activities: [idea('Piknik')], times: [soon()] }, a)).body;
+    const publicUrl = `${s.base}/api/public/plans/${made.token}`;
+    const answer = (name: string, key: string) => fetch(publicUrl + '/response', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Voter-Key': key.repeat(32) }, body: JSON.stringify({ name, optionIds: [] }) });
+    assert.equal((await answer('Ece', '1')).status, 200);
+    assert.equal((await answer('Ece', '1')).status, 200);
+    let inbox = (await s.request('/api/notifications', undefined, a)).body;
+    assert.equal(inbox.items.length, 1);
+    assert.match(inbox.items[0].title, /Ece.*oy verdi/);
+    assert.equal(inbox.items[0].kind, 'plan');
+    assert.equal((await answer('Can', '2')).status, 200);
+    inbox = (await s.request('/api/notifications', undefined, a)).body;
+    assert.equal(inbox.items.length, 2);
+  } finally { await s.close(); }
+});

@@ -736,7 +736,7 @@ export const GroupMeetupPlanner: React.FC<GroupMeetupPlannerProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-cyan">Squad Wrapped 2026</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-cyan">Grubun yıl özeti</span>
                 <span className="text-[9px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.2 rounded border border-amber-400/30">12 Buluşma 🚀</span>
                 <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/15 px-1.5 py-0.2 rounded hidden sm:inline">%92 Sadakat</span>
               </div>

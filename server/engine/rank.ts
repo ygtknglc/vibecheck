@@ -1,13 +1,14 @@
 import { catalog, type Activity, type DayPart, type Season, type Team } from './catalog';
 import { placeKinds, type Places } from './places';
 import { photoFor } from './photos';
+import type { Weather } from './weather';
 import type { Idea } from '../../src/lib/linkPlan';
 
 export type EngineRequest = { team: Team; area: string; city?: string; environment?: 'Indoor' | 'Outdoor'; budget?: Idea['budget']; people?: number; seen?: string[] };
 export type Context = {
   now: number; random?: () => number; hidden?: Set<string>; places?: Places;
   community?: Map<string, { score: number; accounts: number }>; own?: Map<string, number>;
-  semantic?: Map<string, number>; affinity?: Map<string, number>; totalSignals?: number;
+  semantic?: Map<string, number>; affinity?: Map<string, number>; totalSignals?: number; weather?: Weather;
 };
 
 export function moment(now: number): { season: Season; part: DayPart } {
@@ -40,10 +41,16 @@ export function recommend(request: EngineRequest, context: Context): { ideas: Id
   if (categories(pool) < 4) { pool = possible.filter(sized); note = 'Bu bütçede yeterli seçenek yoktu; bazıları daha pahalı olabilir.'; }
   if (categories(pool) < 4) { pool = possible; note = 'Seçimine tam uyan az şey vardı; kişi sayısı veya bütçe sınırı esnetildi.'; }
 
+  // Bad weather moves people indoors; fine weather changes nothing.
+  const weather = context.weather;
+  const outside = (a: Activity) => a.environment === 'Outdoor';
+  const weatherEffect = (a: Activity) => !weather ? 0
+    : (weather.rain ? (outside(a) ? -2.2 : a.environment === 'Indoor' ? 0.5 : 0) : 0)
+    + (weather.temperature <= 3 && outside(a) ? -1 : 0) + (weather.temperature >= 33 && outside(a) ? -0.8 : 0);
   const modelWeight = 1.5 / (1 + (context.totalSignals || 0) / 100);
   const seen = new Set(request.seen);
   const score = (a: Activity) => {
-    const place = found(a), community = context.community?.get(a.id)?.score || 0, own = context.own?.get(a.id) || 0;
+    const place = found(a), community = context.community?.get(a.id)?.score || 0, own = Math.max(context.own?.get(a.id) || 0, -12);
     return random() * 1.2
       + modelWeight * (context.semantic?.get(a.id) || 0)
       + 0.8 * (context.affinity?.get(a.id) || 0)
@@ -51,9 +58,10 @@ export function recommend(request: EngineRequest, context: Context): { ideas: Id
       + (a.times ? (a.times.includes(part) ? 0.4 : -0.6) : 0)
       + (a.seasons ? 0.4 : 0)
       + (a.teams.length <= 2 ? 0.3 : 0)
+      + weatherEffect(a)
       + (place ? 0.8 + Math.min(place.count, 5) * 0.1 : 0)
       + 2 * community / (community + 10)
-      + 2.2 * own / (own + 4)
+      + (own >= 0 ? 2.2 * own / (own + 4) : -1.6 * -own / (-own + 4))
       - (seen.has(a.id) ? 2.5 : 0);
   };
   const ranked = pool.map(a => ({ a, value: score(a) })).sort((x, y) => y.value - x.value).map(x => x.a);
@@ -68,6 +76,7 @@ export function recommend(request: EngineRequest, context: Context): { ideas: Id
 
   const reason = (a: Activity) => {
     const place = found(a);
+    if (weather?.rain && a.environment === 'Indoor') return 'Yağmurlu havada iyi bir seçenek';
     if (place) return `${request.area} çevresinde ${place.count} ${placeKinds[a.place!].label} var`.slice(0, 160);
     if ((context.community?.get(a.id)?.accounts || 0) >= 3) return 'Bu bölgede sık seçiliyor';
     if (context.own?.get(a.id)) return 'Daha önce seçmiştin';

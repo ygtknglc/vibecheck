@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Express, Response } from 'express';
 import type Database from 'better-sqlite3';
 import { mutation } from './mutations';
+import { notify } from './notifications';
 import { initSignals, recordSignal, type Signal } from './engine/signals';
 import { cleanIdea, isIdea, type OwnerPlan, type PlanStatus, type PublicPlanView } from '../src/lib/linkPlan';
 
@@ -189,6 +190,8 @@ export function installPublicLinkPlans(app: Express, db: Database.Database) {
       if (!voter) {
         if (voterLimitReached(parts.voters.length)) { res.status(409).json({ error: 'Bu plan en fazla 30 cevap alabilir.' }); return; }
         voter = { id: db.prepare('INSERT INTO link_plan_voters(plan_id, key_hash, name, updated_at) VALUES (?, ?, ?, ?)').run(row.id, hash, name.trim(), Date.now()).lastInsertRowid };
+        // The organizer hears about each new friend once, not about every change of mind.
+        notify(db, row.owner_id, 'plan', `${name.trim()} “${String(row.prompt).slice(0, 60)}” planına oy verdi.`, `link-vote:${voter.id}`);
       } else db.prepare('UPDATE link_plan_voters SET name = ?, updated_at = ? WHERE id = ?').run(name.trim(), Date.now(), voter.id);
       db.prepare('DELETE FROM link_plan_votes WHERE voter_id = ?').run(voter.id);
       const add = db.prepare('INSERT INTO link_plan_votes(voter_id, option_id) VALUES (?, ?)');

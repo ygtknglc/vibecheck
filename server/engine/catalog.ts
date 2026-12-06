@@ -40,7 +40,7 @@ dodgeball|Yakar top|Çocukluk oyununu geri getirin: iki takım, bir top.|o|g|6|2
 treasure-hunt|Mahallede hazine avı|Birbirinize ipuçları hazırlayıp sırayla çözün.|o|dlg|2|20|120|1|oyun|psa|ne|
 orienteering|Haritayla hedef bulma|Haritadan üç nokta seçip navigasyonsuz bulmaya çalışın.|o|sdg|1|12|90|1|kesif|||
 random-bus|Rastgele durak|Bir hatta binip zar kaç gösterirse o kadar durak sonra inin ve gezin.|o|sdlg|1|8|150|1|kesif||mn|
-ferry|Vapur turu|Kısa bir vapur yolculuğu yapıp güvertede çay için.|o|sdlg|1|15|90|1|kesif|||
+ferry|Vapur turu|Kısa bir vapur yolculuğu yapıp güvertede çay için.|o|sdlg|1|15|90|1|kesif|||pier
 viewpoint|Manzara noktası|Şehre yukarıdan bakılan bir seyir noktasına çıkın.|o|sdlg|1|12|75|1|kesif|||viewpoint
 night-view|Gece manzarası|Güvenli ve aydınlık bir seyir noktasından şehir ışıklarını izleyin.|o|dlg|2|10|60|1|doga||g|viewpoint
 stargazing|Yıldız izleme|Işıktan uzak, güvenli bir yerde gökyüzüne bakıp takımyıldız arayın.|o|sdlg|1|10|90|1|doga||g|
@@ -127,7 +127,7 @@ candle|Evde mum ışığında akşam|Işıkları kısıp birlikte hazırladığ�
 questions|Derin sorular|Birbirinize hiç sormadığınız on soruyu sorun.|i|dl|2|4|60|1|rahat||eg|
 memory-box|Anı kutusu|Eski fotoğrafları seçip hikâyeleriyle bir kutu ya da albüm yapın.|i|sdlg|1|10|75|1|sanat|||
 home-spa|Evde bakım akşamı|Maske, sıcak duş, sakin müzik: kendinize zaman ayırın.|i|sdl|1|4|75|1|rahat||eg|
-hammam|Hamam ya da spa|Bir hamamda ya da spada yenilenin.|i|sdl|1|6|120|3|rahat|wpa||
+hammam|Hamam ya da spa|Bir hamamda ya da spada yenilenin.|i|sdl|1|6|120|3|rahat|wpa||hamam
 meditation|Sessiz yirmi dakika|Rehberli bir meditasyon açıp nefesinize odaklanın.|i|sdl|1|6|20|1|rahat|||
 dance-home|Evde dans dersi|Bir video açıp yeni bir dansın temel adımlarını deneyin.|i|sdlg|1|12|45|1|spor|||
 dance-class|Dans dersine katıl|Deneme dersinde salsa, tango ya da halk oyunu deneyin.|i|sdlg|1|12|90|3|spor||e|
@@ -158,6 +158,70 @@ volunteer-shelter|Barınakta gönüllülük|Bir hayvan barınağını arayıp ya
 workshop-free|Ücretsiz atölye bul|Belediye ya da kültür merkezinin bu haftaki ücretsiz etkinliğine gidin.|i|sdlg|1|12|120|1|kultur|||
 mall-challenge|Küçük bütçe yarışı|Belli bir miktarla birbirinize en yaratıcı hediyeyi bulun.|b|dlg|2|8|60|2|eglence||ne|
 thrift|İkinci el kombin|İkinci el dükkânlarında birbirinize kombin yapın.|i|dlg|2|6|90|2|eglence||n|
+grand-bazaar|Kapalıçarşı'da kaybolun|Kapalıçarşı ya da Mısır Çarşısı'nda sokak sokak gezip hiç girmediğiniz bir dükkâna uğrayın.|i|sdlg|1|10|120|1|kesif|||market
+boza-evening|Sıcak boza ve leblebi|Soğuk bir akşam bozacıya uğrayıp boza içip leblebi çıtlatın.|i|sdlg|1|8|45|1|yemek|w|eg|cafe
+islands-bike|Adalar'da bisiklet|Vapurla adaya geçip bisiklet kiralayın ve ada turu atın.|o|sdlg|1|10|300|2|spor|psa|mn|pier
+old-books|Sahaf avı|Sahafları gezip kapağı hoşunuza giden eski bir kitap bulun.|i|sdl|1|6|90|1|kesif|||bookshop
+antique-hunt|Antika ve eski eşya avı|Antikacı sokaklarında bir eşyanın hikâyesini satıcıya sorun.|i|sdl|1|6|90|1|kesif||mn|
+pottery|Seramik atölyesi|Çömlek çarkında ilk kâsenizi şekillendirin.|i|sdlg|1|10|120|3|sanat|||
+chocolate-workshop|Çikolata atölyesi|Kendi çikolatanızı temperleyip kalıplayın.|i|dlg|2|10|120|3|yemek|||
+pastry-class|Baklava ya da pasta atölyesi|Bir şefle tek bir tatlıyı baştan sona yapın.|i|dlg|2|10|150|3|yemek|||
+turkish-coffee|Türk kahvesi ve fal|Kahveyi közde pişirip fincanı ters çevirin, birbirinizin falına bakın.|i|sdlg|1|8|60|1|yemek|||
+backgammon-night|Tavla ve okey turnuvası|Kısa bir turnuva yapın, kaybeden çayları ısmarlasın.|i|dg|2|8|90|1|oyun|||
+old-hammam|Tarihî hamamda keselenme|Tarihî bir hamamda sıcak mermerde dinlenip kese ve köpük yaptırın.|i|sdl|1|4|120|3|rahat|wa||hamam
+bridge-fishing|Köprüde balık tutma|Olta alıp sahilde ya da köprüde birlikte balık tutmayı deneyin.|o|sdg|1|6|120|1|doga|psa|mg|pier
+fish-bread|Balık ekmek yürüyüşü|İskelede balık ekmek yiyip sahilde yürüyün.|o|sdlg|1|8|75|1|yemek||n|pier
+simit-tea|Simit ve çay molası|Fırından sıcak simit alıp sahilde çay içerek denize bakın.|o|sdlg|1|10|45|1|rahat||mn|
+kite-flying|Uçurtma uçurun|Rüzgârlı bir tepede ya da geniş bir çimlikte uçurtma uçurun.|o|sdg|1|10|60|1|oyun|psa|nm|park
+belgrad-forest|Orman yürüyüşü|İşaretli bir orman parkurunu yürüyüp yaprak sesi dinleyin.|o|sdlg|1|12|180|1|doga|pa|m|park
+rainy-cafe|Yağmurlu gün kafesi|Pencere kenarında kitap ve sıcak içecekle yağmuru izleyin.|i|sdl|1|4|90|1|rahat|wa||cafe
+soup-crawl|Çorba turu|Üç farklı çorbacıda birer kâse çorba içip puanlayın.|i|sdlg|1|8|90|1|yemek|w|ne|restaurant
+open-mic|Açık mikrofon gecesi|Bir kafede sahneye çıkın ya da dinleyip alkışlayın.|i|sdg|1|12|120|1|eglence||eg|cafe
+live-music|Canlı müzik akşamı|Küçük bir mekânda canlı müzik dinleyin.|i|dlg|2|12|150|2|eglence||eg|
+palace-visit|Saray ve köşk gezisi|Bir sarayda ya da köşkte dönem odalarını gezip bahçesinde çay için.|b|sdlg|1|12|150|2|kultur||mn|historic
+complex-architecture|Külliye ve avlu turu|Tarihî bir külliyenin avlusunda kubbe, kemer ve çinileri inceleyin.|b|sdl|1|8|90|1|kultur|||historic
+cistern|Sarnıç ve yeraltı gezisi|Serin ve loş bir sarnıcın içinde yürüyün.|i|sdlg|1|12|75|2|kultur|||historic
+tower-view|Kule manzarası|Bir kuleye çıkıp şehri tepeden izleyin.|b|sdlg|1|12|75|2|kesif||ne|viewpoint
+sunset-sail|Gün batımı tekne turu|Küçük bir tekneyle gün batarken kıyıdan açılın.|o|dlg|2|12|120|3|kesif|sa|e|pier
+bosphorus-dinner|Deniz manzaralı akşam yemeği|Manzaralı bir restoranda uzun bir akşam yemeği yiyin.|i|dl|2|8|150|3|yemek||e|restaurant
+rooftop-view|Çatı katında çay ve manzara|Çatı kafesinde şehir ışıklarını izleyin.|b|sdlg|1|8|90|2|rahat|psa|e|cafe
+skate-session|Kaykay ve paten seansı|Bir parkta birbirinize küçük numaralar öğretin.|o|sdg|1|10|75|1|spor|psa|n|park
+trampoline|Trambolin parkı|Trambolinde zıplayıp birbirinizle yarışın.|i|dg|2|12|60|2|spor|||
+laser-tag|Lazer tag|Takımlara ayrılıp bir arenada oynayın.|i|g|4|16|75|2|oyun|||
+go-kart|Go-kart yarışı|Pistte birbirinize karşı birkaç tur atın.|b|dg|2|12|60|3|spor|||
+film-camera|Tek kullanımlık kamera günü|Gün boyu film makinesiyle çekin, filmleri sonra bastırın.|o|sdlg|1|8|180|2|sanat|||
+bazaar-market|Semt pazarı turu|Peynirci, turşucu ve balıkçı tezgâhlarında küçük tadımlar yapın.|o|sdlg|1|8|120|1|yemek||mn|market
+ebru|Ebru atölyesi|Suyun üstüne ebru yapıp kâğıda aktarın.|i|sdlg|1|10|90|2|sanat|||
+calligraphy|Hat ve kaligrafi|Kalemle ilk harflerinizi çizip güzel yazıyı deneyin.|i|sdl|1|8|75|2|sanat|||
+shadow-play|Gölge oyunu|Kâğıttan figürler kesip evde kendi gölge oyununuzu oynayın.|i|dlg|2|8|90|1|sanat|wa|eg|
+game-cafe|Kutu oyunu kafesi|Bir oyun kafesinde bilmediğiniz bir oyunu öğrenin.|i|dg|2|10|150|2|oyun|||cafe
+bridge-night-walk|Köprüde gece yürüyüşü|Işıklı bir köprüde ya da sahilde gece yürüyüşü yapın.|o|sdl|1|6|60|1|kesif||eg|viewpoint
+match-night|Maç akşamı|Takım formalarınızla maçı birlikte izleyin.|i|dg|2|12|120|1|eglence||eg|
+solo-date|Kendinle randevu|Sevdiğiniz bir yere tek başınıza gidip telefonu cebe koyun.|b|s|1|1|120|2|rahat|||cafe
+thermal-pool|Termal havuzda dinlenme|Termal bir havuzda yarım gün dinlenin.|i|sdlg|1|8|240|3|rahat|wa||pool
+paragliding|Yamaç paraşütü|Tandem uçuşla şehri yukarıdan görün.|o|sdg|1|6|180|3|spor|spa|m|
+day-escape|Günübirlik kaçamak|Bir saatlik mesafedeki bir sahil kasabasına ya da göle gidin.|o|dlg|2|12|600|3|kesif|psa|m|beach
+matinee|Sabah seansı sineması|Sakin bir sabah seansında sevdiğiniz türden filme gidin.|i|sdlg|1|10|150|1|kultur||m|cinema
+chamber-music|Oda müziği konseri|Bir konser salonunda orkestra ya da oda müziği dinleyin.|i|sdl|1|10|120|2|kultur|wa|e|
+village-breakfast|Köy kahvaltısı|Şehrin dışında bir köy kahvaltısı sofrasında uzun uzun oturun.|b|dlg|2|12|180|2|yemek|psa|m|restaurant
+gift-market|Yılbaşı pazarı|Süs, hediye ve sıcak içecek tezgâhlarında dolaşın.|o|sdlg|1|10|90|1|eglence|w|e|market
+gallery-opening|Sergi açılışı|Bir galerinin açılışına gidip beğendiğiniz eseri seçin.|i|sdl|1|6|90|1|sanat||e|gallery
+street-musicians|Sokak müzisyenleri turu|Sokak müzisyenlerini dinleyip birine bahşiş bırakın.|o|sdlg|1|8|60|1|eglence|psa|e|
+festival-day|Festival ya da fuar günü|Bu hafta şehirde bir festival ya da fuar var mı bakıp gidin.|b|sdlg|1|12|180|2|eglence|||
+skill-swap|Beceri takası|Herkes bildiği bir şeyi yirmi dakikada diğerlerine öğretsin.|i|sdlg|2|8|90|1|ogrenme|||
+documentary-night|Belgesel gecesi|Merak ettiğiniz bir konuda belgesel izleyip sonra konuşun.|i|sdlg|1|8|120|1|ogrenme|wa|eg|
+sign-language|İşaret dili dersi|Bir video dersle alfabeyi ve ilk selamlaşmaları öğrenin.|i|sdl|1|6|45|1|ogrenme|||
+photo-lesson|Fotoğraf dersi|Işık ve kadraj üzerine kısa bir ders izleyip telefonla uygulayın.|b|sdl|1|6|90|1|ogrenme|||
+history-walk-talk|Semt tarihi anlatısı|Bir semtin geçmişini okuyup o sokaklarda yürüyerek yerinde dinleyin.|o|sdlg|1|8|120|1|ogrenme|psa|mn|historic
+star-app|Gökyüzü uygulamasıyla gece|Bir uygulamayla gezegenleri ve takımyıldızlarını tanıyın.|o|sdlg|1|8|60|1|ogrenme||g|
+chess-lesson|Satranç dersi|Açılışları öğrenip birbirinize karşı oynayın.|i|sdg|1|4|60|1|ogrenme|||
+local-museum|Küçük müze keşfi|Adını hiç duymadığınız küçük bir müzeyi bulup gezin.|i|sdlg|1|10|90|1|kultur||mn|museum
+literature-reading|Şiir ve edebiyat okuması|Sevdiğiniz bir şiiri ya da paragrafı seçip sırayla sesli okuyun.|i|sdlg|1|8|60|1|kultur|wa|eg|
+cultural-center|Kültür merkezi programı|Bu haftaki ücretsiz tiyatro, söyleşi ya da atölyeye bakıp birine gidin.|i|sdlg|1|10|120|1|kultur||e|
+chef-table|Şef masası akşamı|Küçük bir şef masasında tadım menüsünü sırayla deneyin.|i|dl|2|6|150|3|yemek||e|restaurant
+concert-night|Konser akşamı|Sevdiğiniz bir sanatçının konserine bilet alın.|i|sdlg|1|12|180|3|eglence||eg|
+weekend-getaway|Hafta sonu kaçamağı|Bir gece kalacağınız küçük bir otel ya da pansiyon bulun.|b|dlg|2|8|1440|3|kesif|||
+scuba-try|Dalış denemesi|Havuzda ya da denizde ilk tüplü dalışınızı deneyin.|o|sdg|1|6|180|3|spor|sa|m|pool
 `;
 
 const teamNames: Record<string, Team> = { s: 'solo', d: 'duo', l: 'lovers', g: 'group' };

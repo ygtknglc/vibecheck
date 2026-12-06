@@ -457,7 +457,7 @@ export default function App() {
                     {[
                       { id: "Solo", label: "Solo", sub: "Sadece ben", icon: <Smile className="w-8 h-8" /> },
                       { id: "Duo", label: "Duo", sub: "Bir arkadaşla ikili plan", icon: <Users className="w-8 h-8" /> },
-                      { id: "Lovers", label: "Lovers", sub: "Özel bir date havası", icon: <Heart className="w-8 h-8 text-pink-500 fill-pink-500" />, special: true },
+                      { id: "Lovers", label: "Lovers", sub: "Özel bir date havası", icon: <Heart className="w-8 h-8" /> },
                       { id: "Group", label: "Grup", sub: "Dört veya daha fazla kişi", icon: <Users2 className="w-8 h-8" /> }
                     ].map((size) => (
                       <motion.button
@@ -468,30 +468,21 @@ export default function App() {
                         className={cn(
                           "organic-card p-6 text-left transition-all flex justify-between items-center group border-2 relative overflow-hidden",
                           groupSize === size.id 
-                            ? (size.special ? "border-accent" : "border-accent")
-                            : "border-white/5",
-                          size.special && "bg-pink-500/5"
+                            ? "border-accent"
+                            : "border-white/5"
                         )}
                       >
-                        {size.special && [0, 1, 2, 3].map(i => <motion.span key={i} aria-hidden="true" className="absolute pointer-events-none text-pink-500/60" style={{ right: 24 + i * 38, bottom: -8, fontSize: 14 + (i % 3) * 8 }} animate={{ y: [0, -90], opacity: [0, 0.9, 0] }} transition={{ duration: 2.6, delay: i * 0.6, repeat: Infinity }}>♥</motion.span>)}
-                        <div className="flex items-center gap-4 relative z-10">
-                          <div className={cn(
-                            "w-16 h-16 rounded-2xl bg-navy-900 flex items-center justify-center border border-white/5",
-                            size.special && "border-pink-500/30"
-                          )}>
+                                                <div className="flex items-center gap-4 relative z-10">
+                          <div className="w-16 h-16 rounded-2xl bg-navy-900 flex items-center justify-center border border-white/5">
                             {size.icon}
                           </div>
                           <div>
-                            <div className={cn("text-xl font-bold", size.special && "text-pink-500")}>{size.label}</div>
+                            <div className="text-xl font-bold">{size.label}</div>
                             <div className="text-sm text-periwinkle/60">{size.sub}</div>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 relative z-10">
-                          {size.special && <Heart className="w-5 h-5 text-pink-500 fill-pink-500 animate-pulse" />}
-                          <ArrowRight className={cn(
-                            "w-6 h-6 transition-colors",
-                            size.special ? "text-pink-500/40 group-hover:text-pink-500" : "text-periwinkle/20 group-hover:text-periwinkle"
-                          )} />
+                                                    <ArrowRight className="w-6 h-6 transition-colors text-periwinkle/20 group-hover:text-accent" />
                         </div>
                       </motion.button>
                     ))}
@@ -590,7 +581,7 @@ export default function App() {
                     className={cn(
                       "w-32 h-32 rounded-full border-4 flex items-center justify-center relative",
                       groupSize === "Lovers" 
-                        ? "border-pink-500 shadow-[0_0_50px_rgba(236,72,153,0.4)]" 
+                        ? "border-accent" 
                         : "border-periwinkle border-t-transparent shadow-[0_0_50px_rgba(197,202,233,0.3)]"
                     )}
                   >
@@ -1284,7 +1275,7 @@ export default function App() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-cyan">Chat'e Fırlat</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-cyan">Sohbete gönder</span>
                   <h3 className="text-lg font-black text-white">Hangi Gruba Gönderilsin?</h3>
                 </div>
                 <button 

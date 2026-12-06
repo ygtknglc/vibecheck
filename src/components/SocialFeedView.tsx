@@ -1,5 +1,6 @@
 import {createPortal} from 'react-dom';
 import {CallComposer} from './CallComposer';
+import {EmptyState} from './EmptyState';
 import {PostSharing} from './PostSharing';
 import {PlaceLink} from './MapPicker';
 import {CallParticipation} from './CallParticipation';
@@ -99,7 +100,7 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
         </motion.button>
       </div>
 
-      <label className="feed-visibility-filter"><Filter size={16} aria-hidden="true"/><span>Görünürlük</span><select aria-label="Akış görünürlüğü" value={activeFilter} onChange={e=>setActiveFilter(e.target.value as 'all'|'public'|'friends')}><option value="all">Tüm paylaşımlar</option><option value="friends">Arkadaşlara özel</option><option value="public">Herkese açık</option></select></label>
+      <div className="feed-filter" role="group" aria-label="Akış görünürlüğü">{([['all','Tümü'],['friends','Arkadaşlar'],['public','Herkese açık']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={activeFilter===id} onClick={()=>setActiveFilter(id)}>{label}</button>)}</div>
 
       {/* Feed Posts List */}
       <div className="space-y-5">
@@ -159,7 +160,7 @@ export const SocialFeedView: React.FC<SocialFeedViewProps> = ({
           return null;
         })}
       </div>
-
+      {!filteredPosts.length && <EmptyState icon={<Flame size={28} strokeWidth={1.5} />} title={activeFilter === 'all' ? 'Akış sessiz' : 'Bu filtrede paylaşım yok'} hint={activeFilter === 'all' ? 'İlk çağrıyı sen aç, arkadaşların katılsın.' : 'Filtreyi değiştir ya da yeni bir çağrı aç.'} />}
 
       {hasMore && posts.length>0 && <button className="text-cyan w-full py-3" onClick={async()=>{const requestedFilter=activeFilter;try{const rows=await api<SocialFeedPost[]>(`/api/social?before=${posts.at(-1)?.cursor}&audience=${activeFilter}`);if(filterRef.current!==requestedFilter)return;pages.current++;setPosts(prev=>[...prev,...rows.filter(row=>!prev.some(p=>p.id===row.id))]);setHasMore(rows.length===30);}catch(e){setLoadError(e instanceof Error?e.message:'Daha fazla paylaşım yüklenemedi.');}}}>Daha fazla paylaşım yükle</button>}
       {showCreateAdModal&&createPortal(<CallComposer seed={pendingActivity} close={()=>{setShowCreateAdModal(false);setPendingActivity(null);}} published={()=>{setShowCreateAdModal(false);setPendingActivity(null);setActiveFilter('all');refresh();showToast('Çağrın yayında!');}}/>,document.body)}

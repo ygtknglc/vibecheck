@@ -10,7 +10,7 @@ test('production security headers and account-wide mutation limit', { timeout: 3
     assert.ok(policy.includes("script-src 'self'"));
     assert.ok(policy.includes("object-src 'none'"));
     assert.ok(policy.includes("frame-ancestors 'none'"));
-    assert.equal(page.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=()');
+    assert.equal(page.headers.get('permissions-policy'), 'camera=(), microphone=(), geolocation=(self)');
     const register = async (name: string) => server.request('/api/auth/register', {
       name, email: `${name}@example.test`, password: 'security test password',
     });

@@ -28,6 +28,8 @@ export const placeKinds: Record<string, Kind> = {
   pool: kind('yüzme tesisi', 'sport', 'swimming'),
   ice: kind('buz pisti', 'leisure', 'ice_rink'),
   aquarium: kind('akvaryum', 'tourism', 'aquarium'),
+  hamam: kind('hamam', 'amenity', 'public_bath'),
+  pier: kind('vapur iskelesi', 'amenity', 'ferry_terminal'),
 };
 export const placeKeys = Object.keys(placeKinds);
 export type Places = Map<string, { count: number; names: string[] }>;

@@ -140,6 +140,11 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await expect(share.getByRole('status')).toHaveText('Etkinliklere eklendi.');
   await share.getByRole('button', { name: 'Akışta paylaş', exact: true }).click();
   await expect(share.getByRole('status')).toHaveText('Akışta arkadaşlarınla paylaşıldı.');
+  await share.getByRole('button', { name: 'Oylama linki oluştur', exact: true }).click();
+  const vote = share.getByTestId('vote-link');
+  await expect(vote).toContainText('/p/');
+  const token = (await vote.textContent())!.split('/p/')[1].trim();
+  expect((await page.context().request.get(`/api/public/plans/${token}`)).ok()).toBe(true);
   await share.getByRole('button', { name: 'Gruba gönder', exact: true }).click();
   await share.locator('.share-target').first().click();
   await expect(share.getByRole('status')).toContainText('sohbetine gönderildi.');
@@ -180,7 +185,7 @@ test('@linkle organizer shares a link, a friend votes without an account, the pl
   await page.getByRole('button', { name: 'Yapacak bir şey bulamadım' }).click();
   await page.getByRole('button', { name: 'Planlarım', exact: true }).click();
   await expect(page.getByText('Ece').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Kesinleştir', exact: true }).click();
+  await page.getByRole('button', { name: 'Kesinleştir', exact: true }).first().click();
   await expect(page.getByText('Kesinleşti', { exact: false }).first()).toBeVisible();
 
   await friend.reload();

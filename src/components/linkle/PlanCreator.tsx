@@ -56,13 +56,13 @@ export function PlanCreator({ seed, onRestart, onBack, onHome }: { seed?: PlanSe
   const current = ideas.find(i => !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i)));
   const reviewing = !!form.planning || !current;
   // Likes and the final decision teach the suggestions; a failure here must not interrupt choosing.
-  const learn = (idea: Idea, kind: 'chosen' | 'final') => { if (idea.ideaId) void requestJSON('/api/ideas/choose', post({ ideaId: idea.ideaId, area: idea.area.slice(0, 80), kind })).catch(() => {}); };
+  const learn = (idea: Idea, kind: 'chosen' | 'final' | 'passed') => { if (idea.ideaId) void requestJSON('/api/ideas/choose', post({ ideaId: idea.ideaId, area: idea.area.slice(0, 80), kind })).catch(() => {}); };
   const like = (idea: Idea) => {
     const next = [...list<Idea>(latest.current.chosen), idea];
     set({ chosen: JSON.stringify(next), planning: next.length % 4 === 0 ? '1' : '' });
     learn(idea, 'chosen');
   };
-  const pass = (idea: Idea) => set({ passed: JSON.stringify([...list<string>(latest.current.passed), key(idea)]) });
+  const pass = (idea: Idea) => { set({ passed: JSON.stringify([...list<string>(latest.current.passed), key(idea)]) }); learn(idea, 'passed'); };
   const remove = (idea: Idea) => set({ chosen: JSON.stringify(chosen.filter(c => !same(c, idea))), passed: JSON.stringify([...passed, key(idea)]) });
   const decide = (idea: Idea) => { set({ decided: key(idea), planning: '1' }); learn(idea, 'final'); };
   const upcoming = ideas.find(i => current && key(i) !== key(current) && !passed.includes(key(i)) && !chosen.some(c => key(c) === key(i)));

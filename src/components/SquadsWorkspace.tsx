@@ -6,7 +6,8 @@ import type {GroupDestination} from '../lib/groupDestination';
 import {GroupInfo} from './GroupInfo';
 import {GroupAvatar} from './GroupAvatar';
 import {createPortal} from 'react-dom';
-import {Dices,Plus,Search,X} from 'lucide-react';
+import {Dices,MessageCircle,Plus,Search,X} from 'lucide-react';
+import {EmptyState} from './EmptyState';
 import {FriendRow,NewChat,useFriendChats} from './FriendChats';
 import {previewText} from '../lib/eventMessage';
 import { GroupChat } from './GroupChat';
@@ -145,7 +146,7 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
     </form>}
     {loading && <p>Gruplar yükleniyor…</p>}
     {friends.error && <p role="alert" className="text-amber-200 text-sm">{friends.error}</p>}
-    {!loading && !groups.length && !friends.chats.length && <p className="text-sm text-periwinkle/60">Henüz sohbetin yok. “+” ile arkadaş ekle ya da grup kur.</p>}
+    {!loading && !groups.length && !friends.chats.length && <EmptyState icon={<MessageCircle size={28} strokeWidth={1.5} />} title="Sohbetin boş" hint="Sağ üstteki + ile bir arkadaş ekle ya da grup kur." />}
     {/* Groups and friends in one list, most recent first. */}
     <div>{(()=>{
       const wanted=(name:string)=>name.toLocaleLowerCase('tr').includes(search.toLocaleLowerCase('tr'));

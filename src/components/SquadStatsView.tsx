@@ -80,7 +80,7 @@ export const SquadStatsView: React.FC<SquadStatsViewProps> = ({
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-cyan bg-cyan/10 px-2 py-0.5 rounded-full border border-cyan/20 flex items-center gap-1">
                   <BarChart3 className="w-3 h-3 text-cyan" />
-                  Squad Wrapped 2026
+                  Grubun yıl özeti
                 </span>
                 <span className="text-[9px] font-bold text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded">
                   VIP Grup Özeti
@@ -126,7 +126,7 @@ export const SquadStatsView: React.FC<SquadStatsViewProps> = ({
                 </div>
                 <div className="bg-navy-950/70 border border-white/10 px-3 py-1.5 rounded-xl text-center">
                   <div className="text-base font-black text-pink-400 font-mono">140+</div>
-                  <div className="text-[8px] text-periwinkle/50 font-bold uppercase">Kapsül Fotoğrafı</div>
+                  <div className="text-[8px] text-periwinkle/50 font-bold uppercase">Anı fotoğrafı</div>
                 </div>
               </div>
             </div>

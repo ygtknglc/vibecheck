@@ -54,3 +54,17 @@ test('engine route suggests, hides, learns from plans and cleans up with the acc
   } finally { await s.close(); }
 });
 test('catalog ids are what plans may carry', () => assert.ok(catalog.length > 0));
+
+test('a position is turned into an area on this server only, and bad positions are refused', { timeout: 60000 }, async () => {
+  const s = await testServer();
+  try {
+    const cookie = (await s.request('/api/auth/register', { name: 'Konum', email: 'where@example.test', password })).cookie;
+    const where = (query: string, as = cookie) => s.request(`/api/ai/nearest-area?${query}`, undefined, as);
+    assert.equal((await where('lat=abc&lon=29')).status, 400);
+    assert.equal((await where('lat=95&lon=29')).status, 400);
+    assert.equal((await where('lat=40.99')).status, 400);
+    assert.equal((await where('lat=40.99&lon=29.03', '')).status, 401);
+    const far = await where('lat=0&lon=0');
+    assert.equal(far.status, 200); assert.equal(far.body.area, null);
+  } finally { await s.close(); }
+});

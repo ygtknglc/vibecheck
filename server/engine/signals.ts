@@ -2,7 +2,8 @@ import type Database from 'better-sqlite3';
 import { activityById } from './catalog';
 import { areaKey } from './places';
 
-const weights = { chosen: 1, vote: 2, final: 4 } as const;
+// A pass counts against an idea for its owner only; it is never shared with the community totals.
+const weights = { chosen: 1, vote: 2, final: 4, passed: -1 } as const;
 export type Signal = { activity: string; area: string; kind: keyof typeof weights; actor: string; owner: number };
 
 export function initSignals(db: Database.Database) {
@@ -23,7 +24,7 @@ export function recordSignal(db: Database.Database, { activity, area, kind, acto
 
 /** Anonymous totals for an area, from everyone except the person asking. */
 export function communitySignals(db: Database.Database, area: string, viewer: number) {
-  const rows = db.prepare(`SELECT activity, SUM(weight) AS score, COUNT(DISTINCT owner_id) AS accounts FROM idea_signals WHERE area = ? AND owner_id != ? AND ${allowed} GROUP BY activity`).all(areaKey(area), viewer) as { activity: string; score: number; accounts: number }[];
+  const rows = db.prepare(`SELECT activity, SUM(weight) AS score, COUNT(DISTINCT owner_id) AS accounts FROM idea_signals WHERE area = ? AND owner_id != ? AND weight > 0 AND ${allowed} GROUP BY activity`).all(areaKey(area), viewer) as { activity: string; score: number; accounts: number }[];
   return new Map(rows.map(r => [r.activity, { score: r.score, accounts: r.accounts }]));
 }
 

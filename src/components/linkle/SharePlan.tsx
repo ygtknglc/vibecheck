@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarPlus, ChevronLeft, ChevronRight, Home, Megaphone, Send, Users, X } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, Copy, Home, Link2, Megaphone, Send, Users, X } from 'lucide-react';
 import { api } from '../../sync/api';
 import { eventMessage } from '../../lib/eventMessage';
 import type { Idea } from '../../lib/linkPlan';
@@ -20,6 +20,7 @@ export function SharePlan({ idea, place, close, home }: { idea: Idea; place?: Pl
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [done, setDone] = useState<string[]>([]);
+  const [voteLink, setVoteLink] = useState('');
   const location = (place?.name || idea.area).slice(0, 100);
   const point = place && { lat: place.lat, lng: place.lon, name: place.name, address: place.address };
 
@@ -39,6 +40,12 @@ export function SharePlan({ idea, place, close, home }: { idea: Idea; place?: Pl
     await api('/api/social', { activity: idea.title, tag: 'Buluşma', location, timeframe: new Date(at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), lookingFor: 'Arkadaşlarım', audience: 'friends', expiresAt: at + 7200000, ...(point ? { point } : {}) });
     setDone(d => [...d, 'post']); setNotice('Akışta arkadaşlarınla paylaşıldı.');
   });
+  // Friends outside the app vote on the day: the chosen time and the two days after it.
+  const addVote = () => run(async at => {
+    const { token } = await api<{ token: string }>('/api/link-plans', { prompt: idea.title, activities: [idea], times: [at, at + 86400000, at + 2 * 86400000] });
+    setVoteLink(`${window.location.origin}/p/${token}`); setDone(d => [...d, 'vote']); setNotice('Oylama linki hazır. Arkadaşların uygulamaya girmeden gün seçebilir.');
+  });
+  const copy = async () => { try { await navigator.clipboard.writeText(voteLink); setNotice('Link kopyalandı.'); } catch { setNotice('Linki seçip kopyalayabilirsin.'); } };
   const pick = async (kind: 'friend' | 'group') => {
     setPicking(kind); setTargets(null); setError(''); setNotice('');
     try {
@@ -66,6 +73,8 @@ export function SharePlan({ idea, place, close, home }: { idea: Idea; place?: Pl
         <div className="share-when"><label>Tarih<input type="date" value={day} onChange={e => setDay(e.target.value)} /></label><label>Saat<input type="time" value={time} onChange={e => setTime(e.target.value)} /></label></div>
         {row(CalendarPlus, 'Etkinliklere ekle', 'Herkes görebilir', () => void addEvent(), done.includes('event'))}
         {row(Megaphone, 'Akışta paylaş', 'Arkadaşların görür', () => void addPost(), done.includes('post'))}
+        {row(Link2, 'Oylama linki oluştur', 'Giriş yapmadan gün seçsinler', () => void addVote(), done.includes('vote'))}
+        {voteLink && <div className="vote-link"><code data-testid="vote-link">{voteLink}</code><button type="button" aria-label="Linki kopyala" onClick={() => void copy()}><Copy size={16} aria-hidden="true" /></button></div>}
         {row(Send, 'Arkadaşa gönder', 'Özel mesaj olarak', () => void pick('friend'))}
         {row(Users, 'Gruba gönder', 'Grup sohbetine', () => void pick('group'))}
         <button type="button" className="card-primary w-full flex items-center justify-center gap-2" onClick={home}><Home size={17} aria-hidden="true" />Ana ekrana dön</button>

@@ -1,9 +1,10 @@
 import type Database from 'better-sqlite3';
 import type { Activity, Category } from './catalog';
 import { areaKey, placeKinds } from './places';
+import { bundled, type Local } from './localVenues';
 
 export type Venue = { name: string; address: string; lat: number; lon: number };
-type Options = { city?: string; fetch?: typeof fetch; now?: number; gap?: number };
+type Options = { city?: string; fetch?: typeof fetch; now?: number; gap?: number; local?: Local };
 
 const WEEK = 7 * 86400000;
 const agent = { 'User-Agent': 'VibeCheck/1.0 (local personal planning app)', 'Accept-Language': 'tr' };
@@ -14,7 +15,7 @@ const terms: Record<string, [string, string]> = {
   theme: ['lunapark', 'theme park'], golf: ['mini golf', 'miniature golf'], zoo: ['hayvanat bahçesi', 'zoo'], library: ['kütüphane', 'library'],
   bookshop: ['kitabevi', 'book shop'], museum: ['müze', 'museum'], gallery: ['sanat galerisi', 'art gallery'], theatre: ['tiyatro', 'theatre'],
   cinema: ['sinema', 'cinema'], bowling: ['bowling', 'bowling alley'], billiards: ['bilardo', 'billiards'], escape: ['kaçış oyunu', 'escape game'],
-  karaoke: ['karaoke', 'karaoke'], climbing: ['tırmanış', 'climbing'], pool: ['yüzme havuzu', 'swimming pool'], ice: ['buz pisti', 'ice rink'], aquarium: ['akvaryum', 'aquarium'],
+  karaoke: ['karaoke', 'karaoke'], climbing: ['tırmanış', 'climbing'], pool: ['yüzme havuzu', 'swimming pool'], ice: ['buz pisti', 'ice rink'], aquarium: ['akvaryum', 'aquarium'], hamam: ['hamam', 'turkish bath'], pier: ['iskele', 'ferry terminal'],
 };
 // Venues of these kinds are often filed as cafés or arcades, so the name is enough.
 const byName = new Set(['billiards', 'bowling', 'karaoke', 'escape', 'climbing', 'pool', 'ice', 'golf']);
@@ -25,9 +26,12 @@ const fallbacks: Record<Category, string> = { spor: 'park', doga: 'park', sanat:
 let queue: Promise<unknown> = Promise.resolve();
 
 /** Named places of one kind near an area. Undefined when the map service cannot answer. */
-export async function venuesNear(db: Database.Database, kindId: string, area: string, { city, fetch: request = fetch, now = Date.now(), gap = 1100 }: Options = {}): Promise<Venue[] | undefined> {
+export async function venuesNear(db: Database.Database, kindId: string, area: string, { city, fetch: request = fetch, now = Date.now(), gap = 1100, local }: Options = {}): Promise<Venue[] | undefined> {
   const kind = placeKinds[kindId];
   if (!kind) return [];
+  // The list kept on this machine answers first; the map service only fills gaps.
+  const known = ((local || await bundled()).venues(kindId, area, city)) ?? [];
+  if (known.length >= 3) return known;
   db.exec('CREATE TABLE IF NOT EXISTS venue_results(query TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL)');
   const inCity = city?.trim() && !area.includes(',') && areaKey(city) !== areaKey(area);
   const where = inCity ? `${area.trim()}, ${city!.trim()}` : area.trim();
@@ -59,12 +63,12 @@ export async function venuesNear(db: Database.Database, kindId: string, area: st
       })).filter((v: Venue) => Number.isFinite(v.lat) && Number.isFinite(v.lon)).slice(0, 5);
       if (!venues.length) continue;
       if (db.open) db.prepare('INSERT OR REPLACE INTO venue_results VALUES (?, ?, ?)').run(key, JSON.stringify(venues), now);
-      return venues;
+      return [...known, ...venues.filter(v => !known.some(k => k.name === v.name))].slice(0, 5);
     }
-    return [];
+    return known;
   } catch {
     console.error(JSON.stringify({ event: 'venues_failed' }));
-    return saved?.length ? saved : undefined;
+    return saved?.length ? saved : known.length ? known : undefined;
   }
 }
 

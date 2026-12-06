@@ -7,6 +7,8 @@ import { recommend, type EngineRequest } from './engine/rank';
 import { placesNear } from './engine/places';
 import { recommendVenues } from './engine/venues';
 import { createSemantic } from './engine/semantic';
+import { bundled } from './engine/localVenues';
+import { describeWeather, weatherAt } from './engine/weather';
 import { communitySignals, hiddenIdeas, hideIdea, initSignals, ownSignals, recordSignal, setSharing, sharing, totalSignals } from './engine/signals';
 import type { IdeaResult } from '../src/lib/linkPlan';
 
@@ -31,13 +33,20 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     if (!request) { res.status(400).json({ error: 'Seçimler eksik. Baştan seçip tekrar dene.' }); return; }
     const userId: number = res.locals.user.id, now = Date.now();
     const own = ownSignals(db, userId), community = communitySignals(db, request.area, userId);
-    const [places, fit, affinity] = await Promise.all([
+    const liked = new Map([...own].filter(([, score]) => score > 0));
+    const spot = (await bundled()).center(request.area, request.city);
+    const [fetched, weather, fit, affinity] = await Promise.all([
       process.env.PLACES_DISABLED === '1' ? undefined : placesNear(db, request.area, { city: request.city, patience: 1500 }),
+      process.env.PLACES_DISABLED === '1' || !spot ? undefined : weatherAt(db, spot.lat, spot.lon, { now }),
       semantic?.context(request, now),
-      semantic?.similar(own.size ? own : new Map([...community].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([id, v]) => [id, v.score]))),
+      semantic?.similar(liked.size ? liked : new Map([...community].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([id, v]) => [id, v.score]))),
     ]);
-    const result = recommend(request, { now, places, own, community, affinity, semantic: fit, hidden: hiddenIdeas(db, userId), totalSignals: totalSignals(db) });
-    res.json({ source: 'engine', ...result } satisfies IdeaResult);
+    // When the map service is silent, the list kept on this machine still says what exists nearby.
+    const places = fetched ?? (process.env.PLACES_DISABLED === '1' ? undefined : (await bundled()).places(request.area, request.city));
+    const result = recommend(request, { now, weather, places, own, community, affinity, semantic: fit, hidden: hiddenIdeas(db, userId), totalSignals: totalSignals(db) });
+    const state = weather && describeWeather(weather);
+    const note = [state && `${state} hava: ${weather!.temperature >= 33 ? 'serin' : 'kapalı mekân'} öneriler öne alındı.`, result.note].filter(Boolean).join(' ') || undefined;
+    res.json({ source: 'engine', ...result, note } satisfies IdeaResult);
   }));
 
   /** Where the decided activity can be done. null means the map could not tell. */
@@ -48,9 +57,16 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     res.json(process.env.PLACES_DISABLED === '1' ? { places: null } : await recommendVenues(db, activity, area, { city: typeof city === 'string' ? city : undefined }));
   }));
 
+  /** Turns a position into the nearest area of the location picker. The position is not stored. */
+  app.get('/api/ai/nearest-area', asyncRoute(async (req, res) => {
+    const lat = Number(req.query.lat), lon = Number(req.query.lon);
+    if (typeof req.query.lat !== 'string' || typeof req.query.lon !== 'string' || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) { res.status(400).json({ error: 'Konum anlaşılamadı.' }); return; }
+    res.json({ area: (await bundled()).nearest(lat, lon) ?? null });
+  }));
+
   app.post('/api/ideas/choose', (req, res) => {
     const { ideaId, area, kind } = req.body || {};
-    if (typeof ideaId !== 'string' || !activityById.has(ideaId) || typeof area !== 'string' || !area.trim() || area.length > 80 || !['chosen', 'final'].includes(kind)) { res.status(400).json({ error: 'Seçim kaydedilemedi.' }); return; }
+    if (typeof ideaId !== 'string' || !activityById.has(ideaId) || typeof area !== 'string' || !area.trim() || area.length > 80 || !['chosen', 'final', 'passed'].includes(kind)) { res.status(400).json({ error: 'Seçim kaydedilemedi.' }); return; }
     const owner: number = res.locals.user.id;
     recordSignal(db, { activity: ideaId, area, kind, actor: `u:${owner}`, owner });
     res.json({ success: true });

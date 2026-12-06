@@ -19,13 +19,13 @@ test('public deployment fails closed for missing settings and accepts only expli
   assert.throws(()=>validateRuntime({...valid,RESTIC_PASSWORD:''}),/remote backup/);
 });
 
-test('backup retention preserves recent snapshots, two last recovery points and unrelated files',async()=>{
+test('backup retention preserves recent snapshots, thirty last recovery points and unrelated files',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'vibe-retention-'));
   try {
-    for(const day of ['01','02','03']){const dir=path.join(root,`vibecheck-2025-01-${day}T00-00-00-000Z`);await mkdir(dir);await utimes(dir,new Date('2025-01-01'),new Date('2025-01-01'));}
+    for(let n=1;n<=35;n++){const day=String(n).padStart(2,'0');const dir=path.join(root,`vibecheck-2025-01-${day}T00-00-00-000Z`);await mkdir(dir);await utimes(dir,new Date('2025-01-01'),new Date('2025-01-01'));}
     await mkdir(path.join(root,'unrelated'));await writeFile(path.join(root,'keep.txt'),'keep');
     await pruneBackups(root,1);
-    const names=await readdir(root);assert.equal(names.filter(n=>n.startsWith('vibecheck')).length,2);assert.ok(names.includes('unrelated'));assert.ok(names.includes('keep.txt'));
+    const names=await readdir(root);assert.equal(names.filter(n=>n.startsWith('vibecheck')).length,30);assert.ok(names.includes('unrelated'));assert.ok(names.includes('keep.txt'));
   } finally {await rm(root,{recursive:true,force:true});}
 });
 
