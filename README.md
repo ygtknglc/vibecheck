@@ -10,8 +10,18 @@ olduğunu sorar, fotoğraflı kartlar getirir. Sağa kaydırmak beğenir, sola k
 Beğendiklerin arasından son kararı verirsin; uygulama bunu yapabileceğin yerleri kendi haritasında gösterir.
 Konum, Ayarlar’daki “Konumun (semt veya şehir)” alanından alınır.
 
-Arkadaş oylamalı link planlarının sayfaları (`/p/<token>`) ve “Planlarım” ekranı eski linkler için
-duruyor; arayüzden yeni link oluşturma şu an yok.
+Seçtiğin fikir için “Oylama linki oluştur” ile hesabı olmayan arkadaşlarının da oy verebildiği bir
+sayfa (`/p/<token>`) üretebilirsin; oy gelince bildirim alırsın.
+
+## Grup planı
+
+Grup sohbetindeki “+” tek ekranda üç soru sorar: ne yapalım, ne zaman, nerede. Fikre göre yer
+önerilir; seçmezsen ilk öneri kullanılır. Arkadaşlar fikir ekler, sonra fikir, saat ve yer için
+oylanır ve plan kesinleşir.
+
+## Lisans
+
+MIT, bkz. `LICENSE`. Harita verisi © OpenStreetMap katkıcıları, mekân listesi Wikidata (CC0).
 
 Öneriler API anahtarı istemez. Yerel öneri modelini bir kez indirin (yaklaşık 135 MB, `models/` içine):
 
