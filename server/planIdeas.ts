@@ -27,7 +27,8 @@ function parseRequest(body: any): EngineRequest | undefined {
 
 export function installPlanIdeas(app: Express, db: Database.Database) {
   initSignals(db);
-  const semantic = process.env.MODEL_DISABLED === '1' ? undefined : createSemantic(() => loadEmbedder());
+  const semantic = process.env.MODEL_DISABLED === '1' ? undefined
+    : createSemantic(() => loadEmbedder(false, model => console.log(JSON.stringify({ event: 'model_loaded', model }))));
   semantic?.warm();
 
   app.post('/api/ai/plan-ideas', asyncRoute(async (req, res) => {
@@ -36,12 +37,13 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     const userId: number = res.locals.user.id, now = Date.now();
     const own = ownSignals(db, userId), community = communitySignals(db, request.area, userId);
     const liked = new Map([...own].filter(([, score]) => score > 0));
+    const passed = new Map([...own].filter(([, score]) => score < 0));
     const spot = (await bundled()).center(request.area, request.city);
     const [fetched, weather, fit, affinity] = await Promise.all([
       process.env.PLACES_DISABLED === '1' ? undefined : placesNear(db, request.area, { city: request.city, patience: 1500 }),
       process.env.PLACES_DISABLED === '1' || !spot ? undefined : weatherAt(db, spot.lat, spot.lon, { now }),
       semantic?.context(request, now),
-      semantic?.similar(liked.size ? liked : new Map([...community].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([id, v]) => [id, v.score]))),
+      semantic?.similar(liked.size ? liked : new Map([...community].sort((a, b) => b[1].score - a[1].score).slice(0, 5).map(([id, v]) => [id, v.score])), passed),
     ]);
     // When the map service is silent, the list kept on this machine still says what exists nearby.
     const places = fetched ?? (process.env.PLACES_DISABLED === '1' ? undefined : (await bundled()).places(request.area, request.city));

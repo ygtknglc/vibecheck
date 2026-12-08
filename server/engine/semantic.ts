@@ -38,14 +38,21 @@ export function createSemantic(load: () => Promise<Embedder>, patience = 5000) {
       if (!query) queries.set(text, query = (await loaded.embed([text]))[0]);
       return spread(catalog.map((a, i) => [a.id, dot(query!, loaded.vectors[i])]));
     },
-    /** How close each other activity is to the ones already liked. */
-    async similar(liked: Map<string, number>) {
+    /**
+     * How close each other activity is to the user's swipe history: near what they liked scores higher,
+     * near what they swiped away scores lower. Stronger likes (a vote, a final pick) count more.
+     */
+    async similar(liked: Map<string, number>, passed: Map<string, number> = new Map()) {
       if (!liked.size) return;
       const loaded = await model();
       if (!loaded) return;
-      const anchors = catalog.flatMap((a, i) => liked.has(a.id) ? [loaded.centered[i]] : []);
-      if (!anchors.length) return;
-      return new Map(catalog.flatMap((a, i) => liked.has(a.id) ? [] : [[a.id, Math.max(0, ...anchors.map(v => dot(v, loaded.centered[i])))] as const]));
+      const anchors = (history: Map<string, number>) => catalog.flatMap((a, i) => history.has(a.id)
+        ? [{ vector: loaded.centered[i], weight: Math.min(1, 0.75 + 0.0625 * Math.abs(history.get(a.id)!)) }] : []);
+      const likes = anchors(liked), passes = anchors(passed);
+      if (!likes.length) return;
+      const closest = (list: typeof likes, i: number) => Math.max(0, ...list.map(({ vector, weight }) => weight * dot(vector, loaded.centered[i])));
+      return new Map(catalog.flatMap((a, i) => liked.has(a.id) || passed.has(a.id) ? []
+        : [[a.id, Math.max(0, closest(likes, i) - 0.5 * closest(passes, i))] as const]));
     },
   };
 }

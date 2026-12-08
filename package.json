@@ -14,6 +14,7 @@
     "backup": "node --import tsx scripts/backup.ts",
     "backup:verify": "node --import tsx scripts/verify-backup.ts",
     "model:download": "tsx scripts/download-model.ts",
+    "catalog:export": "tsx scripts/export-catalog.ts",
     "test:e2e": "npm run build && { playwright test --grep-invert @linkle; old=$?; playwright test --grep @linkle && exit $old; }",
     "production:check": "node --import tsx scripts/check-production.ts",
     "privacy:ledger": "node --import tsx scripts/export-deletions.ts",
