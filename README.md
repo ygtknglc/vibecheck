@@ -3,7 +3,8 @@
 **English:** Social app for making plans with friends: swipe through activity ideas, vote as a group,
 chat and let the app find a time everyone is free. Suggestions are ranked by a multilingual
 sentence-embedding model (multilingual-e5-small), fine-tuned on Turkish and English activity
-descriptions and served locally, so no user data leaves the server. Built with TypeScript, React 19,
+descriptions and served locally, so no user data leaves the server. Fine-tuning raised Recall@5 on 848
+held-out queries from 53.7% to 64.6%. Built with TypeScript, React 19,
 Express and SQLite.
 
 *Türkçe açıklama aşağıda.*
@@ -31,6 +32,7 @@ etkinlik kataloğundan üretilen Türkçe ve İngilizce örneklerle fine-tune ed
 - **Swipe geçmişi:** beğenilen kartlara yakın fikirler öne çıkar, sola kaydırılanlara yakın olanlar geri düşer.
   Son karar ve oylar, tek bir sağa kaydırmadan daha çok sayılır.
 
+Fine-tune, eğitimde görülmemiş 848 sorguda Recall@5 değerini %53,7'den %64,6'ya çıkardı (MRR@10: 0,517 → 0,565).
 Eğitim hattı, veri seti ve ölçüm sonuçları için bkz. [`training/README.md`](training/README.md).
 Fine-tune edilmiş model `models/ygtknglc/vibecheck-e5-small` içinde yoksa temel model kullanılır.
 

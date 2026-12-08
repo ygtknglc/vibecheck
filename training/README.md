@@ -47,6 +47,17 @@ category. One template per language is held out, so evaluation measures phrasing
 Recall@5 and MRR@10 to `training/results.json`. A context query counts as a hit when its activity is in
 the top 5; a taste query counts any activity from the liked category.
 
+## Results
+
+Held-out queries (848, phrasings never seen in training), ranking all 212 activities:
+
+| Model | Recall@5 | MRR@10 |
+|---|---|---|
+| `multilingual-e5-small` (base) | 53.7% | 0.517 |
+| VibeCheck fine-tuned (3 epochs, 1,696 pairs) | **64.6%** | **0.565** |
+
+Fine-tuning raised Recall@5 by 10.9 points (about 20% relative). Raw numbers: [`results.json`](results.json).
+
 ## How the app uses it
 
 `server/engine/semantic.ts` scores ideas two ways with the model:
