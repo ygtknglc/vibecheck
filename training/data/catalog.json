@@ -1,0 +1,4263 @@
+[
+ {
+  "id": "walk",
+  "title": "Yeni bir sokak keşfet",
+  "description": "Daha önce girmediğin sokaklardan yürü, hoşuna giden üç şeyi not et.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "kesif"
+ },
+ {
+  "id": "photo-walk",
+  "title": "Fotoğraf yürüyüşü",
+  "description": "Bir tema seçip mahallede o temanın fotoğraflarını çekin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat",
+  "times": [
+   "morning",
+   "noon",
+   "evening"
+  ]
+ },
+ {
+  "id": "city-route",
+  "title": "Semt turu ve yemek molası",
+  "description": "Bilmediğiniz bir semti gezip sevdiğiniz bir yerde mola verin.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 240,
+  "budget": 2,
+  "category": "kesif",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "color-hunt",
+  "title": "Renk avı",
+  "description": "Tek bir rengin peşinden küçük bir keşfe çıkın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "sunset",
+  "title": "Gün batımı molası",
+  "description": "Batıyı gören bir noktada telefonu bırakıp güneşin inişini izleyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "doga",
+  "times": [
+   "evening"
+  ],
+  "place": "viewpoint"
+ },
+ {
+  "id": "sketch-walk",
+  "title": "Manzara eskizi",
+  "description": "Yürürken durup beş dakikalık hızlı eskizler çizin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "breakfast",
+  "title": "Açık havada kahvaltı",
+  "description": "Evden ya da fırından aldıklarınızla parkta kahvaltı edin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "picnic",
+  "title": "Küçük bir piknik",
+  "description": "Herkes bir şey getirsin, parkta örtü serip oturun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 90,
+  "budget": 2,
+  "category": "yemek",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "book-park",
+  "title": "Parkta kitap molası",
+  "description": "Bir bankta ya da çimde yarım saat yalnız okuyun, sonra bir cümle paylaşın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "rahat",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "park-walk",
+  "title": "Parkta uzun yürüyüş",
+  "description": "En yakın büyük parkta bir tur atıp temiz hava alın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 60,
+  "budget": 1,
+  "category": "doga",
+  "place": "park"
+ },
+ {
+  "id": "coast-walk",
+  "title": "Sahil yürüyüşü",
+  "description": "Deniz ya da göl kıyısında acelesiz yürüyün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 1,
+  "category": "doga",
+  "place": "beach"
+ },
+ {
+  "id": "beach-day",
+  "title": "Plaj günü",
+  "description": "Havlunuzu alıp günün birkaç saatini kumda ve suda geçirin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 20,
+  "minutes": 240,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "beach"
+ },
+ {
+  "id": "sea-swim",
+  "title": "Yüzme molası",
+  "description": "Güvenli, izin verilen bir kıyıda kısa bir yüzme yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 90,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "beach"
+ },
+ {
+  "id": "hike",
+  "title": "Doğa yürüyüşü",
+  "description": "İşaretli bir parkurda birkaç saatlik yürüyüşe çıkın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 240,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "forest",
+  "title": "Orman havası",
+  "description": "Ağaçlık bir alanda yürüyüp sessizliği dinleyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 120,
+  "budget": 1,
+  "category": "doga",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "cycling",
+  "title": "Bisiklet turu",
+  "description": "Bisiklet yolunda ya da sahilde pedal çevirin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 2,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ]
+ },
+ {
+  "id": "skating",
+  "title": "Paten denemesi",
+  "description": "Düz bir zeminde paten ya da kaykay deneyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 2,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "running",
+  "title": "Birlikte koşu",
+  "description": "Konuşabileceğiniz tempoda kısa bir koşu yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 40,
+  "budget": 1,
+  "category": "spor",
+  "times": [
+   "morning",
+   "evening"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "outdoor-gym",
+  "title": "Parkta egzersiz",
+  "description": "Açık hava spor aletlerinde kısa bir devre kurun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 40,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "yoga-park",
+  "title": "Çimde esneme",
+  "description": "Parkta bir matla yirmi dakikalık esneme ya da yoga yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 40,
+  "budget": 1,
+  "category": "rahat",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "frisbee",
+  "title": "Frizbi maçı",
+  "description": "Geniş bir çimde frizbi atın, küçük bir oyun kurun.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 14,
+  "minutes": 60,
+  "budget": 1,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "badminton",
+  "title": "Badminton",
+  "description": "İki raket bir top: rüzgârsız bir köşede oynayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "volleyball",
+  "title": "Plaj ya da çim voleybolu",
+  "description": "Ağ olsun olmasın iki takım kurup oynayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "group"
+  ],
+  "min": 4,
+  "max": 16,
+  "minutes": 90,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon",
+   "evening"
+  ]
+ },
+ {
+  "id": "football",
+  "title": "Halı saha maçı",
+  "description": "Sahayı ayırtıp iki takım olarak maç yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "group"
+  ],
+  "min": 8,
+  "max": 22,
+  "minutes": 75,
+  "budget": 2,
+  "category": "spor",
+  "place": "pitch"
+ },
+ {
+  "id": "basketball",
+  "title": "Sokak basketbolu",
+  "description": "Açık bir potada yarı saha maçı ya da şut yarışı yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 60,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ]
+ },
+ {
+  "id": "table-tennis-park",
+  "title": "Açık hava masa tenisi",
+  "description": "Parktaki masada raketleri alıp kısa setler oynayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "dodgeball",
+  "title": "Yakar top",
+  "description": "Çocukluk oyununu geri getirin: iki takım, bir top.",
+  "environment": "Outdoor",
+  "teams": [
+   "group"
+  ],
+  "min": 6,
+  "max": 24,
+  "minutes": 60,
+  "budget": 1,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "treasure-hunt",
+  "title": "Mahallede hazine avı",
+  "description": "Birbirinize ipuçları hazırlayıp sırayla çözün.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 20,
+  "minutes": 120,
+  "budget": 1,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon",
+   "evening"
+  ]
+ },
+ {
+  "id": "orienteering",
+  "title": "Haritayla hedef bulma",
+  "description": "Haritadan üç nokta seçip navigasyonsuz bulmaya çalışın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif"
+ },
+ {
+  "id": "random-bus",
+  "title": "Rastgele durak",
+  "description": "Bir hatta binip zar kaç gösterirse o kadar durak sonra inin ve gezin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 150,
+  "budget": 1,
+  "category": "kesif",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "ferry",
+  "title": "Vapur turu",
+  "description": "Kısa bir vapur yolculuğu yapıp güvertede çay için.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif",
+  "place": "pier"
+ },
+ {
+  "id": "viewpoint",
+  "title": "Manzara noktası",
+  "description": "Şehre yukarıdan bakılan bir seyir noktasına çıkın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 1,
+  "category": "kesif",
+  "place": "viewpoint"
+ },
+ {
+  "id": "night-view",
+  "title": "Gece manzarası",
+  "description": "Güvenli ve aydınlık bir seyir noktasından şehir ışıklarını izleyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 60,
+  "budget": 1,
+  "category": "doga",
+  "times": [
+   "night"
+  ],
+  "place": "viewpoint"
+ },
+ {
+  "id": "stargazing",
+  "title": "Yıldız izleme",
+  "description": "Işıktan uzak, güvenli bir yerde gökyüzüne bakıp takımyıldız arayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 1,
+  "category": "doga",
+  "times": [
+   "night"
+  ]
+ },
+ {
+  "id": "birdwatching",
+  "title": "Kuş gözlemi",
+  "description": "Parkta ya da kıyıda gördüğünüz kuş türlerini sayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme",
+  "times": [
+   "morning"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "plant-walk",
+  "title": "Bitki tanıma turu",
+  "description": "Gördüğünüz ağaç ve çiçeklerin adını öğrenin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme",
+  "seasons": [
+   "spring",
+   "summer"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "historic-walk",
+  "title": "Tarihi yapı turu",
+  "description": "Yakındaki tarihi yapıları gezip hikâyelerini okuyun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 120,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "historic"
+ },
+ {
+  "id": "architecture",
+  "title": "Mimari avı",
+  "description": "En ilginç kapı, pencere ve cepheleri bulup fotoğraflayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "historic"
+ },
+ {
+  "id": "street-art",
+  "title": "Sokak sanatı turu",
+  "description": "Duvar resimlerinin izini sürüp favorinizi seçin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 1,
+  "category": "sanat",
+  "times": [
+   "noon"
+  ]
+ },
+ {
+  "id": "flea-market",
+  "title": "Pazar ve bit pazarı",
+  "description": "Tezgâhları gezip küçük bir bütçeyle en ilginç şeyi bulun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "market"
+ },
+ {
+  "id": "street-food",
+  "title": "Sokak lezzeti turu",
+  "description": "Üç farklı tezgâhtan küçük porsiyonlar tadın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "market"
+ },
+ {
+  "id": "ice-cream",
+  "title": "Dondurma yürüyüşü",
+  "description": "Dondurmanızı alıp uzun yoldan dönün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 45,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "spring",
+   "summer"
+  ],
+  "times": [
+   "noon",
+   "evening"
+  ]
+ },
+ {
+  "id": "tea-garden",
+  "title": "Çay bahçesi",
+  "description": "Açık havada çay söyleyip uzun uzun oturun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 75,
+  "budget": 1,
+  "category": "rahat",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "cafe"
+ },
+ {
+  "id": "bbq",
+  "title": "Mangal günü",
+  "description": "İzin verilen bir piknik alanında mangal yakın.",
+  "environment": "Outdoor",
+  "teams": [
+   "group"
+  ],
+  "min": 3,
+  "max": 25,
+  "minutes": 240,
+  "budget": 2,
+  "category": "yemek",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ]
+ },
+ {
+  "id": "camping",
+  "title": "Bir gece kamp",
+  "description": "İzinli bir kamp alanında çadır kurup bir gece kalın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 1200,
+  "budget": 3,
+  "category": "doga",
+  "seasons": [
+   "spring",
+   "summer"
+  ]
+ },
+ {
+  "id": "boat",
+  "title": "Tekne turu",
+  "description": "Günlük bir tekne turuna katılıp koyları görün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 20,
+  "minutes": 360,
+  "budget": 3,
+  "category": "kesif",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "canoe",
+  "title": "Kano ya da kürek",
+  "description": "Kiralama yapan bir noktada kısa bir kürek turu deneyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 90,
+  "budget": 3,
+  "category": "spor",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "horse",
+  "title": "At binme denemesi",
+  "description": "Bir binicilik tesisinde eğitmenli kısa bir tur yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 3,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "paintball",
+  "title": "Paintball",
+  "description": "Ekipman veren bir sahada takımlar halinde oynayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "group"
+  ],
+  "min": 6,
+  "max": 24,
+  "minutes": 150,
+  "budget": 3,
+  "category": "eglence",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ]
+ },
+ {
+  "id": "theme-park",
+  "title": "Lunapark günü",
+  "description": "Oyuncaklara binip pamuk şeker alın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 20,
+  "minutes": 240,
+  "budget": 3,
+  "category": "eglence",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "theme"
+ },
+ {
+  "id": "mini-golf",
+  "title": "Mini golf",
+  "description": "Parkurda sayı tutup küçük bir iddiaya girin.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 75,
+  "budget": 2,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "place": "golf"
+ },
+ {
+  "id": "zoo",
+  "title": "Hayvanları gözlem günü",
+  "description": "Hayvan parkını gezip en şaşırtıcı bilgiyi paylaşın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 180,
+  "budget": 2,
+  "category": "ogrenme",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "zoo"
+ },
+ {
+  "id": "outdoor-cinema",
+  "title": "Açık hava sineması",
+  "description": "Yazlık bir gösterimi yakalayın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 150,
+  "budget": 2,
+  "category": "kultur",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "open-concert",
+  "title": "Açık hava konseri",
+  "description": "Ücretsiz bir festival ya da konser programı bulun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 20,
+  "minutes": 150,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "summer"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "volunteer-clean",
+  "title": "Kıyı ya da park temizliği",
+  "description": "Eldiven ve torbayla bir saatlik temizlik yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 30,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "animal-feed",
+  "title": "Sokak hayvanlarına mama turu",
+  "description": "Mama ve su alıp mahallede güvenli noktalara bırakın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "kesif"
+ },
+ {
+  "id": "snow",
+  "title": "Kar günü",
+  "description": "Kar yağdıysa kartopu ve kardan adam zamanı.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 20,
+  "minutes": 90,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "winter"
+  ]
+ },
+ {
+  "id": "skiing",
+  "title": "Kayak ya da kızak",
+  "description": "Yakın bir kayak merkezine günübirlik gidin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 420,
+  "budget": 3,
+  "category": "spor",
+  "seasons": [
+   "winter"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "winter-chestnut",
+  "title": "Kestane yürüyüşü",
+  "description": "Sıcak kestane alıp ışıklı bir caddede yürüyün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "autumn-leaves",
+  "title": "Sonbahar yapraklarında yürüyüş",
+  "description": "Renk değiştiren ağaçların altında yürüyüp en güzel yaprağı seçin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "spring-bloom",
+  "title": "Çiçek açmış park turu",
+  "description": "Çiçek zamanı bir parkı ya da koruyu gezin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "spring"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "sunrise",
+  "title": "Gün doğumunu yakala",
+  "description": "Erken kalkıp güneşin doğuşunu izleyin, sonra sıcak bir şey için.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 75,
+  "budget": 1,
+  "category": "doga",
+  "times": [
+   "morning"
+  ],
+  "place": "viewpoint"
+ },
+ {
+  "id": "love-letter-bench",
+  "title": "Bankta mektup",
+  "description": "Yan yana oturup birbirinize kısa birer not yazın ve okuyun.",
+  "environment": "Outdoor",
+  "teams": [
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 45,
+  "budget": 1,
+  "category": "rahat",
+  "place": "park"
+ },
+ {
+  "id": "first-date-route",
+  "title": "İlk buluşmayı canlandırın",
+  "description": "İlk gittiğiniz rotayı yeniden yürüyüp o günü anlatın.",
+  "environment": "Outdoor",
+  "teams": [
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif"
+ },
+ {
+  "id": "cook",
+  "title": "Birlikte yeni bir tarif",
+  "description": "Daha önce yapmadığınız bir tarif deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 2,
+  "category": "yemek"
+ },
+ {
+  "id": "board-game",
+  "title": "Masa oyunu akşamı",
+  "description": "Evde ya da oyun kafede bir masa oyunu açın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "game-marathon",
+  "title": "Uzun masa oyunu buluşması",
+  "description": "Üç farklı oyunla küçük bir turnuva yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 180,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "music",
+  "title": "Birbirine müzik öner",
+  "description": "Sırayla birer şarkı açıp neden seçtiğinizi anlatın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "rahat",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "film",
+  "title": "Kısa film ve sohbet",
+  "description": "Birkaç kısa film izleyip puanlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "playlist",
+  "title": "Bir güne film müziği",
+  "description": "Gününüz bir film olsaydı çalacak listeyi hazırlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "origami",
+  "title": "Kâğıttan küçük dünyalar",
+  "description": "Birkaç origami modeli katlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "taste-test",
+  "title": "Kör tadım meydan okuması",
+  "description": "Gözler kapalı tadıp ne olduğunu tahmin edin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "oyun"
+ },
+ {
+  "id": "collage",
+  "title": "Hayal panosu yap",
+  "description": "Eski dergilerden bir yıllık hayal panosu hazırlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "art-date",
+  "title": "Birlikte seramik atölyesi",
+  "description": "Bir atölyede çamurdan kendi parçanızı yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 180,
+  "budget": 3,
+  "category": "sanat"
+ },
+ {
+  "id": "dinner",
+  "title": "Birlikte akşam yemeği",
+  "description": "Güzel bir sofrada acelesiz bir akşam yemeği yiyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 120,
+  "budget": 3,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "coffee-chat",
+  "title": "Kahve ve uzun sohbet",
+  "description": "Sakin bir kafede telefonsuz bir saat geçirin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 2,
+  "category": "rahat",
+  "place": "cafe"
+ },
+ {
+  "id": "drawing",
+  "title": "Çizim molası",
+  "description": "Önünüzdeki bir nesneyi ya da manzarayı çizin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 30,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "journal",
+  "title": "Günlük yazma saati",
+  "description": "Bir içecek hazırlayıp aklınızdakileri sayfalara dökün.",
+  "environment": "Indoor",
+  "teams": [
+   "solo"
+  ],
+  "min": 1,
+  "max": 1,
+  "minutes": 30,
+  "budget": 1,
+  "category": "rahat"
+ },
+ {
+  "id": "read-home",
+  "title": "Kendine okuma akşamı",
+  "description": "Telefonu başka odaya koyup bir kitaba gömülün.",
+  "environment": "Indoor",
+  "teams": [
+   "solo"
+  ],
+  "min": 1,
+  "max": 1,
+  "minutes": 60,
+  "budget": 1,
+  "category": "rahat",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "library",
+  "title": "Kütüphane keşfi",
+  "description": "Bir kütüphanede rastgele bir raftan kitap seçip karıştırın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "ogrenme",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "library"
+ },
+ {
+  "id": "bookshop",
+  "title": "Kitapçıda av",
+  "description": "Birbiriniz ya da kendiniz için bir kitap seçin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 2,
+  "category": "kultur",
+  "place": "bookshop"
+ },
+ {
+  "id": "museum",
+  "title": "Müze gezisi",
+  "description": "Bir müzede en çok durduğunuz eseri seçin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 120,
+  "budget": 2,
+  "category": "kultur",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "museum"
+ },
+ {
+  "id": "gallery",
+  "title": "Sergi turu",
+  "description": "Bir galeride güncel sergiyi gezip yorumlaşın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 60,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "gallery"
+ },
+ {
+  "id": "theatre",
+  "title": "Tiyatro akşamı",
+  "description": "Sahnedeki bir oyuna bilet alın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 150,
+  "budget": 3,
+  "category": "kultur",
+  "seasons": [
+   "winter",
+   "spring",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "theatre"
+ },
+ {
+  "id": "cinema",
+  "title": "Sinemada film",
+  "description": "Vizyondan bir film seçip büyük ekranda izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 140,
+  "budget": 2,
+  "category": "eglence",
+  "place": "cinema"
+ },
+ {
+  "id": "standup",
+  "title": "Stand-up gecesi",
+  "description": "Bir açık mikrofon ya da gösteride gülün.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 120,
+  "budget": 2,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "theatre"
+ },
+ {
+  "id": "concert-hall",
+  "title": "Canlı müzik dinletisi",
+  "description": "Küçük bir sahnede canlı müzik dinleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 120,
+  "budget": 3,
+  "category": "kultur",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "bowling",
+  "title": "Bowling",
+  "description": "Salonda iki üç el atıp skor tutun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 90,
+  "budget": 2,
+  "category": "oyun",
+  "place": "bowling"
+ },
+ {
+  "id": "billiards",
+  "title": "Bilardo",
+  "description": "Bir masa kiralayıp birkaç el oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 75,
+  "budget": 2,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "billiards"
+ },
+ {
+  "id": "darts",
+  "title": "Dart turnuvası",
+  "description": "Dart tahtası olan bir yerde küçük bir turnuva yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "table-football",
+  "title": "Langırt maçı",
+  "description": "İkişerli takımlarla langırt oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "oyun"
+ },
+ {
+  "id": "escape",
+  "title": "Kaçış odası",
+  "description": "Süre dolmadan bulmacaları çözüp odadan çıkın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 75,
+  "budget": 3,
+  "category": "eglence",
+  "place": "escape"
+ },
+ {
+  "id": "karaoke",
+  "title": "Karaoke",
+  "description": "Özel odada ya da evde sırayla şarkı söyleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 120,
+  "budget": 2,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "karaoke"
+ },
+ {
+  "id": "vr",
+  "title": "Sanal gerçeklik denemesi",
+  "description": "Bir oyun salonunda sanal gerçeklik deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 3,
+  "category": "eglence"
+ },
+ {
+  "id": "arcade",
+  "title": "Atari salonu",
+  "description": "Jetonlu makinelerde rekor kovalayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 60,
+  "budget": 2,
+  "category": "eglence"
+ },
+ {
+  "id": "console-night",
+  "title": "Konsol gecesi",
+  "description": "Evde ortak oynanan bir oyun açıp turnuva yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 120,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "coop-game",
+  "title": "İki kişilik hikâye oyunu",
+  "description": "Birlikte ilerlenen bir video oyunu bölümü bitirin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 120,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "puzzle",
+  "title": "Büyük yapboz",
+  "description": "Bin parçalık bir yapboza birlikte ya da tek başına girişin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 120,
+  "budget": 1,
+  "category": "rahat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ]
+ },
+ {
+  "id": "chess",
+  "title": "Satranç akşamı",
+  "description": "Birkaç el satranç oynayın ya da temel bir açılış öğrenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo"
+  ],
+  "min": 1,
+  "max": 2,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "tabu",
+  "title": "Anlat bakalım oyunu",
+  "description": "Yasak kelimeleri kullanmadan takım arkadaşınıza anlatın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 4,
+  "max": 16,
+  "minutes": 60,
+  "budget": 1,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "vampire",
+  "title": "Vampir köylü",
+  "description": "Bir anlatıcı seçip gizli roller oyunu oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 6,
+  "max": 20,
+  "minutes": 75,
+  "budget": 1,
+  "category": "oyun",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "silent-movie",
+  "title": "Sessiz sinema",
+  "description": "İki takım olup filmleri hareketlerle anlatın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 4,
+  "max": 20,
+  "minutes": 60,
+  "budget": 1,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "quiz",
+  "title": "Ev yapımı bilgi yarışması",
+  "description": "Herkes beş soru hazırlasın, puan tutun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 20,
+  "minutes": 75,
+  "budget": 1,
+  "category": "ogrenme",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "quiz-pub",
+  "title": "Bilgi yarışması gecesi",
+  "description": "Soru gecesi düzenleyen bir mekânda takım kurun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 120,
+  "budget": 2,
+  "category": "ogrenme",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "potluck",
+  "title": "Herkes bir tabak",
+  "description": "Herkes bir yemek getirsin, ortak sofra kurun.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 4,
+  "max": 25,
+  "minutes": 150,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "pizza-night",
+  "title": "Ev yapımı pizza",
+  "description": "Hamuru açın, herkes kendi pizzasını yapsın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 90,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "dessert-lab",
+  "title": "Tatlı denemesi",
+  "description": "Basit bir tatlı tarifi seçip birlikte yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 1,
+  "category": "yemek"
+ },
+ {
+  "id": "world-kitchen",
+  "title": "Bir ülke gecesi",
+  "description": "Bir ülke seçip yemeğini, müziğini ve filmini ayarlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 180,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "coffee-lab",
+  "title": "Evde kahve deneyi",
+  "description": "İki üç demleme yöntemi deneyip tadını karşılaştırın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 45,
+  "budget": 1,
+  "category": "ogrenme",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "cooking-class",
+  "title": "Mutfak atölyesi",
+  "description": "Şefli bir derste yeni bir mutfak öğrenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 180,
+  "budget": 3,
+  "category": "yemek"
+ },
+ {
+  "id": "breakfast-out",
+  "title": "Uzun serpme kahvaltı",
+  "description": "Güzel bir yerde acele etmeden kahvaltı edin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 120,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "morning"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "new-cuisine",
+  "title": "Hiç denemediğin mutfak",
+  "description": "Daha önce yemediğiniz bir mutfaktan bir şey tadın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 2,
+  "category": "yemek",
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "fine-dinner",
+  "title": "Özel gece yemeği",
+  "description": "Rezervasyon yapıp şık bir akşam geçirin.",
+  "environment": "Indoor",
+  "teams": [
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 150,
+  "budget": 3,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "candle",
+  "title": "Evde mum ışığında akşam",
+  "description": "Işıkları kısıp birlikte hazırladığınız sofraya oturun.",
+  "environment": "Indoor",
+  "teams": [
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 120,
+  "budget": 2,
+  "category": "rahat",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "questions",
+  "title": "Derin sorular",
+  "description": "Birbirinize hiç sormadığınız on soruyu sorun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers"
+  ],
+  "min": 2,
+  "max": 4,
+  "minutes": 60,
+  "budget": 1,
+  "category": "rahat",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "memory-box",
+  "title": "Anı kutusu",
+  "description": "Eski fotoğrafları seçip hikâyeleriyle bir kutu ya da albüm yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 75,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "home-spa",
+  "title": "Evde bakım akşamı",
+  "description": "Maske, sıcak duş, sakin müzik: kendinize zaman ayırın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 75,
+  "budget": 1,
+  "category": "rahat",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "hammam",
+  "title": "Hamam ya da spa",
+  "description": "Bir hamamda ya da spada yenilenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 120,
+  "budget": 3,
+  "category": "rahat",
+  "seasons": [
+   "winter",
+   "spring",
+   "autumn"
+  ],
+  "place": "hamam"
+ },
+ {
+  "id": "meditation",
+  "title": "Sessiz yirmi dakika",
+  "description": "Rehberli bir meditasyon açıp nefesinize odaklanın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 20,
+  "budget": 1,
+  "category": "rahat"
+ },
+ {
+  "id": "dance-home",
+  "title": "Evde dans dersi",
+  "description": "Bir video açıp yeni bir dansın temel adımlarını deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 45,
+  "budget": 1,
+  "category": "spor"
+ },
+ {
+  "id": "dance-class",
+  "title": "Dans dersine katıl",
+  "description": "Deneme dersinde salsa, tango ya da halk oyunu deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 90,
+  "budget": 3,
+  "category": "spor",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "home-workout",
+  "title": "Evde antrenman",
+  "description": "Yarım saatlik bir program seçip birlikte terleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 30,
+  "budget": 1,
+  "category": "spor"
+ },
+ {
+  "id": "climbing",
+  "title": "Tırmanış salonu",
+  "description": "Eğitmen eşliğinde duvar tırmanışı deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 3,
+  "category": "spor",
+  "place": "climbing"
+ },
+ {
+  "id": "pool",
+  "title": "Havuzda yüzme",
+  "description": "Kapalı bir havuzda birkaç tur atın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 75,
+  "budget": 2,
+  "category": "spor",
+  "place": "pool"
+ },
+ {
+  "id": "ice-skate",
+  "title": "Buz pateni",
+  "description": "Pistte kayın, düşen çay ısmarlasın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 2,
+  "category": "spor",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "place": "ice"
+ },
+ {
+  "id": "indoor-football",
+  "title": "Kapalı salon maçı",
+  "description": "Salon kiralayıp futbol ya da voleybol oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 8,
+  "max": 20,
+  "minutes": 75,
+  "budget": 2,
+  "category": "spor",
+  "seasons": [
+   "winter",
+   "autumn"
+  ]
+ },
+ {
+  "id": "ping-pong",
+  "title": "Masa tenisi",
+  "description": "Bir salonda ya da evde masa tenisi oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "spor"
+ },
+ {
+  "id": "fitness-class",
+  "title": "Grup dersi dene",
+  "description": "Pilates, spinning ya da boks gibi bir deneme dersine girin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 60,
+  "budget": 2,
+  "category": "spor"
+ },
+ {
+  "id": "painting",
+  "title": "Boya gecesi",
+  "description": "Aynı konuyu herkes kendi tuvaline boyasın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 90,
+  "budget": 2,
+  "category": "sanat",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "portrait",
+  "title": "Birbirinizin portresi",
+  "description": "Kâğıttan gözünüzü ayırmadan birbirinizi çizin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 30,
+  "budget": 1,
+  "category": "eglence"
+ },
+ {
+  "id": "candle-making",
+  "title": "Mum yapımı",
+  "description": "Evde ya da atölyede kendi mumunuzu dökün.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 2,
+  "category": "sanat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ]
+ },
+ {
+  "id": "knit",
+  "title": "Örgü ve el işi",
+  "description": "Basit bir atkı ya da bileklik yapmayı öğrenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "ogrenme",
+  "seasons": [
+   "winter",
+   "autumn"
+  ]
+ },
+ {
+  "id": "write-story",
+  "title": "Ortak hikâye yaz",
+  "description": "Sırayla birer paragraf ekleyip bir hikâye kurun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "sanat"
+ },
+ {
+  "id": "short-video",
+  "title": "Kısa film çek",
+  "description": "Telefonla bir dakikalık bir film senaryolayıp çekin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 120,
+  "budget": 1,
+  "category": "sanat",
+  "times": [
+   "noon"
+  ]
+ },
+ {
+  "id": "instrument",
+  "title": "Enstrüman denemesi",
+  "description": "Bir video dersle yeni bir enstrümanda ilk melodinizi çalın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 45,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "language",
+  "title": "Yeni bir dil gecesi",
+  "description": "Birlikte on cümle öğrenip birbirinize kullanın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "online-course",
+  "title": "Bir saatlik ders",
+  "description": "Merak ettiğiniz konuda ücretsiz bir ders izleyip not alın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo"
+  ],
+  "min": 1,
+  "max": 1,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "plant-care",
+  "title": "Saksı günü",
+  "description": "Bir bitki ekin ya da evdekilerin toprağını yenileyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 60,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "spring"
+  ]
+ },
+ {
+  "id": "aquarium",
+  "title": "Akvaryum gezisi",
+  "description": "Büyük bir akvaryumda su altını izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 15,
+  "minutes": 120,
+  "budget": 3,
+  "category": "doga",
+  "place": "aquarium"
+ },
+ {
+  "id": "planetarium",
+  "title": "Planetaryum ya da bilim merkezi",
+  "description": "Bir bilim merkezinde deney ve gökyüzü gösterisi izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 20,
+  "minutes": 150,
+  "budget": 2,
+  "category": "ogrenme",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "room-reset",
+  "title": "Odayı yeniden düzenle",
+  "description": "Eşyaların yerini değiştirip fazlalıkları ayırın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo"
+  ],
+  "min": 1,
+  "max": 2,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif"
+ },
+ {
+  "id": "movie-marathon",
+  "title": "Film maratonu",
+  "description": "Bir tema seçip arka arkaya iki film izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 240,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "blanket-fort",
+  "title": "Battaniye kalesi",
+  "description": "Salona kale kurup içinde atıştırmalıkla film izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "lovers"
+  ],
+  "min": 2,
+  "max": 2,
+  "minutes": 150,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "indoor-picnic",
+  "title": "Evde piknik",
+  "description": "Örtüyü salona serip atıştırmalıklarla yerde oturun.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 75,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "winter",
+   "autumn"
+  ]
+ },
+ {
+  "id": "volunteer-shelter",
+  "title": "Barınakta gönüllülük",
+  "description": "Bir hayvan barınağını arayıp yardım saatine katılın.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 180,
+  "budget": 1,
+  "category": "kesif",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "workshop-free",
+  "title": "Ücretsiz atölye bul",
+  "description": "Belediye ya da kültür merkezinin bu haftaki ücretsiz etkinliğine gidin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 120,
+  "budget": 1,
+  "category": "kultur"
+ },
+ {
+  "id": "mall-challenge",
+  "title": "Küçük bütçe yarışı",
+  "description": "Belli bir miktarla birbirinize en yaratıcı hediyeyi bulun.",
+  "environment": "Any",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 60,
+  "budget": 2,
+  "category": "eglence",
+  "times": [
+   "noon",
+   "evening"
+  ]
+ },
+ {
+  "id": "thrift",
+  "title": "İkinci el kombin",
+  "description": "İkinci el dükkânlarında birbirinize kombin yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 6,
+  "minutes": 90,
+  "budget": 2,
+  "category": "eglence",
+  "times": [
+   "noon"
+  ]
+ },
+ {
+  "id": "grand-bazaar",
+  "title": "Kapalıçarşı'da kaybolun",
+  "description": "Kapalıçarşı ya da Mısır Çarşısı'nda sokak sokak gezip hiç girmediğiniz bir dükkâna uğrayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 120,
+  "budget": 1,
+  "category": "kesif",
+  "place": "market"
+ },
+ {
+  "id": "boza-evening",
+  "title": "Sıcak boza ve leblebi",
+  "description": "Soğuk bir akşam bozacıya uğrayıp boza içip leblebi çıtlatın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 45,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "winter"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "cafe"
+ },
+ {
+  "id": "islands-bike",
+  "title": "Adalar'da bisiklet",
+  "description": "Vapurla adaya geçip bisiklet kiralayın ve ada turu atın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 300,
+  "budget": 2,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "pier"
+ },
+ {
+  "id": "old-books",
+  "title": "Sahaf avı",
+  "description": "Sahafları gezip kapağı hoşunuza giden eski bir kitap bulun.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif",
+  "place": "bookshop"
+ },
+ {
+  "id": "antique-hunt",
+  "title": "Antika ve eski eşya avı",
+  "description": "Antikacı sokaklarında bir eşyanın hikâyesini satıcıya sorun.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kesif",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "pottery",
+  "title": "Seramik atölyesi",
+  "description": "Çömlek çarkında ilk kâsenizi şekillendirin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 120,
+  "budget": 3,
+  "category": "sanat"
+ },
+ {
+  "id": "chocolate-workshop",
+  "title": "Çikolata atölyesi",
+  "description": "Kendi çikolatanızı temperleyip kalıplayın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 120,
+  "budget": 3,
+  "category": "yemek"
+ },
+ {
+  "id": "pastry-class",
+  "title": "Baklava ya da pasta atölyesi",
+  "description": "Bir şefle tek bir tatlıyı baştan sona yapın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 150,
+  "budget": 3,
+  "category": "yemek"
+ },
+ {
+  "id": "turkish-coffee",
+  "title": "Türk kahvesi ve fal",
+  "description": "Kahveyi közde pişirip fincanı ters çevirin, birbirinizin falına bakın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "yemek"
+ },
+ {
+  "id": "backgammon-night",
+  "title": "Tavla ve okey turnuvası",
+  "description": "Kısa bir turnuva yapın, kaybeden çayları ısmarlasın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "oyun"
+ },
+ {
+  "id": "old-hammam",
+  "title": "Tarihî hamamda keselenme",
+  "description": "Tarihî bir hamamda sıcak mermerde dinlenip kese ve köpük yaptırın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 120,
+  "budget": 3,
+  "category": "rahat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "place": "hamam"
+ },
+ {
+  "id": "bridge-fishing",
+  "title": "Köprüde balık tutma",
+  "description": "Olta alıp sahilde ya da köprüde birlikte balık tutmayı deneyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 120,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "night"
+  ],
+  "place": "pier"
+ },
+ {
+  "id": "fish-bread",
+  "title": "Balık ekmek yürüyüşü",
+  "description": "İskelede balık ekmek yiyip sahilde yürüyün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 75,
+  "budget": 1,
+  "category": "yemek",
+  "times": [
+   "noon"
+  ],
+  "place": "pier"
+ },
+ {
+  "id": "simit-tea",
+  "title": "Simit ve çay molası",
+  "description": "Fırından sıcak simit alıp sahilde çay içerek denize bakın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 45,
+  "budget": 1,
+  "category": "rahat",
+  "times": [
+   "morning",
+   "noon"
+  ]
+ },
+ {
+  "id": "kite-flying",
+  "title": "Uçurtma uçurun",
+  "description": "Rüzgârlı bir tepede ya da geniş bir çimlikte uçurtma uçurun.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 60,
+  "budget": 1,
+  "category": "oyun",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon",
+   "morning"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "belgrad-forest",
+  "title": "Orman yürüyüşü",
+  "description": "İşaretli bir orman parkurunu yürüyüp yaprak sesi dinleyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 180,
+  "budget": 1,
+  "category": "doga",
+  "seasons": [
+   "spring",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "rainy-cafe",
+  "title": "Yağmurlu gün kafesi",
+  "description": "Pencere kenarında kitap ve sıcak içecekle yağmuru izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 90,
+  "budget": 1,
+  "category": "rahat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "place": "cafe"
+ },
+ {
+  "id": "soup-crawl",
+  "title": "Çorba turu",
+  "description": "Üç farklı çorbacıda birer kâse çorba içip puanlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "yemek",
+  "seasons": [
+   "winter"
+  ],
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "open-mic",
+  "title": "Açık mikrofon gecesi",
+  "description": "Bir kafede sahneye çıkın ya da dinleyip alkışlayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 120,
+  "budget": 1,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "cafe"
+ },
+ {
+  "id": "live-music",
+  "title": "Canlı müzik akşamı",
+  "description": "Küçük bir mekânda canlı müzik dinleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 150,
+  "budget": 2,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "palace-visit",
+  "title": "Saray ve köşk gezisi",
+  "description": "Bir sarayda ya da köşkte dönem odalarını gezip bahçesinde çay için.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 150,
+  "budget": 2,
+  "category": "kultur",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "historic"
+ },
+ {
+  "id": "complex-architecture",
+  "title": "Külliye ve avlu turu",
+  "description": "Tarihî bir külliyenin avlusunda kubbe, kemer ve çinileri inceleyin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kultur",
+  "place": "historic"
+ },
+ {
+  "id": "cistern",
+  "title": "Sarnıç ve yeraltı gezisi",
+  "description": "Serin ve loş bir sarnıcın içinde yürüyün.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 2,
+  "category": "kultur",
+  "place": "historic"
+ },
+ {
+  "id": "tower-view",
+  "title": "Kule manzarası",
+  "description": "Bir kuleye çıkıp şehri tepeden izleyin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 75,
+  "budget": 2,
+  "category": "kesif",
+  "times": [
+   "noon",
+   "evening"
+  ],
+  "place": "viewpoint"
+ },
+ {
+  "id": "sunset-sail",
+  "title": "Gün batımı tekne turu",
+  "description": "Küçük bir tekneyle gün batarken kıyıdan açılın.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 120,
+  "budget": 3,
+  "category": "kesif",
+  "seasons": [
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "evening"
+  ],
+  "place": "pier"
+ },
+ {
+  "id": "bosphorus-dinner",
+  "title": "Deniz manzaralı akşam yemeği",
+  "description": "Manzaralı bir restoranda uzun bir akşam yemeği yiyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 150,
+  "budget": 3,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "rooftop-view",
+  "title": "Çatı katında çay ve manzara",
+  "description": "Çatı kafesinde şehir ışıklarını izleyin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 90,
+  "budget": 2,
+  "category": "rahat",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "evening"
+  ],
+  "place": "cafe"
+ },
+ {
+  "id": "skate-session",
+  "title": "Kaykay ve paten seansı",
+  "description": "Bir parkta birbirinize küçük numaralar öğretin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 75,
+  "budget": 1,
+  "category": "spor",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "noon"
+  ],
+  "place": "park"
+ },
+ {
+  "id": "trampoline",
+  "title": "Trambolin parkı",
+  "description": "Trambolinde zıplayıp birbirinizle yarışın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 60,
+  "budget": 2,
+  "category": "spor"
+ },
+ {
+  "id": "laser-tag",
+  "title": "Lazer tag",
+  "description": "Takımlara ayrılıp bir arenada oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "group"
+  ],
+  "min": 4,
+  "max": 16,
+  "minutes": 75,
+  "budget": 2,
+  "category": "oyun"
+ },
+ {
+  "id": "go-kart",
+  "title": "Go-kart yarışı",
+  "description": "Pistte birbirinize karşı birkaç tur atın.",
+  "environment": "Any",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 60,
+  "budget": 3,
+  "category": "spor"
+ },
+ {
+  "id": "film-camera",
+  "title": "Tek kullanımlık kamera günü",
+  "description": "Gün boyu film makinesiyle çekin, filmleri sonra bastırın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 180,
+  "budget": 2,
+  "category": "sanat"
+ },
+ {
+  "id": "bazaar-market",
+  "title": "Semt pazarı turu",
+  "description": "Peynirci, turşucu ve balıkçı tezgâhlarında küçük tadımlar yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 120,
+  "budget": 1,
+  "category": "yemek",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "market"
+ },
+ {
+  "id": "ebru",
+  "title": "Ebru atölyesi",
+  "description": "Suyun üstüne ebru yapıp kâğıda aktarın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 2,
+  "category": "sanat"
+ },
+ {
+  "id": "calligraphy",
+  "title": "Hat ve kaligrafi",
+  "description": "Kalemle ilk harflerinizi çizip güzel yazıyı deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 75,
+  "budget": 2,
+  "category": "sanat"
+ },
+ {
+  "id": "shadow-play",
+  "title": "Gölge oyunu",
+  "description": "Kâğıttan figürler kesip evde kendi gölge oyununuzu oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "sanat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "game-cafe",
+  "title": "Kutu oyunu kafesi",
+  "description": "Bir oyun kafesinde bilmediğiniz bir oyunu öğrenin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 10,
+  "minutes": 150,
+  "budget": 2,
+  "category": "oyun",
+  "place": "cafe"
+ },
+ {
+  "id": "bridge-night-walk",
+  "title": "Köprüde gece yürüyüşü",
+  "description": "Işıklı bir köprüde ya da sahilde gece yürüyüşü yapın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 60,
+  "budget": 1,
+  "category": "kesif",
+  "times": [
+   "evening",
+   "night"
+  ],
+  "place": "viewpoint"
+ },
+ {
+  "id": "match-night",
+  "title": "Maç akşamı",
+  "description": "Takım formalarınızla maçı birlikte izleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 120,
+  "budget": 1,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "solo-date",
+  "title": "Kendinle randevu",
+  "description": "Sevdiğiniz bir yere tek başınıza gidip telefonu cebe koyun.",
+  "environment": "Any",
+  "teams": [
+   "solo"
+  ],
+  "min": 1,
+  "max": 1,
+  "minutes": 120,
+  "budget": 2,
+  "category": "rahat",
+  "place": "cafe"
+ },
+ {
+  "id": "thermal-pool",
+  "title": "Termal havuzda dinlenme",
+  "description": "Termal bir havuzda yarım gün dinlenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 240,
+  "budget": 3,
+  "category": "rahat",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "place": "pool"
+ },
+ {
+  "id": "paragliding",
+  "title": "Yamaç paraşütü",
+  "description": "Tandem uçuşla şehri yukarıdan görün.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 180,
+  "budget": 3,
+  "category": "spor",
+  "seasons": [
+   "summer",
+   "spring",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ]
+ },
+ {
+  "id": "day-escape",
+  "title": "Günübirlik kaçamak",
+  "description": "Bir saatlik mesafedeki bir sahil kasabasına ya da göle gidin.",
+  "environment": "Outdoor",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 600,
+  "budget": 3,
+  "category": "kesif",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "beach"
+ },
+ {
+  "id": "matinee",
+  "title": "Sabah seansı sineması",
+  "description": "Sakin bir sabah seansında sevdiğiniz türden filme gidin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 150,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "morning"
+  ],
+  "place": "cinema"
+ },
+ {
+  "id": "chamber-music",
+  "title": "Oda müziği konseri",
+  "description": "Bir konser salonunda orkestra ya da oda müziği dinleyin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 120,
+  "budget": 2,
+  "category": "kultur",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "village-breakfast",
+  "title": "Köy kahvaltısı",
+  "description": "Şehrin dışında bir köy kahvaltısı sofrasında uzun uzun oturun.",
+  "environment": "Any",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 12,
+  "minutes": 180,
+  "budget": 2,
+  "category": "yemek",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "gift-market",
+  "title": "Yılbaşı pazarı",
+  "description": "Süs, hediye ve sıcak içecek tezgâhlarında dolaşın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "winter"
+  ],
+  "times": [
+   "evening"
+  ],
+  "place": "market"
+ },
+ {
+  "id": "gallery-opening",
+  "title": "Sergi açılışı",
+  "description": "Bir galerinin açılışına gidip beğendiğiniz eseri seçin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "sanat",
+  "times": [
+   "evening"
+  ],
+  "place": "gallery"
+ },
+ {
+  "id": "street-musicians",
+  "title": "Sokak müzisyenleri turu",
+  "description": "Sokak müzisyenlerini dinleyip birine bahşiş bırakın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "eglence",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "festival-day",
+  "title": "Festival ya da fuar günü",
+  "description": "Bu hafta şehirde bir festival ya da fuar var mı bakıp gidin.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 180,
+  "budget": 2,
+  "category": "eglence"
+ },
+ {
+  "id": "skill-swap",
+  "title": "Beceri takası",
+  "description": "Herkes bildiği bir şeyi yirmi dakikada diğerlerine öğretsin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 90,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "documentary-night",
+  "title": "Belgesel gecesi",
+  "description": "Merak ettiğiniz bir konuda belgesel izleyip sonra konuşun.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 120,
+  "budget": 1,
+  "category": "ogrenme",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "sign-language",
+  "title": "İşaret dili dersi",
+  "description": "Bir video dersle alfabeyi ve ilk selamlaşmaları öğrenin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 45,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "photo-lesson",
+  "title": "Fotoğraf dersi",
+  "description": "Işık ve kadraj üzerine kısa bir ders izleyip telefonla uygulayın.",
+  "environment": "Any",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 90,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "history-walk-talk",
+  "title": "Semt tarihi anlatısı",
+  "description": "Bir semtin geçmişini okuyup o sokaklarda yürüyerek yerinde dinleyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 120,
+  "budget": 1,
+  "category": "ogrenme",
+  "seasons": [
+   "spring",
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "historic"
+ },
+ {
+  "id": "star-app",
+  "title": "Gökyüzü uygulamasıyla gece",
+  "description": "Bir uygulamayla gezegenleri ve takımyıldızlarını tanıyın.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme",
+  "times": [
+   "night"
+  ]
+ },
+ {
+  "id": "chess-lesson",
+  "title": "Satranç dersi",
+  "description": "Açılışları öğrenip birbirinize karşı oynayın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 4,
+  "minutes": 60,
+  "budget": 1,
+  "category": "ogrenme"
+ },
+ {
+  "id": "local-museum",
+  "title": "Küçük müze keşfi",
+  "description": "Adını hiç duymadığınız küçük bir müzeyi bulup gezin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 90,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "morning",
+   "noon"
+  ],
+  "place": "museum"
+ },
+ {
+  "id": "literature-reading",
+  "title": "Şiir ve edebiyat okuması",
+  "description": "Sevdiğiniz bir şiiri ya da paragrafı seçip sırayla sesli okuyun.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 8,
+  "minutes": 60,
+  "budget": 1,
+  "category": "kultur",
+  "seasons": [
+   "winter",
+   "autumn"
+  ],
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "cultural-center",
+  "title": "Kültür merkezi programı",
+  "description": "Bu haftaki ücretsiz tiyatro, söyleşi ya da atölyeye bakıp birine gidin.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 10,
+  "minutes": 120,
+  "budget": 1,
+  "category": "kultur",
+  "times": [
+   "evening"
+  ]
+ },
+ {
+  "id": "chef-table",
+  "title": "Şef masası akşamı",
+  "description": "Küçük bir şef masasında tadım menüsünü sırayla deneyin.",
+  "environment": "Indoor",
+  "teams": [
+   "duo",
+   "lovers"
+  ],
+  "min": 2,
+  "max": 6,
+  "minutes": 150,
+  "budget": 3,
+  "category": "yemek",
+  "times": [
+   "evening"
+  ],
+  "place": "restaurant"
+ },
+ {
+  "id": "concert-night",
+  "title": "Konser akşamı",
+  "description": "Sevdiğiniz bir sanatçının konserine bilet alın.",
+  "environment": "Indoor",
+  "teams": [
+   "solo",
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 1,
+  "max": 12,
+  "minutes": 180,
+  "budget": 3,
+  "category": "eglence",
+  "times": [
+   "evening",
+   "night"
+  ]
+ },
+ {
+  "id": "weekend-getaway",
+  "title": "Hafta sonu kaçamağı",
+  "description": "Bir gece kalacağınız küçük bir otel ya da pansiyon bulun.",
+  "environment": "Any",
+  "teams": [
+   "duo",
+   "lovers",
+   "group"
+  ],
+  "min": 2,
+  "max": 8,
+  "minutes": 1440,
+  "budget": 3,
+  "category": "kesif"
+ },
+ {
+  "id": "scuba-try",
+  "title": "Dalış denemesi",
+  "description": "Havuzda ya da denizde ilk tüplü dalışınızı deneyin.",
+  "environment": "Outdoor",
+  "teams": [
+   "solo",
+   "duo",
+   "group"
+  ],
+  "min": 1,
+  "max": 6,
+  "minutes": 180,
+  "budget": 3,
+  "category": "spor",
+  "seasons": [
+   "summer",
+   "autumn"
+  ],
+  "times": [
+   "morning"
+  ],
+  "place": "pool"
+ }
+]

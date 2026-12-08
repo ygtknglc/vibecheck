@@ -1,5 +1,13 @@
 # VibeCheck
 
+**English:** Social app for making plans with friends: swipe through activity ideas, vote as a group,
+chat and let the app find a time everyone is free. Suggestions are ranked by a multilingual
+sentence-embedding model (multilingual-e5-small), fine-tuned on Turkish and English activity
+descriptions and served locally, so no user data leaves the server. Built with TypeScript, React 19,
+Express and SQLite.
+
+*Türkçe açıklama aşağıda.*
+
 Yapacak bir şey bulmak, arkadaşlarla planlamak ve yeni insanlarla buluşmak için sosyal uygulama.
 React 19, Express 4, SQLite ve TypeScript kullanır. Node.js 24 ve npm önerilir.
 
@@ -12,6 +20,19 @@ Konum, Ayarlar’daki “Konumun (semt veya şehir)” alanından alınır.
 
 Seçtiğin fikir için “Oylama linki oluştur” ile hesabı olmayan arkadaşlarının da oy verebildiği bir
 sayfa (`/p/<token>`) üretebilirsin; oy gelince bildirim alırsın.
+
+## Öneri modeli
+
+Öneriler çok dilli bir cümle embedding modeliyle (`multilingual-e5-small`) sıralanır. Model, uygulamanın
+etkinlik kataloğundan üretilen Türkçe ve İngilizce örneklerle fine-tune edilir ve sunucuda yerel olarak
+çalışır; kullanıcı verisi dışarı gönderilmez. Model iki şey hesaplar:
+
+- **Bağlam:** seçilen kişi, açık/kapalı mekân, mevsim ve saat için hangi etkinlik uygun.
+- **Swipe geçmişi:** beğenilen kartlara yakın fikirler öne çıkar, sola kaydırılanlara yakın olanlar geri düşer.
+  Son karar ve oylar, tek bir sağa kaydırmadan daha çok sayılır.
+
+Eğitim hattı, veri seti ve ölçüm sonuçları için bkz. [`training/README.md`](training/README.md).
+Fine-tune edilmiş model `models/ygtknglc/vibecheck-e5-small` içinde yoksa temel model kullanılır.
 
 ## Grup planı
 
