@@ -1,0 +1,15 @@
+{
+  "base": "intfloat/multilingual-e5-small",
+  "epochs": 3,
+  "training_pairs": 1696,
+  "before": {
+    "recall@5": 0.5366,
+    "mrr@10": 0.5165,
+    "queries": 848
+  },
+  "after": {
+    "recall@5": 0.6462,
+    "mrr@10": 0.5647,
+    "queries": 848
+  }
+}
