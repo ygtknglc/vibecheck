@@ -87,10 +87,14 @@ export function recommend(request: EngineRequest, context: Context): { ideas: Id
   };
   return { note, ideas: picked.map(a => {
     const place = found(a);
-    return {
-      ideaId: a.id, photo: photoFor(a), title: a.title, why: a.description, duration: duration(a.minutes), budget: '$'.repeat(a.budget) as Idea['budget'],
-      area: request.area, mapsQuery: `${a.place ? placeKinds[a.place].label : a.title} ${request.area}`.slice(0, 120),
-      reason: reason(a), ...(place?.names.length && { places: place.names }),
-    };
+    return { ...toIdea(a, request.area), reason: reason(a), ...(place?.names.length && { places: place.names }) };
   }) };
+}
+
+/** A catalog activity as the card the app shows. */
+export function toIdea(a: Activity, area: string): Idea {
+  return {
+    ideaId: a.id, photo: photoFor(a), title: a.title, why: a.description, duration: duration(a.minutes), budget: '$'.repeat(a.budget) as Idea['budget'],
+    area, mapsQuery: `${a.place ? placeKinds[a.place].label : a.title} ${area}`.slice(0, 120),
+  };
 }

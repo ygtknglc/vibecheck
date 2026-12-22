@@ -31,6 +31,7 @@
 ## What else is inside
 
 - **Suggestions that learn:** the more you swipe, the closer ideas get to your taste. Season, time of day and weather count too.
+- **Say what you feel like:** type it on the home screen ("sea air", in Turkish: "deniz havası") and get four matching activities. The same on-server model reads it; "at home", "outside" and "no money" work as filters.
 - **Chat:** group chats and private messages between friends.
 - **Events and open invitations:** publish an event, or ask who wants to join you.
 - **Memories:** keep photos of the plans you completed in an album.

@@ -27,6 +27,13 @@ export function createSemantic(load: () => Promise<Embedder>, patience = 5000) {
   };
   return {
     warm: () => void model(),
+    /** How close each activity is to words the user typed. */
+    async search(query: string) {
+      const loaded = await model();
+      if (!loaded) return;
+      const [vector] = await loaded.embed([`query: ${query}`]);
+      return new Map(catalog.map((a, i) => [a.id, dot(vector, loaded.vectors[i])]));
+    },
     /** How well each activity fits the situation described by the taps, season and hour. */
     async context(request: EngineRequest, now: number) {
       const loaded = await model();

@@ -9,6 +9,7 @@ import { recommendVenues, venuesNear } from './engine/venues';
 import { kindFor } from './engine/placeKind';
 import { placeKinds } from './engine/places';
 import { createSemantic } from './engine/semantic';
+import { searchIdeas } from './engine/search';
 import { bundled } from './engine/localVenues';
 import { describeWeather, weatherAt } from './engine/weather';
 import { communitySignals, hiddenIdeas, hideIdea, initSignals, ownSignals, recordSignal, setSharing, sharing, totalSignals } from './engine/signals';
@@ -51,6 +52,17 @@ export function installPlanIdeas(app: Express, db: Database.Database) {
     const state = weather && describeWeather(weather);
     const note = [state && `${state} hava: ${weather!.temperature >= 33 ? 'serin' : 'kapalı mekân'} öneriler öne alındı.`, result.note].filter(Boolean).join(' ') || undefined;
     res.json({ source: 'engine', ...result, note } satisfies IdeaResult);
+  }));
+
+  /** Activities that match what someone typed, by meaning. */
+  app.post('/api/ai/search-ideas', asyncRoute(async (req, res) => {
+    const { q, area } = req.body || {};
+    if (typeof q !== 'string' || q.trim().length < 3 || q.length > 150 || typeof area !== 'string' || !area.trim() || area.length > 80) {
+      res.status(400).json({ error: 'Ne istediğini birkaç kelimeyle yaz.' }); return;
+    }
+    const scores = await semantic?.search(q.trim());
+    if (!scores) { res.status(503).json({ error: 'Arama şu an kullanılamıyor. Biraz sonra tekrar dene.' }); return; }
+    res.json({ source: 'engine', ...searchIdeas(q, scores, { area: area.trim(), now: Date.now(), hidden: hiddenIdeas(db, res.locals.user.id) }) } satisfies IdeaResult);
   }));
 
   /** Where the decided activity can be done. null means the map could not tell. */

@@ -31,6 +31,7 @@
 ## Başka neler var?
 
 - **Seni tanıyan öneriler:** Kaydırdıkça fikirler zevkine yaklaşır. Mevsim, saat ve hava durumu da hesaba katılır.
+- **Canın ne istiyor?** Ana ekrana yaz ("deniz havası" gibi), dört uygun aktivite çıksın. Sunucudaki aynı model okur; "evde", "dışarıda" ve "param yok" süzgeç olarak çalışır.
 - **Sohbet:** Grup sohbetleri ve arkadaşlar arasında özel mesajlar.
 - **Etkinlikler ve çağrılar:** Etkinlik yayımla ya da "Kim gelir?" diye sor.
 - **Anılar:** Tamamlanan planların fotoğraflarını albümde sakla.

@@ -1,4 +1,5 @@
 import type {ChatPlanning,PlaceOption} from '../lib/chatPlanning';
+import { VibeSearch } from './VibeSearch';
 import {PlanWizard} from './PlanWizard';
 import {PlanContribution} from './PlanContribution';
 import {ChatPlanCard} from './ChatPlanCard';
@@ -125,6 +126,7 @@ export function SquadsManager({ onOpenSoloBored, selectedSquadId, onClearSelecte
   if (!group) return <div className="notebook groups-hub">
     {feedback}
     <button onClick={onOpenSoloBored} className="bored-hero"><span className="bored-sticker" aria-hidden="true"><Dices size={24}/></span><span className="min-w-0"><span className="bored-title">Yapacak bir şey bulamadım</span><span className="bored-description">Zarı at · Solo, duo ya da ekip</span></span><span aria-hidden="true" className="bored-arrow">→</span></button>
+    <VibeSearch/>
     {nextGroup && <><button className="next-plan-compact" onClick={()=>setNextOpen(true)}><span className="text-xs opacity-60">Sıradaki buluşma</span><strong>{nextGroup.state.locked!.title}</strong><span className="text-xs">{dateText(nextGroup.state.locked!.start)} →</span></button>{nextOpen&&<div data-app-dialog role="dialog" aria-modal="true" aria-label="Sıradaki buluşma" tabIndex={-1} className="fixed inset-0 z-[150] bg-black/70 p-5 flex items-center justify-center"><div className="bg-navy-900 rounded-xl p-6 w-full max-w-md space-y-4"><button data-dialog-close aria-label="Pencereyi kapat" className="float-right" onClick={()=>setNextOpen(false)}><X/></button><p>{nextGroup.name}</p><h3 className="text-xl">{nextGroup.state.locked!.title}</h3><p>{dateText(nextGroup.state.locked!.start)}</p><p>{nextGroup.members.length} kişi</p>{nextGroup.state.locked!.location&&<PlaceLink point={nextGroup.state.locked!.location!}/>}<button className="glow-button" onClick={()=>{setNextOpen(false);setSelected(nextGroup.id);}}>Grup sohbetini aç</button></div></div>}</>}
 
     <section className="home-chats">
