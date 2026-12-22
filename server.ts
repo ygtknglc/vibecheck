@@ -21,11 +21,9 @@ import { startMailWorker } from "./server/accountTools";
 import { installNotifications } from "./server/notifications";
 import { mutation } from "./server/mutations";
 import { installSocial } from "./server/social";
-import { searchVenues } from "./server/places";
 import { installGroups } from "./server/groups";
 import { installAccounts } from "./server/auth";
 import { config } from "dotenv";
-import { getVibeSuggestion } from "./server/gemini";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import Database from "better-sqlite3";
@@ -162,7 +160,7 @@ async function startServer() {
   app.use("/api/ai", (req, res, next) => {
     const now = Date.now();
     for (const [key, value] of aiRequests) if (value.reset <= now) aiRequests.delete(key);
-    // Idea suggestions are computed locally and are tapped often; paid AI routes stay tight.
+    // Idea suggestions are computed locally and are tapped often; the other routes under /api/ai stay tight.
     const ideas = req.path === "/plan-ideas" || req.path === "/idea-places";
     const key = `${req.ip || "unknown"}${ideas ? ":ideas" : ""}`;
     const entry = aiRequests.get(key) || { count: 0, reset: now + 60_000 };
@@ -180,36 +178,6 @@ async function startServer() {
 
   const validText = (value: unknown, max = 200): value is string =>
     typeof value === "string" && value.trim().length > 0 && value.length <= max;
-
-  const aiError = (res: express.Response, error: unknown) => {
-    const missingKey = error instanceof Error && error.message === "AI_NOT_CONFIGURED";
-    res.status(missingKey ? 503 : 502).json({ error: missingKey
-      ? "AI servisi yapılandırılmamış. Sunucu API anahtarını kontrol edin."
-      : "Öneri şu anda oluşturulamadı. Lütfen tekrar deneyin." });
-  };
-
-  app.post("/api/ai/suggestion", async (req, res) => {
-    const { groupSize, environment = "Any", category } = req.body || {};
-    if (!validText(groupSize, 40) || !validText(environment, 40) || (category !== undefined && !validText(category, 80))) {
-      res.status(400).json({ error: "Grup, ortam veya kategori bilgisi geçersiz." });
-      return;
-    }
-    try { res.json(await getVibeSuggestion(groupSize, environment, category)); }
-    catch (error) { aiError(res, error); }
-  });
-
-  app.post("/api/ai/venues", async (req, res) => {
-    const { activity, city } = req.body || {};
-    if (!validText(activity) || !validText(city, 100)) {
-      res.status(400).json({ error: "Etkinlik bilgisi geçersiz." });
-      return;
-    }
-    try { res.json(await searchVenues(activity, city)); }
-    catch (error) {
-      res.status(error instanceof Error && error.message === 'PLACES_NOT_CONFIGURED' ? 503 : 502).json({ error: error instanceof Error && error.message === 'PLACES_NOT_CONFIGURED'
-        ? 'Mekân araması için sunucuda GOOGLE_PLACES_API_KEY yapılandırılmalı.' : 'Mekân araması tamamlanamadı. Tekrar deneyin.' });
-    }
-  });
 
   // API Routes
   app.get("/api/ads", (req, res) => {

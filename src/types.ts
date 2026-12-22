@@ -30,13 +30,6 @@ export interface FeedItem {
   created_at: string;
 }
 
-export interface ActivitySuggestion {
-  title: string;
-  description: string;
-  illustration_prompt: string;
-  category: string;
-}
-
 export interface Venue {
   mapsUrl?: string;
   phone?: string;

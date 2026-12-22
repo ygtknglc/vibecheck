@@ -38,7 +38,7 @@ oylanır ve plan kesinleşir.
 
     npm run model:download
 
-Model yoksa öneriler onsuz hesaplanır. Eski yapay zekâ akışı için `GEMINI_API_KEY` isteğe bağlıdır.
+Model yoksa öneriler onsuz hesaplanır.
 Gerçek yer adları OpenStreetMap servislerinden (Photon, Overpass, Nominatim) gelir; yayına
 almadan önce kendi sunucunuzu veya ücretli bir sağlayıcıyı seçin.
 
@@ -55,12 +55,7 @@ En az 10 karakterli şifre gerekir. Şifreler scrypt ile tuzlanarak saklanır.
 Oturum çerezleri HttpOnly ve SameSite=Strict; üretimde Secure olarak ayarlanır.
 
 Ana ekrandaki öneriler ve grup anketindeki zar menüsü, anahtar gerektirmeyen etkinlik kataloğunu kullanır.
-Eski yapay zekâ öneri akışı için `.env.local` içinde `GEMINI_API_KEY` ayarlanabilir.
-Gerçek mekân araması için Google Cloud projesinde Places API (New) etkinleştirip
-`GOOGLE_PLACES_API_KEY` ayarla. Anahtarları yalnızca sunucu kullanır.
-Anahtar yoksa ilgili özellik açıklayıcı hata verir; adres veya puan uydurmaz.
 Arama şehrini Profil sekmesinden değiştirebilirsin.
-[Places Text Search belgeleri](https://developers.google.com/maps/documentation/places/web-service/text-search).
 
 ## Çalışan temel akış
 
@@ -192,7 +187,7 @@ profilinde görünür. Moderatörün kaldırdığı ilanı sahibi geri açamaz.
 ## Kapsam ve sınırlar
 
 Şimdiki hedef bilgisayar üzerinde kullanımdır. Sunucu `npm run dev` ile açık kalmalıdır.
-Eski yapay zekâ akışı ve Google Places araması kendi API anahtarlarını gerektirir. Bildirimler uygulama içindedir;
+Bildirimler uygulama içindedir;
 arka planda mobil push gönderimi ve harici etkinlik sağlayıcısı yoktur.
 Tam çevrimdışı açılış/PWA önbelleği yoktur; mevcut taslaklar bağlantı gelince geri yüklenir.
 Bazı eski prototip bileşenleri kaynakta korunur ve tam Türkçe dil birliği tamamlanmamıştır.
