@@ -15,22 +15,18 @@ import { useStoredState } from "./hooks/useStoredState";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
-  Home, Users, LayoutGrid, PlusCircle, Sparkles, MapPin, 
-  Search, Share2, Heart, Bell, UserPlus, Zap, ArrowRight, 
-  Settings, Coffee, Dumbbell, Users2, Phone, Navigation, 
-  X, ChevronUp, Info, Smile, Globe, Bookmark, Calendar,
-  Filter, Music, Gamepad2, Mic2, BookOpen, Compass,
-  Trees, Landmark, Plus, Minus, Clock, Map as MapIcon,
-  ChevronLeft, Star, Shuffle, RotateCcw, ShoppingBasket, Layers,
-  Link as LinkIcon, Check, Dices, Flame, Camera, Ticket, Send
+  Home, Users, Sparkles, MapPin, Search, Share2,
+  Heart, ArrowRight, Settings, Coffee, Users2, X,
+  Smile, Globe, Bookmark, Calendar, Music, Gamepad2,
+  Mic2, BookOpen, Check, Flame, Camera, Ticket,
+  Send
 } from "lucide-react";
-import { VibeAd, FeedItem, ActivitySuggestion, Venue, Buddy, FriendRequest, SavedItem, CommunityEvent, LocationGem, ChatMessage } from "./types";
+import { VibeAd, FeedItem, Buddy, FriendRequest, SavedItem, CommunityEvent, LocationGem, ChatMessage } from "./types";
 
 import { SquadsManager } from "./components/SquadsWorkspace";
 const MemoriesView=lazy(()=>import("./components/MemoriesView").then(module=>({default:module.MemoriesView})));
 const SmartRoutePlanner=lazy(()=>import("./components/SmartRoutePlanner").then(module=>({default:module.SmartRoutePlanner})));
 const SocialFeedView=lazy(()=>import("./components/SocialFeedView").then(module=>({default:module.SocialFeedView})));
-import { getVibeSuggestion, getVenuesForActivity } from "./services/gemini";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -41,7 +37,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 type Tab = "squads" | "feed" | "events" | "memories" | "profile";
-type Step = "budget" | "ideas" | "myplans" | "start" | "group" | "environment" | "loading" | "decision" | "comparison" | "invite" | "venues" | "map";
+type Step = "budget" | "ideas" | "myplans" | "start" | "group" | "environment";
 
 export default function App() {
   const [ideaSeed,setIdeaSeed]=useState<PlanSeed&{id:number}>();
@@ -64,9 +60,6 @@ export default function App() {
   const [step, setStep] = useState<Step>("start");
   const [groupSize, setGroupSize] = useState<string>("Solo");
   const [environment, setEnvironment] = useState<string>("Any");
-  const [suggestion, setSuggestion] = useState<ActivitySuggestion | null>(null);
-  const [venues, setVenues] = useState<Venue[]>([]);
-  const [selectedVenue, setSelectedVenue] = useState<Venue | null>(null);
   const [ads, setAds] = useState<VibeAd[]>([]);
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [buddies, setBuddies] = useState<Buddy[]>([]);
@@ -76,10 +69,6 @@ export default function App() {
   const [realSquads, setRealSquads] = useState<{ id: string; name: string; emoji: string; members: unknown[] }[]>([]);
   const [events, setEvents] = useStoredState<CommunityEvent[]>("events", []);
   const [eventSearch, setEventSearch] = useState("");
-  const [shortlist, setShortlist] = useState<ActivitySuggestion[]>([]);
-  const [showBasket, setShowBasket] = useState(false);
-  const [selectedBuddies, setSelectedBuddies] = useState<number[]>([]);
-  const [flyingItem, setFlyingItem] = useState<{ x: number, y: number, icon: string } | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
   const [planningStep, setPlanningStep] = useState<"categories" | "selection" | "route">("categories");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -88,9 +77,6 @@ export default function App() {
   const [isPostingAd, setIsPostingAd] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [loadingText, setLoadingText] = useState("Sana uygun bir etkinlik aranıyor…");
-  const [isRollingDice, setIsRollingDice] = useState(false);
-  const [diceHighlightedIndex, setDiceHighlightedIndex] = useState<number | null>(null);
 
   useEffect(() => { const refresh = () => { void api<{user:{name:string;email:string}}>('/api/auth/me').then(data=>setAccount(data.user)); }; window.addEventListener('profile-updated',refresh); return()=>window.removeEventListener('profile-updated',refresh); }, []);
 
@@ -221,7 +207,6 @@ export default function App() {
     setGroupSize("");
     setEnvironment("");
     setStep("group");
-    setShortlist([]);
   };
 
   const handleGroupSelect = async (size: string) => {
@@ -240,66 +225,6 @@ export default function App() {
   const handleBudgetSelect = (budget?: "$" | "$$" | "$$$") => {
     setIdeaSeed({ id: Date.now(), ...planSeed(groupSize, environment, budget) });
     setStep("ideas");
-  };
-
-  const handleAccept = async () => {
-    if (!suggestion) return;
-    handleFinalPick(suggestion);
-  };
-
-  const handleAddToShortlist = (sug: ActivitySuggestion, e: React.MouseEvent) => {
-    // Trigger fly animation
-    setFlyingItem({
-      x: e.clientX,
-      y: e.clientY,
-      icon: sug.title
-    });
-    
-    // Clear flying item after animation
-    setTimeout(() => setFlyingItem(null), 800);
-
-    if (!shortlist.find(s => s.title === sug.title)) {
-      setShortlist([...shortlist, sug]);
-    }
-    handleShuffle();
-  };
-
-  const handleFinalPick = async (sug: ActivitySuggestion) => {
-    setSuggestion(sug);
-    setSelectedBuddies([]); // Reset selection
-    setStep("invite");
-  };
-
-  const handleSendInvites = async () => {
-    if (!suggestion) return;
-    setStep("loading");
-    try {
-      const vns = await getVenuesForActivity(suggestion.title, preferences.city);
-      setVenues(vns);
-      setStep("venues");
-    } catch (e) {
-      console.error(e);
-      setToast(e instanceof Error ? e.message : "İşlem tamamlanamadı. Lütfen tekrar deneyin.");
-      setStep("decision");
-    }
-  };
-
-  const handleShuffle = async () => {
-    setStep("loading");
-    try {
-      const sug = await getVibeSuggestion(groupSize, environment);
-      setSuggestion(sug);
-      setStep("decision");
-    } catch (e) {
-      console.error(e);
-      setToast(e instanceof Error ? e.message : "İşlem tamamlanamadı. Lütfen tekrar deneyin.");
-      setStep("decision");
-    }
-  };
-
-  const handleVenueClick = (venue: Venue) => {
-    setSelectedVenue(venue);
-    setStep("map");
   };
 
   const toggleCategory = (cat: string) => {
@@ -323,33 +248,6 @@ export default function App() {
     const sorted = [...routeBasket].sort((a, b) => a.id - b.id);
     setRouteBasket(sorted);
     setPlanningStep("route");
-  };
-
-  const handleShareBasket = async (item?: ActivitySuggestion) => {
-    const items = item ? [item] : shortlist;
-    if (!items.length) return;
-    try { await shareText('VibeCheck fikirleri', items.map(s => `${s.title}: ${s.description}`).join('\n')); }
-    catch { setToast('Paylaşım tamamlanamadı.'); }
-  };
-
-  const handleDecideForMe = () => {
-    if (shortlist.length === 0 || isRollingDice) return;
-    setIsRollingDice(true);
-
-    let counter = 0;
-    const maxTicks = 12;
-    const interval = setInterval(() => {
-      setDiceHighlightedIndex(Math.floor(Math.random() * shortlist.length));
-      counter++;
-      if (counter >= maxTicks) {
-        clearInterval(interval);
-        const chosen = shortlist[Math.floor(Math.random() * shortlist.length)];
-        setDiceHighlightedIndex(null);
-        setIsRollingDice(false);
-        setShowBasket(false);
-        handleFinalPick(chosen);
-      }
-    }, 85);
   };
 
   const postAd = async (activity: string, lookingFor: string) => {
@@ -567,398 +465,6 @@ export default function App() {
                 </div>
               )}
 
-              {step === "loading" && (
-                <div className="flex flex-col items-center justify-center py-32 space-y-12">
-                  <motion.div
-                    animate={{ 
-                      rotate: groupSize === "Lovers" ? 0 : 360, 
-                      scale: [1, 1.1, 1] 
-                    }}
-                    transition={{ 
-                      rotate: { repeat: Infinity, duration: 3, ease: "linear" },
-                      scale: { repeat: Infinity, duration: 1.5 }
-                    }}
-                    className={cn(
-                      "w-32 h-32 rounded-full border-4 flex items-center justify-center relative",
-                      groupSize === "Lovers" 
-                        ? "border-accent" 
-                        : "border-periwinkle border-t-transparent shadow-[0_0_50px_rgba(197,202,233,0.3)]"
-                    )}
-                  >
-                    <div className={cn(
-                      "absolute inset-4 rounded-full animate-pulse",
-                      groupSize === "Lovers" ? "bg-pink-500/20" : "bg-periwinkle/10"
-                    )} />
-                    {groupSize === "Lovers" ? (
-                      <Heart className="w-16 h-16 text-pink-500 fill-pink-500" />
-                    ) : (
-                      <Sparkles className="w-12 h-12 text-periwinkle" />
-                    )}
-                  </motion.div>
-                  <p className={cn(
-                    "text-xl font-medium animate-pulse",
-                    groupSize === "Lovers" ? "text-pink-500" : "text-periwinkle"
-                  )}>{loadingText}</p>
-                </div>
-              )}
-
-              {step === "decision" && suggestion && (
-                <div className="space-y-6 py-4 pb-32">
-                  <motion.div 
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="organic-card overflow-hidden"
-                  >
-                    <div className="aspect-square bg-accent/10 relative overflow-hidden">
-                      <img 
-                        src={`https://picsum.photos/seed/${suggestion.title.replace(/\s/g, '')}/800/800`} 
-                        alt={suggestion.title}
-                        className="w-full h-full object-cover opacity-80"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-navy-800 to-transparent" />
-                      <div className="absolute bottom-6 left-6 right-6">
-                        <span className={cn(
-                          "px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-widest mb-2 inline-flex items-center gap-1.5",
-                          groupSize === "Lovers" ? "bg-pink-500 text-white" : "bg-periwinkle text-navy-900"
-                        )}>
-                          {groupSize === "Lovers" && <Heart className="w-3 h-3 fill-white" />}
-                          {suggestion.category}
-                        </span>
-                        <h3 className="text-3xl font-bold leading-tight">{suggestion.title}</h3>
-                      </div>
-                    </div>
-                    <div className="p-6 space-y-6">
-                      <p className="text-periwinkle/80 leading-relaxed">{suggestion.description}</p>
-                      <div className="flex gap-4">
-                        <button 
-                          onClick={handleShuffle}
-                          className="flex-1 py-4 rounded-full border border-periwinkle/20 font-bold hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
-                        >
-                          <Shuffle className="w-5 h-5" /> Next
-                        </button>
-                        <button 
-                          onClick={(e) => handleAddToShortlist(suggestion, e)}
-                          className="flex-1 glow-button flex items-center justify-center gap-2"
-                        >
-                          <Heart className="w-5 h-5" /> Shortlist
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Fly-to-Basket Animation Element */}
-                  <AnimatePresence>
-                    {flyingItem && (
-                      <motion.div
-                        initial={{ x: flyingItem.x, y: flyingItem.y, scale: 1, opacity: 1 }}
-                        animate={{ 
-                          x: window.innerWidth - 60, 
-                          y: window.innerHeight - 100, 
-                          scale: 0.2, 
-                          opacity: 0.5 
-                        }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
-                        className="fixed z-[9999] pointer-events-none"
-                      >
-                        <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center shadow-2xl border-2 border-white">
-                          <Heart className="w-6 h-6 text-white fill-white" />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Floating Basket FAB */}
-                  <AnimatePresence>
-                    {step === "decision" && (
-                      <motion.button
-                        initial={{ scale: 0, y: 20 }}
-                        animate={{ scale: 1, y: 0 }}
-                        exit={{ scale: 0, y: 20 }}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => setShowBasket(true)}
-                        className="fixed bottom-24 right-6 z-50 w-16 h-16 rounded-3xl bg-accent shadow-[0_10px_30px_rgba(103,232,249,0.4)] flex items-center justify-center border-2 border-white/20 group"
-                      >
-                        <ShoppingBasket className="w-8 h-8 text-white group-hover:rotate-12 transition-transform" />
-                        {shortlist.length > 0 && (
-                          <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white text-accent text-xs font-black flex items-center justify-center border-2 border-accent shadow-lg"
-                          >
-                            {shortlist.length}
-                          </motion.div>
-                        )}
-                      </motion.button>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Basket Modal / Comparison Overlay */}
-                  <AnimatePresence>
-                    {showBasket && (
-                      <motion.div data-app-dialog role="dialog" aria-modal="true" aria-label="Etkinlik sepeti" tabIndex={-1}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[100] bg-navy-900/40 backdrop-blur-2xl flex items-end sm:items-center justify-center p-4"
-                      >
-                        <motion.div
-                          initial={{ y: "100%", opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: "100%", opacity: 0 }}
-                          transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                          className="w-full max-w-2xl bg-navy-900/90 border border-white/10 rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
-                        >
-                          <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/5">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 rounded-2xl bg-accent/20 flex items-center justify-center">
-                                <ShoppingBasket className="w-6 h-6 text-accent" />
-                              </div>
-                              <div>
-                                <h2 className="text-2xl font-black tracking-tight">Etkinlik sepeti</h2>
-                                <p className="text-periwinkle/40 text-[10px] uppercase tracking-widest font-bold">Kaydettiğin fikirleri karşılaştır</p>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {shortlist.length > 0 && (
-                                <button 
-                                  onClick={() => handleShareBasket()}
-                                  className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors group"
-                                  title="Share Basket"
-                                >
-                                  <LinkIcon className="w-5 h-5 text-accent group-hover:scale-110 transition-transform" />
-                                </button>
-                              )}
-                              <button 
-                                data-dialog-close onClick={() => setShowBasket(false)}
-                                className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors"
-                              >
-                                <X className="w-5 h-5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="flex-1 overflow-y-auto p-6 no-scrollbar">
-                            {shortlist.length === 0 ? (
-                              <div className="flex flex-col items-center justify-center py-12 text-center space-y-6">
-                                <div className="w-40 h-40 bg-navy-800 rounded-full flex items-center justify-center border border-white/5 relative overflow-hidden">
-                                  <motion.div
-                                    animate={{ y: [0, -10, 0] }}
-                                    transition={{ repeat: Infinity, duration: 2 }}
-                                  >
-                                    <Smile className="w-20 h-20 text-periwinkle/20" />
-                                  </motion.div>
-                                  <div className="absolute inset-0 bg-gradient-to-t from-navy-800 to-transparent" />
-                                </div>
-                                <div className="space-y-2">
-                                  <h3 className="text-xl font-bold">Etkinlik sepetin boş</h3>
-                                  <p className="text-periwinkle/40 text-sm max-w-[200px]">Fikirleri karşılaştırmak için beğendiklerini sepetine ekle.</p>
-                                </div>
-                                <button 
-                                  data-dialog-close onClick={() => setShowBasket(false)}
-                                  className="px-8 py-3 rounded-full bg-white/5 border border-white/10 text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition-colors"
-                                >
-                                  Browse Activities
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {shortlist.map((s, i) => {
-                                  const isHighlighted = diceHighlightedIndex === i;
-                                  return (
-                                    <motion.div
-                                      key={s.title}
-                                      initial={{ opacity: 0, scale: 0.9 }}
-                                      animate={{ 
-                                        opacity: 1, 
-                                        scale: isHighlighted ? 1.04 : 1,
-                                      }}
-                                      transition={{ duration: 0.2 }}
-                                      className={cn(
-                                        "organic-card overflow-hidden group border transition-all duration-200 relative bg-navy-800/90 shadow-xl flex flex-col justify-between",
-                                        isHighlighted 
-                                          ? "border-accent ring-4 ring-accent/60 shadow-[0_0_35px_rgba(103,232,249,0.6)] z-20" 
-                                          : "border-white/10 hover:border-accent/40 hover:shadow-2xl"
-                                      )}
-                                    >
-                                      <div>
-                                        <div className="aspect-[16/10] relative overflow-hidden">
-                                          <img 
-                                            src={`https://picsum.photos/seed/${s.title.replace(/\s/g, '')}/600/350`} 
-                                            className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" 
-                                            alt={s.title}
-                                          />
-                                          <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/40 to-transparent" />
-                                          <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                                            <button 
-                                              onClick={() => handleShareBasket(s)}
-                                              className="w-8 h-8 rounded-full bg-navy-950/70 backdrop-blur-md border border-white/15 flex items-center justify-center text-periwinkle hover:text-accent hover:border-accent/40 transition-all shadow-md"
-                                              title="Share this vibe"
-                                            >
-                                              <Share2 className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button 
-                                              onClick={() => setShortlist(shortlist.filter(item => item.title !== s.title))}
-                                              className="w-8 h-8 rounded-full bg-navy-950/70 backdrop-blur-md border border-white/15 flex items-center justify-center text-red-400 hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-300 transition-all shadow-md"
-                                              title="Remove"
-                                            >
-                                              <X className="w-3.5 h-3.5" />
-                                            </button>
-                                          </div>
-                                          <div className="absolute bottom-3 left-3 right-3">
-                                            <span className="text-[9px] text-accent font-black uppercase tracking-wider bg-accent/15 px-2 py-0.5 rounded-full border border-accent/25 backdrop-blur-sm">
-                                              {s.category}
-                                            </span>
-                                            <h3 className="text-base font-bold mt-1.5 leading-tight text-white drop-shadow-sm">{s.title}</h3>
-                                          </div>
-                                        </div>
-                                        <div className="p-3.5 space-y-2">
-                                          <p className="text-xs text-periwinkle/70 line-clamp-2 leading-relaxed">
-                                            {s.description}
-                                          </p>
-                                        </div>
-                                      </div>
-
-                                      <div className="p-3.5 pt-0">
-                                        <button 
-                                          onClick={() => {
-                                            handleFinalPick(s);
-                                            setShowBasket(false);
-                                          }}
-                                          className="w-full py-3 rounded-2xl bg-accent hover:bg-cyan text-navy-950 text-xs font-black uppercase tracking-wider shadow-[0_4px_15px_rgba(103,232,249,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                                        >
-                                          <Check className="w-4 h-4 text-navy-950 stroke-[3]" />
-                                          <span>Seçimi kesinleştir</span>
-                                        </button>
-                                      </div>
-                                    </motion.div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-
-                          {shortlist.length > 0 && (
-                            <div className="p-5 bg-white/5 border-t border-white/5 space-y-3">
-                              <div className="flex items-center justify-between px-2">
-                                <span className="text-xs font-bold text-periwinkle/40 uppercase tracking-widest">Seçilen fikirler</span>
-                                <span className="text-xs font-black text-accent bg-accent/10 px-2.5 py-0.5 rounded-full border border-accent/20">
-                                  {shortlist.length} {shortlist.length === 1 ? "Vibe" : "Vibes"}
-                                </span>
-                              </div>
-
-                              {/* Decide For Me (Dice Button) */}
-                              <motion.button
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.96 }}
-                                onClick={handleDecideForMe}
-                                disabled={isRollingDice}
-                                className={cn(
-                                  "w-full py-4 px-6 rounded-full font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 transition-all shadow-lg",
-                                  isRollingDice 
-                                    ? "bg-accent/70 text-navy-950 cursor-wait shadow-[0_0_30px_rgba(103,232,249,0.5)]" 
-                                    : "bg-gradient-to-r from-accent via-[#38bdf8] to-cyan text-navy-950 shadow-[0_8px_25px_rgba(103,232,249,0.35)] hover:shadow-[0_12px_30px_rgba(103,232,249,0.5)]"
-                                )}
-                              >
-                                <motion.div 
-                                  animate={isRollingDice ? { rotate: [0, 180, 360, 540, 720], scale: [1, 1.25, 0.9, 1.2, 1] } : {}} 
-                                  transition={{ duration: 0.9, ease: "easeInOut" }}
-                                  className="w-7 h-7 rounded-lg bg-navy-950/15 flex items-center justify-center"
-                                >
-                                  <Dices className="w-4 h-4 text-navy-950 stroke-[2.5]" />
-                                </motion.div>
-                                <span>{isRollingDice ? "Rolling the Dice..." : "Decide For Me (Roll the Dice)"}</span>
-                              </motion.button>
-
-                              {/* Subtle Ghost 'Keep Browsing' Button */}
-                              <div className="text-center pt-1">
-                                <button 
-                                  data-dialog-close onClick={() => setShowBasket(false)}
-                                  className="inline-flex items-center justify-center gap-1.5 py-1.5 px-4 text-xs font-semibold text-periwinkle/50 hover:text-periwinkle transition-colors rounded-full hover:bg-white/5"
-                                >
-                                  <ChevronLeft className="w-3.5 h-3.5" />
-                                  <span>Keşfetmeye devam et</span>
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </motion.div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
-
-              {/* Removed old comparison step as it's now in the modal */}
-
-              {step === "invite" && (
-                <section className="organic-card p-6 space-y-5">
-                  <h2 className="text-2xl font-bold">{suggestion?.title}</h2>
-                  <p>{suggestion?.description}</p>
-                  <label className="block">Mekân arama şehri<input value={preferences.city} onChange={e => setPreferences({ ...preferences, city: e.target.value })} maxLength={100} className="w-full mt-2 p-3 rounded-xl bg-white/10" /></label>
-                  <button onClick={() => suggestion && void shareText(suggestion.title, `${suggestion.title}: ${suggestion.description}`).catch(() => setToast('Paylaşım tamamlanamadı.'))} className="w-full p-3 rounded-xl bg-white/10">Fikri arkadaşlarınla paylaş</button>
-                  <button disabled={!preferences.city.trim()} onClick={handleSendInvites} className="glow-button w-full">Gerçek mekânları ara</button>
-                  <button onClick={() => setStep('decision')} className="w-full">Geri</button>
-                </section>
-              )}
-
-              {step === "venues" && (
-                <div className="space-y-6 py-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold">{suggestion?.title} — {preferences.city}</h2>
-                    <button onClick={() => setStep("decision")} className="text-periwinkle/60 text-sm font-bold">Geri</button>
-                  </div>
-                  <div className="space-y-4">
-                    {venues.length === 0 ? (
-                      <div className="text-center py-20 space-y-6">
-                        <div className="w-32 h-32 bg-navy-800 rounded-full mx-auto flex items-center justify-center border border-white/5 relative overflow-hidden">
-                          <img src="https://api.dicebear.com/7.x/bottts/svg?seed=QuietRobot" className="w-20 h-20" alt="Robot" />
-                          <div className="absolute bottom-4 right-4 bg-accent rounded-full p-1 border-2 border-navy-800">
-                            <Search className="w-4 h-4 text-white" />
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <p className="text-xl font-bold">Bu aramada mekân bulunamadı.</p>
-                          <p className="text-periwinkle/40">Farklı bir etkinlik veya şehir deneyin.</p>
-                        </div>
-                      </div>
-                    ) : (
-                      venues.map((venue, i) => (
-                        <motion.div
-                          key={venue.name}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.1 }}
-                          onClick={() => handleVenueClick(venue)}
-                          className="organic-card p-4 flex gap-4 cursor-pointer hover:bg-navy-800 transition-colors group"
-                        >
-                          <div className="w-20 h-20 rounded-2xl bg-navy-900 flex-shrink-0 flex items-center justify-center border border-white/5">
-                            <MapPin className="w-8 h-8 text-accent/50" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex justify-between items-start">
-                              <h4 className="font-bold truncate group-hover:text-periwinkle transition-colors">{venue.name}</h4>
-                              <span className="text-accent font-bold text-sm"> {venue.rating || "Puan yok"}</span>
-                            </div>
-                            <p className="text-xs text-periwinkle/40 truncate mb-2">{venue.address}</p>
-                            <div className="flex justify-between items-center">
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-white/5">{venue.price}</span>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs text-periwinkle/60">{venue.distance}</span>
-                                <div className="w-6 h-6 rounded-full bg-periwinkle/10 flex items-center justify-center group-hover:bg-periwinkle group-hover:text-navy-900 transition-all">
-                                  <ArrowRight className="w-3 h-3" />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
             </motion.div>
           )}
 
@@ -1212,51 +718,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Venue Detail Overlay - Global */}
-      <AnimatePresence>
-        {step === "map" && selectedVenue && (
-          <div data-app-dialog role="dialog" aria-modal="true" aria-label="Mekân ayrıntıları" tabIndex={-1} className="fixed inset-0 z-[110] bg-navy-900 flex flex-col">
-            <div className="flex-1 flex items-center justify-center relative p-6">
-              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedVenue.name + ' ' + selectedVenue.address)}`} target="_blank" rel="noopener noreferrer" className="text-cyan text-center">{selectedVenue.name}<br />Gerçek haritayı Google Maps’te aç ↗</a>
-              <button data-dialog-close aria-label="Mekân detayını kapat" onClick={() => setStep(activeTab === 'squads' ? 'venues' : 'start')} className="absolute top-6 left-6 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"><X className="w-6 h-6" /></button>
-            </div>
-            <motion.div 
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              className="bg-navy-800 rounded-t-[3rem] p-8 space-y-6 shadow-2xl border-t border-white/10 max-h-[80vh] overflow-y-auto no-scrollbar relative"
-            >
-              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-2" />
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-2xl font-bold">{selectedVenue.name}</h3>
-                  <p className="text-periwinkle/40 text-sm mt-1">{selectedVenue.address}</p>
-                </div>
-                <div className="flex flex-col items-end">
-                  <span className="text-accent font-bold text-lg"> {selectedVenue.rating || "Puan yok"}</span>
-                  <span className="text-xs text-periwinkle/40">{selectedVenue.price}</span>
-                </div>
-              </div>
-              
-              <p className="text-xs opacity-60">Mekân verisi: Google Maps {selectedVenue.attributions?.join(', ')}</p>
-              <div className="grid grid-cols-2 gap-4">
-                <button disabled={!selectedVenue.phone} onClick={() => { if (selectedVenue.phone) window.location.href = `tel:${selectedVenue.phone.replace(/[^+0-9]/g, '')}`; }} className="flex items-center justify-center gap-2 py-4 rounded-full border border-white/10 font-bold hover:bg-white/5 transition-colors disabled:opacity-40">
-                  <Phone className="w-5 h-5" /> Ara
-                </button>
-                <button onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedVenue.address)}`, '_blank', 'noopener,noreferrer')} className="glow-button flex items-center justify-center gap-2">
-                  <Navigation className="w-5 h-5" /> Yol tarifi
-                </button>
-              </div>
-
-              <button className="w-full p-3 rounded-xl bg-white/10" onClick={async () => {
-                try {
-                  await api('/api/saved', { name: selectedVenue.name, type: 'location', category: suggestion?.category || 'Mekân' }); await fetchSavedItems(); setToast('Mekân profiline kaydedildi.');
-                } catch { setToast('Mekân kaydedilemedi.'); }
-              }}>Mekânı kaydet</button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
       {/* SEND EVENT TO SQUAD CHAT MODAL (Item 2) */}
       <AnimatePresence>
         {showSendModal && eventToSendToSquad && (

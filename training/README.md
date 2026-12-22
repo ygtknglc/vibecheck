@@ -56,6 +56,9 @@ Held-out queries (848, phrasings never seen in training), ranking all 212 activi
 | `multilingual-e5-small` (base) | 53.7% | 0.517 |
 | VibeCheck fine-tuned (3 epochs, 1,696 pairs) | **64.6%** | **0.565** |
 
+The server loads the 8-bit ONNX export. Scored on the same queries with Transformers.js, one text at a time,
+it reaches Recall@5 63.6% and MRR@10 0.567.
+
 Fine-tuning raised Recall@5 by 10.9 points (about 20% relative). Raw numbers: [`results.json`](results.json).
 
 ## How the app uses it
