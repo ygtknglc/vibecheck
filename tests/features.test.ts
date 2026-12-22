@@ -127,7 +127,9 @@ test('group management, history, account recovery, social safety and media', {ti
       await request('/api/social/block',{userId:aId,blocked:true},b.cookie);assert.equal((await fetch(server.base+item.memoryData.coverImage,{headers:{Cookie:b.cookie}})).status,404);await request('/api/social/block',{userId:aId,blocked:false},b.cookie);
       assert.equal((await request(`/api/media/${photo.id}/delete`,{},b.cookie)).status,404);
       const file:any=db.prepare('SELECT filename FROM media_files WHERE id = ?').get(photo.id);
-      assert.equal((await request(`/api/media/${photo.id}/delete`,{},a.cookie)).status,200);assert.equal(existsSync(path.join(server.env.MEDIA_DIR,file.filename)),false);
+      assert.equal((await request(`/api/media/${photo.id}/delete`,{},a.cookie)).status,200);
+      // The server removes the file only after the response is sent, so give it a moment.
+      const stored=path.join(server.env.MEDIA_DIR,file.filename);for(let i=0;i<100&&existsSync(stored);i++)await new Promise(r=>setTimeout(r,20));assert.equal(existsSync(stored),false);
       assert.equal((await request('/api/media/usage',undefined,a.cookie)).body.files,0);
       assert.equal((await fetch(server.base+item.memoryData.coverImage,{headers:{Cookie:b.cookie}})).status,404);
       const fresh=await request('/api/state/memories',undefined,a.cookie);assert.deepEqual(fresh.body.value.find((m:any)=>m.id===album.id).photos,[]);
