@@ -71,3 +71,20 @@ Fine-tuning raised Recall@5 by 10.9 points (about 20% relative). Raw numbers: [`
 
 Both scores feed into the ranking in `server/engine/rank.ts` next to weather, nearby places and community
 signals; the model's weight shrinks as real usage signals accumulate.
+
+## Search conditions
+
+The home screen search reads "at home", "outside", "cheap" and who is coming from the typed sentence
+(`server/engine/search.ts`). `npx tsx training/evaluate_search.ts test` measures it on labelled Turkish
+sentences:
+
+| Reading conditions | Development (30) | Test (30) |
+|---|---|---|
+| First rules | 9 | 13 |
+| Current rules | 30 | 28 |
+| Current rules, gaps filled by nearest example sentences with the embedding model | 20 | 21 |
+
+The rules were written against the development set. Both sets were written by the same author as the
+rules, so the test score is likely higher than on real users' sentences. The embedding classifier was
+tried and left out because it made results worse.
+
