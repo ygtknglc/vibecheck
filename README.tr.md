@@ -71,7 +71,7 @@ Fikirler bir cümle embedding modeliyle sıralanır. Bu model metni sayılara ç
 |---|---|---|
 | Temel model | %53,7 | 0,517 |
 | Fine-tune edilmiş | **%64,6** | **0,565** |
-| Fine-tune edilmiş, 8-bit (sunucunun yüklediği hali) | %63,6 | 0,567 |
+| Fine-tune edilmiş, 8-bit (sunucunun yüklediği hali) | %63,9 | 0,558 |
 
 Ölçüm, ifade biçimi eğitimde görülmemiş 848 sorguyla yapıldı. Recall@5, doğru bir etkinliğin ilk beş sonuçta ne sıklıkla çıktığını gösterir.
 
