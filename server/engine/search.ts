@@ -21,8 +21,8 @@ export function constraintsOf(query: string): Constraints {
   const environment = staying ? 'Home' : leaving ? 'Outdoor' : home ? 'Home' : sheltered ? 'Indoor' : undefined;
   const team: Team | undefined = says(text, 'sevgili|sevdiğim kişi|eşimle|kız arkadaşım|erkek arkadaşım|flört|yıl ?dönüm|romantik') ? 'lovers'
     : says(text, 'kalabalı|arkadaş grubu|arkadaşlarla|grupça|ekipçe|ekibiz|(?:üç|dört|beş|altı|yedi|sekiz|on|[3-9]) kişiyiz|toplanaca') ? 'group'
-      : says(text, 'tek başı|kendi başı|yalnız(?!ca)|kimse olmadan|kendime') ? 'solo' : undefined;
-  const cheap = says(text, 'param (?:yok|bitti|az)|parasız|ücretsiz|bedava|beleş|ucuz|masrafsız|pahalı olmasın|beş kuruş|bütçe|ay sonu|para harcamak istemi');
+      : says(text, 'tek başı|kendi başı|yalnız(?:ım|lık| başıma| kal| takıl| gid)|kimse olmadan|kendime') ? 'solo' : undefined;
+  const cheap = says(text, 'param (?:yok|bitti|az)|parasız|ücretsiz|bedava|beleş|ucuz|masrafsız|pahalı olmasın|beş kuruş|bütçe(?:m)? (?:az|dar|kısıtlı|yok)|bütçe dostu|ay sonu|para harcamak istemi');
   return { ...(environment && { environment }), cheap, ...(team && { team }) };
 }
 
