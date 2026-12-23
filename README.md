@@ -71,7 +71,7 @@ Ideas are ranked with a sentence-embedding model: it turns text into numbers so 
 |---|---|---|
 | Base model | 53.7% | 0.517 |
 | Fine-tuned | **64.6%** | **0.565** |
-| Fine-tuned, 8-bit (the form the server loads) | 63.6% | 0.567 |
+| Fine-tuned, 8-bit (the form the server loads) | 63.9% | 0.558 |
 
 Measured on 848 queries whose phrasing was not seen in training. Recall@5 is how often a right activity appears in the first five results.
 
