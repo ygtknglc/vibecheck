@@ -1,0 +1,30 @@
+{"q": "evde bir şeyler yapalım", "environment": "Home", "cheap": false, "team": null}
+{"q": "bugün çıkmak istemiyorum", "environment": "Home", "cheap": false, "team": null}
+{"q": "dışarı çıkacak halim yok", "environment": "Home", "cheap": false, "team": null}
+{"q": "koltuktan kalkmadan bir şey", "environment": "Home", "cheap": false, "team": null}
+{"q": "pijamayla yapılacak bir şey", "environment": "Home", "cheap": false, "team": null}
+{"q": "evde oturmaktan sıkıldım", "environment": "Outdoor", "cheap": false, "team": null}
+{"q": "dört duvar arasında kalmak istemiyorum", "environment": "Outdoor", "cheap": false, "team": null}
+{"q": "temiz hava almak istiyorum", "environment": "Outdoor", "cheap": false, "team": null}
+{"q": "parkta vakit geçirmek", "environment": "Outdoor", "cheap": false, "team": null}
+{"q": "güneşin tadını çıkaralım", "environment": "Outdoor", "cheap": false, "team": null}
+{"q": "yağmurda ıslanmak istemiyorum", "environment": "Indoor", "cheap": false, "team": null}
+{"q": "hava çok soğuk, sıcak bir yer olsun", "environment": "Indoor", "cheap": false, "team": null}
+{"q": "kapalı bir mekan", "environment": "Indoor", "cheap": false, "team": null}
+{"q": "cebimde beş kuruş yok", "environment": null, "cheap": true, "team": null}
+{"q": "pahalı olmasın", "environment": null, "cheap": true, "team": null}
+{"q": "bütçem kısıtlı", "environment": null, "cheap": true, "team": null}
+{"q": "masrafsız bir şey", "environment": null, "cheap": true, "team": null}
+{"q": "ay sonu geldi", "environment": null, "cheap": true, "team": null}
+{"q": "kız arkadaşımla bir akşam", "environment": null, "cheap": false, "team": "lovers"}
+{"q": "erkek arkadaşıma sürpriz", "environment": null, "cheap": false, "team": "lovers"}
+{"q": "yıl dönümümüz için", "environment": null, "cheap": false, "team": "lovers"}
+{"q": "arkadaşlarla toplanacağız", "environment": null, "cheap": false, "team": "group"}
+{"q": "altı kişiyiz", "environment": null, "cheap": false, "team": "group"}
+{"q": "kafamı dinlemek istiyorum yalnız", "environment": null, "cheap": false, "team": "solo"}
+{"q": "kimse olmadan vakit geçirmek", "environment": null, "cheap": false, "team": "solo"}
+{"q": "deniz havası", "environment": null, "cheap": false, "team": null}
+{"q": "biraz ter atmak", "environment": null, "cheap": false, "team": null}
+{"q": "yeni bir şey öğrenmek", "environment": null, "cheap": false, "team": null}
+{"q": "ellerimle bir şey üretmek", "environment": null, "cheap": false, "team": null}
+{"q": "gülmek istiyorum", "environment": null, "cheap": false, "team": null}

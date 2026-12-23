@@ -13,13 +13,17 @@ const says = (text: string, words: string) => new RegExp(`(?<!\\p{L})(?:${words}
  */
 export function constraintsOf(query: string): Constraints {
   const text = query.toLocaleLowerCase('tr');
-  const leaving = says(text, 'evde (?:oturmak|durmak|kalmak) istemi|evden çık|dışarı|açık hava');
-  const environment = leaving ? 'Outdoor' : says(text, 'evde(?!\\p{L})') ? 'Home'
-    : says(text, 'içeride|içerde|kapalı|yağmur(?!lu)') ? 'Indoor' : undefined;
-  const team: Team | undefined = says(text, 'sevgili|eşimle') ? 'lovers'
-    : says(text, 'kalabalı|arkadaş grubu|arkadaşlarla|grupça|ekipçe') ? 'group'
-      : says(text, 'tek başı|kendi başı|yalnızım') ? 'solo' : undefined;
-  return { ...(environment && { environment }), cheap: says(text, 'param yok|parasız|ücretsiz|bedava|ucuz'), ...(team && { team }) };
+  // Refusals are read first: "dışarı çıkacak halim yok" names the outside and means the opposite.
+  const staying = says(text, 'çıkmak istemi|çıkacak halim yok');
+  const leaving = says(text, 'evde(?:n)? (?:oturmak|oturmaktan|durmak|kalmak|kalmaktan) (?:istemi|sıkıl|bık)|evden çık|ev havası|dört duvar|dışarı(?:da|ya)?(?!\\p{L})|açık hava|temiz hava|park(?:ta|a)(?!\\p{L})|güneş|doğa(?:da|yla|ya)');
+  const home = says(text, 'evde(?!\\p{L})|koltu[kğ]|pijama|battaniye|salonda');
+  const sheltered = says(text, 'içeride|içerde|kapalı|yağmur(?!lu)|sağanak|soğuk|buz gibi');
+  const environment = staying ? 'Home' : leaving ? 'Outdoor' : home ? 'Home' : sheltered ? 'Indoor' : undefined;
+  const team: Team | undefined = says(text, 'sevgili|sevdiğim kişi|eşimle|kız arkadaşım|erkek arkadaşım|flört|yıl ?dönüm|romantik') ? 'lovers'
+    : says(text, 'kalabalı|arkadaş grubu|arkadaşlarla|grupça|ekipçe|ekibiz|(?:üç|dört|beş|altı|yedi|sekiz|on|[3-9]) kişiyiz|toplanaca') ? 'group'
+      : says(text, 'tek başı|kendi başı|yalnız(?:ım|lık| başıma| kal| takıl| gid|(?=\\s*(?:$|[.!?,])))|kimse olmadan|kendime') ? 'solo' : undefined;
+  const cheap = says(text, 'param (?:yok|bitti|az)|parasız|ücretsiz|bedava|beleş|ucuz|masrafsız|pahalı olmasın|beş kuruş|bütçe(?:m)? (?:az|dar|kısıtlı|yok)|bütçe dostu|öğrenci bütçe|ay sonu|para harcamak istemi');
+  return { ...(environment && { environment }), cheap, ...(team && { team }) };
 }
 
 const teamNote: Record<Team, string> = { solo: 'tek başına', duo: 'ikili', lovers: 'sevgiliyle', group: 'grupça' };
